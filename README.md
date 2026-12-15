@@ -1,228 +1,182 @@
-# OpenAoK Android Evolved
+<p align="center">
+  <img src="docs/public/images/logo.png" width="600" alt="OpenAoK">
+</p>
 
-Fork de [OpenAoK](https://github.com/Zaydme/openaok) v0.7.1 centrado en Android: *Age of Empires II: The Age of Kings* (1999) en teléfonos ARM64, con controles táctiles propios.
+<h1 align="center">OpenAoK Android Evolved</h1>
 
-**No incluye archivos del juego.** Necesitas los datos preparados desde tu propia copia.
+<p align="center">
+  <b>Age of Empires II: The Age of Kings (1999) en tu teléfono Android.</b><br>
+  <b>Age of Empires II: The Age of Kings (1999) on your Android phone.</b>
+</p>
 
-## Qué añade este fork
+<p align="center">
+  <a href="#español">Español</a> · <a href="#english">English</a> · <a href="https://github.com/Zaydme/openaok">OpenAoK original</a>
+</p>
 
-- Botones táctiles en partida: unidades ociosas, centro urbano, alertas, grupos, órdenes con un toque y modo zurdo.
-- Instalación automática de los datos, con verificación por CRC, y textos de la app en español e inglés.
-- Conversión de datos preparados v3 a v4, para copias sin los archivos originales del CD.
-- Corrección del desplazamiento por bordes en teléfonos que declaran un touchpad interno.
+<p align="center">
+  <img src="docs/public/images/phone-town.png" width="820" alt="OpenAoK en un teléfono Android / OpenAoK on an Android phone">
+</p>
 
-```powershell
+<p align="center"><sub>Imagen del proyecto original, sin los botones de este fork. / Image from the original project, without this fork's buttons.</sub></p>
+
+## Español
+
+Fork de [OpenAoK](https://github.com/Zaydme/openaok), el motor libre escrito desde cero por Zaydme y sus colaboradores. Parte de la versión 0.7.1.
+
+> **No incluye archivos del juego.** Necesitas tu propia copia legal de *The Age of Kings* (1999).
+
+### Prioridad: Android
+
+Este fork prioriza el port de Android. El trabajo se centra en que el juego sea cómodo en una pantalla táctil y fácil de instalar en el teléfono.
+
+El código para Windows, macOS, Linux, iOS, Switch y web se conserva del original, pero aquí no se prueba ni se desarrolla. Para esas plataformas, usa [OpenAoK](https://github.com/Zaydme/openaok).
+
+### Qué añade
+
+- **Botones en partida:** aldeano y militar ociosos, centro urbano, última alerta, grupos y cancelar.
+- **Órdenes con un toque:** un botón que, activado, permite dar órdenes tocando el mapa, sin mantener pulsado.
+- **Botones configurables:** elige cuáles ver, con modo zurdo y alto contraste.
+- **Instalación de datos automática:** la app los verifica y los copia a su memoria interna al abrirse.
+- **Conversión de datos v3 a v4:** aprovecha datos ya preparados si te faltan archivos del CD.
+- **App en español e inglés.** El idioma del juego depende de tu copia.
+
+### Estado
+
+| | |
+|---|---|
+| ✅ Funciona | Instalación, menús y partida en mapa aleatorio, en un Galaxy S25 Ultra. |
+| 🧪 Falta probar | Cada botón por separado, campañas, guardado, multijugador, rendimiento y otros teléfonos. |
+| 🔜 Pendiente | Usar en el juego los perfiles del [editor de controles](docs/evolved/ANDROID_BUILD.md). |
+
+Detalle en los [resultados de verificación](docs/evolved/BASELINE_TEST_RESULTS.md).
+
+### Instalar
+
+Todavía no hay un APK publicado: se compila desde el código. Necesitas:
+
+- Un teléfono ARM64 con Android 10 o posterior y la depuración USB activada.
+- Python 3, Git y JDK 21.
+- Android SDK con plataforma 36, NDK 28.2.13676358 y CMake 3.31.6.
+
+**1. Prepara los datos**, según lo que tengas:
+
+```sh
+# El CD completo, copiado en original_game_1999/
+python android/package.py --out build
+
+# Datos v3 ya preparados, en game/
 python tools/evolved/migrate_game_data.py
+```
+
+La preparación desde el CD necesita además las herramientas que indica la [guía de Android](android/README.md).
+
+**2. Compila, instala y copia los datos** con el teléfono conectado:
+
+```sh
 python tools/evolved/build_game_android.py --install --push-data
 ```
 
-Requisitos, controles y preparación de datos: [guía del juego en Android](docs/evolved/GAME_PORT.md). Estado y pruebas: [resultados](docs/evolved/BASELINE_TEST_RESULTS.md).
+**3. Abre OpenAoK Evolved.** La primera vez instala los datos y después inicia el juego.
 
-| Ruta propia del fork | Contenido |
+Más información en la [guía del juego en Android](docs/evolved/GAME_PORT.md).
+
+### Controles táctiles
+
+| Gesto | Acción |
 |---|---|
-| `android/app/`, `src/hal/Touch`, `src/core/InputManager` | Cambios en la app y en la entrada táctil del motor. |
-| `tools/evolved/` | Migración de datos, compilación del juego y generación de iconos. |
-| `assets/evolved/` | 167 iconos originales y sus layouts. [Catálogo](assets/evolved/controls/previews/contact_sheet.png) |
-| `android/controls/` | Editor independiente de perfiles táctiles. [Compilación](docs/evolved/ANDROID_BUILD.md) |
+| Tocar | Seleccionar; con el botón de órdenes activo y unidades propias seleccionadas, dar una orden |
+| Mantener pulsado | Clic derecho |
+| Arrastrar un dedo | Seleccionar varias unidades |
+| Arrastrar dos dedos | Mover el mapa |
+| Pellizcar | Acercar o alejar |
+| Tocar un grupo / mantenerlo | Elegir el grupo / asignarlo |
 
-OpenAoK es obra de Zaydme y sus colaboradores, con licencia MIT. Age of Empires II pertenece a sus titulares; este proyecto no está afiliado a ellos. Lo que sigue es el README del proyecto original.
+### Colaborar
+
+Lo más útil ahora es probarlo en otros teléfonos. Abre un [issue](https://github.com/codepdbh/openaok-android-evolved/issues) con el modelo, la versión de Android y lo que ocurrió. Nunca subas archivos del juego.
+
+### Créditos y licencia
+
+El motor es obra de [Zaydme y sus colaboradores](https://github.com/Zaydme/openaok), con [licencia MIT](LICENSE). Consulta también los [avisos de terceros](THIRD_PARTY_NOTICES.md). *Age of Empires II* pertenece a sus titulares; este proyecto no está afiliado a ellos.
 
 ---
 
-<p align="center">
-  <img src="docs/public/images/logo.png" width="680" alt="OpenAoK">
-</p>
+## English
 
-<p align="center">
-  <b>A free, open-source engine for Age of Empires II: The Age of Kings, on your desktop and in your pocket.</b>
-</p>
+A fork of [OpenAoK](https://github.com/Zaydme/openaok), the open-source engine written from scratch by Zaydme and contributors. It is based on version 0.7.1.
 
-<p align="center">
-  <a href="https://zaydme.github.io/openaok/"><b>Documentation</b></a> ·
-  <a href="https://zaydme.github.io/openaok/guide/"><b>Getting started</b></a> ·
-  <a href="https://github.com/Zaydme/openaok/releases"><b>Download</b></a>
-</p>
+> **No game files are included.** You need your own legal copy of *The Age of Kings* (1999).
 
-<p align="center">
-  <img src="docs/public/images/phone-town.png" width="820" alt="OpenAoK running on an Android phone">
-</p>
+### Priority: Android
 
-## Why
+This fork puts the Android port first. The work goes into making the game comfortable on a touch screen and easy to install on a phone.
 
-Playing Age of Empires II on a phone has been a dream of mine since I was a
-kid. Microsoft was never going to make that happen, so I did it myself.
+The Windows, macOS, Linux, iOS, Switch and web code is kept from the original, but it is neither tested nor developed here. For those platforms, use [OpenAoK](https://github.com/Zaydme/openaok).
 
-OpenAoK is a new engine, written from scratch, that plays the original 1999
-game from your own copy of its CD: the same units, maps, art, sounds, music,
-movies and campaigns, on Windows, macOS, Linux, Android phones, iPhones and
-iPads, and the Nintendo Switch.
+### What it adds
 
-## What it is
+- **In-game buttons:** idle villager and military, town center, last alert, groups and cancel.
+- **One-tap orders:** a button that, while on, lets you give orders by tapping the map, with no need to hold.
+- **Configurable buttons:** choose which ones to show, with left-handed and high-contrast modes.
+- **Automatic data install:** the app checks the data and copies it to its internal storage when opened.
+- **Data conversion from v3 to v4:** reuses data you already prepared if some CD files are missing.
+- **App in Spanish and English.** The game's own language depends on your copy.
 
-- **Written from scratch.** OpenAoK contains no code or data from the original
-  game. It is modern C++20 on SDL 2, data-oriented (EnTT), with a deterministic
-  fixed-point simulation, and it reads the original's data files from your own
-  copy and implements their rules.
-- **The original, faithfully.** Every unit's numbers, every technology,
-  civilisation and map script come from the 1999 data. The interface is drawn
-  from the original art, laid out as the game laid it out, in its own fonts and
-  words.
-- **Your copy, your data.** The repository contains no game files. You copy
-  your CD into a folder, and OpenAoK prepares everything it needs from it.
+### Status
 
-## Screenshots
+| | |
+|---|---|
+| ✅ Works | Installation, menus and a random map game, on a Galaxy S25 Ultra. |
+| 🧪 Not tested yet | Each button on its own, campaigns, saving, multiplayer, performance and other phones. |
+| 🔜 To do | Use the [controls editor](docs/evolved/ANDROID_BUILD.md)'s profiles in the game. |
 
-<table>
-  <tr>
-    <td><img src="docs/public/images/economy.jpg" alt="A computer player's town after fifteen minutes"></td>
-    <td><img src="docs/public/images/battle.jpg" alt="Two armies meeting"></td>
-  </tr>
-  <tr>
-    <td><img src="docs/public/images/town.jpg" alt="The bonus scenario"></td>
-    <td><img src="docs/public/images/tech-tree.jpg" alt="The technology tree"></td>
-  </tr>
-  <tr>
-    <td><img src="docs/public/images/campaign.jpg" alt="The William Wallace campaign map"></td>
-    <td><img src="docs/public/images/achievements.jpg" alt="The Achievements timeline"></td>
-  </tr>
-</table>
+See the [test results](docs/evolved/BASELINE_TEST_RESULTS.md) for details (in Spanish).
 
-### On a phone
+### Install
 
-<p align="center">
-  <img src="docs/public/images/phone-build.png" width="49%" alt="Building on a phone, with the larger interface">
-  <img src="docs/public/images/phone-start.png" width="49%" alt="A new random map game on a phone">
-</p>
+There is no published APK yet, so you build it from source. You need:
 
-<p align="center">
-  <img src="docs/public/images/iphone-game.png" width="820" alt="OpenAoK running on an iPhone">
-</p>
+- An ARM64 phone with Android 10 or later and USB debugging turned on.
+- Python 3, Git and JDK 21.
+- The Android SDK with platform 36, NDK 28.2.13676358 and CMake 3.31.6.
 
-## Controls
+**1. Prepare the data**, depending on what you have:
 
-With a mouse and keyboard, the controls are the original's: left-click and
-drag to select, right-click to order, the command panel and its hotkeys for the
-rest. The mouse wheel also zooms the view, which the original could not.
+```sh
+# The full CD, copied into original_game_1999/
+python android/package.py --out build
 
-On a touch screen the game is played as with a mouse, and it is surprisingly
-comfortable: tap to click, hold to right-click, drag one finger to select, two
-fingers to scroll the map, pinch to zoom. This is the same on Android phones,
-iPhones and iPads. The top bar, the panel and the text can each be drawn
-larger, and in widescreen the interface reaches the screen's edges.
+# v3 data you already prepared, in game/
+python tools/evolved/migrate_game_data.py
+```
 
-On the Nintendo Switch the controller plays as a mouse and the game's hotkeys,
-and on Android a game controller, such as a handheld's own controls, plays the
-same:
+Preparing from the CD also needs the tools listed in the [Android guide](android/README.md).
 
-<p align="center">
-  <img src="docs/public/images/switch-controls.svg" width="900" alt="The Switch's controls: the left stick moves the pointer, the right stick scrolls the map and with ZL held zooms, A and B are the left and right mouse buttons, plus is the game menu, minus is chat, and the other buttons are the game's hotkeys">
-</p>
+**2. Build, install and copy the data** with the phone connected:
 
-Every control, the options and what OpenAoK adds to the original are in the
-guide: [Controls](https://zaydme.github.io/openaok/guide/controls),
-[Options](https://zaydme.github.io/openaok/guide/options),
-[Improvements on the original](https://zaydme.github.io/openaok/guide/improvements).
+```sh
+python tools/evolved/build_game_android.py --install --push-data
+```
 
-## What works
+**3. Open OpenAoK Evolved.** The first time, it installs the data and then starts the game.
 
-- **Random maps** from the original map scripts: lands, terrain, elevation,
-  cliffs, shores, objects, at every map size.
-- **The rules**: every unit's numbers, all 426 technologies and their effects,
-  each civilisation's tech tree and bonuses, the four ages.
-- **Economy**: gathering, drop sites, construction, farms, housing, production
-  and research queues, the Market, trade carts and cogs, tribute.
-- **War**: attack and armour classes, missiles, splash damage, formations and
-  stances, garrisons and the town bell, monks and relics, siege, walls and gates.
-- **Water**: docks, fishing, the warship lines, transports landing on any shore.
-- **Computer players** running the original AI scripts in an interpreter of the
-  script language, at every difficulty.
-- **Campaigns and scenarios**, with their triggers, narration and pictures; the
-  scenario editor; saved and recorded games.
-- **Victory** by conquest, Wonder or relics, and a scenario's score, time limit
-  or custom conditions; Regicide and Death Match; diplomacy, allied victory,
-  chat, taunts, flares and the cheat codes.
-- **Presentation**: sprites straight from the original SLPs with player colours
-  and shadows, terrain blending, fog of war, the original interface, sounds,
-  music and the start-up movies.
-- **Multiplayer** in lockstep over TCP, with desync detection: games on the
-  local network found by themselves, others joined by address, and the lobby
-  with its chat and ready checks.
+There is more in the [Android game guide](docs/evolved/GAME_PORT.md) (in Spanish).
 
-What comes next, and the known issues, are on the
-[Roadmap](https://zaydme.github.io/openaok/development/roadmap).
+### Touch controls
 
-## How it works
+| Gesture | Action |
+|---|---|
+| Tap | Select; with the order button on and your own units selected, give an order |
+| Hold | Right click |
+| Drag one finger | Select several units |
+| Drag two fingers | Scroll the map |
+| Pinch | Zoom in or out |
+| Tap a group / hold it | Select the group / assign it |
 
-A deterministic simulation on 32.32 fixed point at a fixed 60 Hz, so the same
-orders give the same world on every machine, read by a renderer that draws the
-original's sprites straight from its archives. The documentation explains it
-all, from the CD's file formats to the computer players:
+### Contributing
 
-- [How the engine is put together](https://zaydme.github.io/openaok/engine/)
-- [The game's data](https://zaydme.github.io/openaok/engine/data) and [random maps](https://zaydme.github.io/openaok/engine/random-maps)
-- [Fixed point and determinism](https://zaydme.github.io/openaok/engine/determinism) and [lockstep multiplayer](https://zaydme.github.io/openaok/engine/multiplayer)
-- The game: [units](https://zaydme.github.io/openaok/engine/units), [movement](https://zaydme.github.io/openaok/engine/pathfinding), [the economy](https://zaydme.github.io/openaok/engine/economy), [buildings](https://zaydme.github.io/openaok/engine/construction), [training and research](https://zaydme.github.io/openaok/engine/production), [combat](https://zaydme.github.io/openaok/engine/combat), [armies and the navy](https://zaydme.github.io/openaok/engine/war), [victory](https://zaydme.github.io/openaok/engine/victory), [scenarios](https://zaydme.github.io/openaok/engine/scenarios), [computer players](https://zaydme.github.io/openaok/engine/ai)
-- [Rendering](https://zaydme.github.io/openaok/engine/rendering/), [the interface](https://zaydme.github.io/openaok/engine/interface) and [sound](https://zaydme.github.io/openaok/engine/audio)
+Testing on other phones is the most useful help right now. Open an [issue](https://github.com/codepdbh/openaok-android-evolved/issues) with the model, the Android version and what happened. Never upload game files.
 
-## Getting started
+### Credits and license
 
-OpenAoK needs **your own, legally obtained copy** of *Age of Empires II: The
-Age of Kings* (1999, the original CD), not The Conquerors or the HD and
-Definitive editions. [Your game files](https://zaydme.github.io/openaok/guide/game-files)
-explains what to copy. The downloads hold none of the game's data; the data is
-prepared from your CD.
-
-| Platform | | |
-|---|---|---|
-| **Windows** 10 and 11, 64-bit | A folder to unzip; the data is prepared on first start | [Guide](https://zaydme.github.io/openaok/guide/windows) |
-| **macOS and Linux** | Built from source in one step | [Guide](https://zaydme.github.io/openaok/guide/desktop) |
-| **Android** 10 or later, arm64 | An APK, with a data folder made on a computer | [Guide](https://zaydme.github.io/openaok/guide/android) |
-| **iPhone and iPad**, iOS 15 or later | An IPA to sideload, or built with Xcode | [Guide](https://zaydme.github.io/openaok/guide/ios) |
-| **Nintendo Switch**, homebrew | An `.nro` and a data folder on the SD card | [Guide](https://zaydme.github.io/openaok/guide/switch) |
-
-Downloads are on the [releases](https://github.com/Zaydme/openaok/releases)
-page. Help with problems is in
-[Troubleshooting](https://zaydme.github.io/openaok/guide/troubleshooting).
-
-## Building and contributing
-
-[Building from source](https://zaydme.github.io/openaok/development/) covers
-every platform's build. Every change is checked by a headless self-check, a
-bit-exact determinism hash and over a hundred scenarios
-([Self-checks](https://zaydme.github.io/openaok/development/verification)), and
-[Contributing](https://zaydme.github.io/openaok/development/contributing) says
-how to work on the project.
-
-## AI-assisted development
-
-I didn't build this alone, and it would be a lie to say so. I worked on OpenAoK
-with Claude, and it wrote a big share of the code, the tools and these
-docs. My part was knowing what the game should feel like: deciding what to
-build next, and how to build it, and let Claude do what it does best.
-[CLAUDE.md](CLAUDE.md) is the guide it works from, if you'd like to work on the
-project the same way.
-
-## License and credits
-
-OpenAoK is released under the [MIT license](LICENSE). The Indeo 5 movie
-decoder follows FFmpeg's and is under the LGPL 2.1 or later, and the vendored
-libraries keep their own licenses: see
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
-Thanks to the [openage](https://openage.dev) project for its documentation of
-the game's file formats and mechanics, and to
-[genieutils](https://github.com/sandsmark/genieutils) for reading the dat.
-
-## Disclaimer
-
-OpenAoK is a free, non-commercial fan project. It is not affiliated with,
-endorsed by or sponsored by Microsoft or Nintendo, and it contains no game
-assets: you need your own copy of the game to play.
-
-*Age of Empires II: The Age of Kings* © Microsoft Corporation. *Age of Empires*
-is a trademark of Microsoft Corporation. Nintendo Switch is a trademark of
-Nintendo. The screenshots in this README were
-created under Microsoft's
-[Game Content Usage Rules](https://www.xbox.com/en-US/developers/rules) using
-assets from *Age of Empires II: The Age of Kings*, and they are not endorsed by
-or affiliated with Microsoft.
+The engine is the work of [Zaydme and contributors](https://github.com/Zaydme/openaok), under the [MIT license](LICENSE). See also the [third-party notices](THIRD_PARTY_NOTICES.md). *Age of Empires II* belongs to its owners; this project is not affiliated with them.
