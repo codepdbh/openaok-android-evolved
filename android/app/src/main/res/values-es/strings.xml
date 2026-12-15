@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">OpenAoK Evolved</string>
+
+    <string name="data_outdated">Esta versión de OpenAoK usa datos más nuevos que los copiados en este teléfono. Vuelve a generar la carpeta OpenAoK-data, cópiala al teléfono y elígela.</string>
+    <string name="data_needed">OpenAoK necesita los datos del juego, preparados en un ordenador a partir de tu Age of Empires II. Copia la carpeta OpenAoK-data a este teléfono y elígela.</string>
+    <string name="choose_folder">Elegir carpeta</string>
+    <string name="play_anyway">Jugar igualmente</string>
+    <string name="reading">Leyendo la carpeta…</string>
+    <string name="copying">Copiando los datos del juego…  %1$d / %2$d MB</string>
+    <string name="not_data">Esa carpeta no contiene los datos del juego: elige la carpeta OpenAoK-data.</string>
+    <string name="wrong_version">Esa carpeta tiene datos de la versión %1$d; este OpenAoK usa la versión %2$d.</string>
+    <string name="missing_file">Falta %1$s en la carpeta: vuelve a copiarla al teléfono.</string>
+    <string name="damaged_file">%1$s está dañado: vuelve a copiar la carpeta al teléfono.</string>
+    <string name="no_space">El teléfono necesita %1$d MB libres para instalar los datos del juego.</string>
+    <string name="unreadable">No se pudo leer la carpeta.</string>
+
+    <string name="idle_villager">Siguiente aldeano ocioso</string>
+    <string name="idle_military">Siguiente militar ocioso</string>
+    <string name="town_center">Ir al centro urbano</string>
+    <string name="next_notification">Ir a la última alerta</string>
+    <string name="focus_selection">Ir a la selección</string>
+    <string name="delete_unit">Eliminar la selección</string>
+    <string name="context_order">El toque da órdenes</string>
+    <string name="selection_add">Añadir a la selección, encolar órdenes</string>
+    <string name="group">Grupo %1$d (mantener para asignar)</string>
+    <string name="control_editor">Botones táctiles</string>
+    <string name="cancel_order">Cancelar</string>
+    <string name="left_handed">Zurdo</string>
+    <string name="high_contrast">Contraste alto</string>
+    <string name="reset">Restablecer</string>
+</resources>

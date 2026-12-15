@@ -45,6 +45,9 @@ public:
     static float PanPerSecond(int scroll_speed);
     // Once a frame with the world at hand: the cursor and the help.
     void Hover(ECS::Simulation& sim, Rendering::Renderer& renderer) { UpdateIntent(sim, renderer); }
+    // Once a frame while the map takes input: what the on-screen buttons of a
+    // touch screen go by (hal/Touch).
+    void TellTouch(ECS::Simulation& sim) const;
     // The next idle military unit, as the idle villager button finds villagers:
     // selected, and the view on it.
     void NextIdleMilitary(ECS::Simulation& sim, Rendering::Renderer& renderer);

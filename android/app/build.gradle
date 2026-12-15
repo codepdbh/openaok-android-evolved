@@ -22,7 +22,7 @@ android {
     ndkVersion '28.2.13676358'
 
     defaultConfig {
-        applicationId 'org.openaok.game'
+        applicationId 'org.openaok.evolved'
         minSdk 29
         targetSdk 36
         // Minutes since 1970: a later build always installs over an earlier.
@@ -64,6 +64,10 @@ android {
         }
     }
 
+    sourceSets {
+        main.assets.srcDir layout.buildDirectory.dir('evolved-assets')
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
@@ -81,3 +85,20 @@ android {
         checkReleaseBuilds false
     }
 }
+
+// The on-screen buttons' icons (TouchControls), from assets/evolved:
+// only those a button there names.
+def evolvedIcons = file(findProperty('evolved.controls') ?: "$rootDir/../assets/evolved/controls/png")
+def evolvedNames = ['idle_villager', 'idle_military', 'town_center', 'next_notification', 'focus_selection',
+                    'delete_unit', 'context_order', 'selection_add', 'control_editor', 'cancel'] +
+                   (1..9).collect { "group_$it" }
+def stageIcons = tasks.register('stageEvolvedIcons', Sync) {
+    into layout.buildDirectory.dir('evolved-assets/controls')
+    into('normal') {
+        from(new File(evolvedIcons, '128')) { include evolvedNames.collect { "${it}.png" } }
+    }
+    into('high_contrast') {
+        from(new File(evolvedIcons, 'variants/high_contrast/normal')) { include evolvedNames.collect { "${it}.png" } }
+    }
+}
+preBuild.dependsOn stageIcons

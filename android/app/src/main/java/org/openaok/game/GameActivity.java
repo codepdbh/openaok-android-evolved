@@ -6,6 +6,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.InputDevice;
 import android.view.KeyEvent;
+import android.widget.RelativeLayout;
 import android.window.OnBackInvokedDispatcher;
 
 import org.libsdl.app.SDLActivity;
@@ -25,6 +26,8 @@ import org.libsdl.app.SDLActivity;
 public class GameActivity extends SDLActivity implements InputManager.InputDeviceListener {
     private static native void nativeMouseAttached(boolean attached);
 
+    private TouchControls controls;
+
     @Override
     protected String[] getLibraries() {
         return new String[] { "SDL2", "main" };
@@ -33,6 +36,11 @@ public class GameActivity extends SDLActivity implements InputManager.InputDevic
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (mLayout != null) {   // null when SDL's libraries did not load
+            controls = new TouchControls(this);
+            mLayout.addView(controls, new RelativeLayout.LayoutParams(
+                RelativeLayout.LayoutParams.MATCH_PARENT, RelativeLayout.LayoutParams.MATCH_PARENT));
+        }
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                 OnBackInvokedDispatcher.PRIORITY_DEFAULT, () -> {
@@ -53,10 +61,12 @@ public class GameActivity extends SDLActivity implements InputManager.InputDevic
         super.onResume();
         inputs().registerInputDeviceListener(this, null);
         reportMouse();
+        if (controls != null) controls.resume();
     }
 
     @Override
     protected void onPause() {
+        if (controls != null) controls.pause();
         inputs().unregisterInputDeviceListener(this);
         super.onPause();
     }
@@ -73,7 +83,10 @@ public class GameActivity extends SDLActivity implements InputManager.InputDevic
         boolean mouse = false;
         for (int id : InputDevice.getDeviceIds()) {
             InputDevice device = InputDevice.getDevice(id);
-            if (device != null && !device.isVirtual() && device.supportsSource(InputDevice.SOURCE_MOUSE)) {
+            // One plugged in or paired: a phone may have a touchpad or a pen
+            // of its own that also calls itself a mouse.
+            if (device != null && device.isExternal() && device.isEnabled()
+                && device.supportsSource(InputDevice.SOURCE_MOUSE)) {
                 mouse = true;
             }
         }

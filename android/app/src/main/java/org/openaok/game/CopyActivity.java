@@ -7,6 +7,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.DocumentsContract;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
@@ -17,6 +18,7 @@ import android.widget.TextView;
 
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -26,6 +28,7 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,12 +44,18 @@ import java.util.zip.CRC32;
  * this build plays from (BuildConfig.DATA_VERSION, the folder's version.txt)
  * is asked for again. A folder chosen replaces the whole of the copy before
  * it, so one made without sound or movies frees the space they took.
+ *
+ * A folder put in the app's own place on the shared storage
+ * (Android/data/<app>/files/OpenAoK-data, where adb can write) is installed
+ * without asking, and removed once it is.
  */
 public class CopyActivity extends Activity {
     private static final int kChooseFolder = 1;
     // The name android/package.py gives the folder, looked for inside the one
     // chosen if that is not it.
     private static final String kFolderName = "OpenAoK-data";
+    // Room left free beside the data.
+    private static final long kSpare = 64L << 20;
 
     private LinearLayout layout;
     private TextView status;
@@ -64,15 +73,15 @@ public class CopyActivity extends Activity {
             return;
         }
         build();
-        if (installed > 0) {
-            show("This version of OpenAoK plays from newer game data than the copy on this phone. "
-                + "Make the OpenAoK-data folder again with this release's source code, copy it to "
-                + "the phone and choose it.", true);
+        final File external = getExternalFilesDir(null);
+        final File waiting = external == null ? null : new File(external, kFolderName);
+        if (waiting != null && new File(waiting, "manifest.txt").isFile()) {
+            start(() -> {
+                install(new PlainFolder(waiting));
+                remove(waiting);
+            });
         } else {
-            show("OpenAoK needs the game's data, made from your own Age of Empires II CD on a "
-                + "computer. With the CD copied into original_game_1999/ in OpenAoK's source code, "
-                + "run python3 android/package.py there, copy the OpenAoK-data folder it makes to "
-                + "this phone, then choose that folder. The README has the steps.", false);
+            show(getString(installed > 0 ? R.string.data_outdated : R.string.data_needed), installed > 0);
         }
     }
 
@@ -107,13 +116,13 @@ public class CopyActivity extends Activity {
         bar.setMax(1000);
         bar.setVisibility(View.GONE);
         choose = new Button(this);
-        choose.setText("Choose folder");
+        choose.setText(R.string.choose_folder);
         choose.setOnClickListener(v -> {
             Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
             startActivityForResult(pick, kChooseFolder);
         });
         play = new Button(this);
-        play.setText("Play anyway");
+        play.setText(R.string.play_anyway);
         play.setOnClickListener(v -> play());
         layout.addView(status);
         layout.addView(bar, new LinearLayout.LayoutParams(
@@ -142,20 +151,77 @@ public class CopyActivity extends Activity {
         super.onActivityResult(request, result, data);
         if (request != kChooseFolder || result != RESULT_OK || data == null || data.getData() == null) return;
         final Uri tree = data.getData();
+        start(() -> install(new ChosenFolder(tree)));
+    }
+
+    private interface Work {
+        void run() throws IOException;
+    }
+
+    // Installs on a thread of its own, then plays, or says what went wrong.
+    private void start(Work work) {
         choose.setVisibility(View.GONE);
         play.setVisibility(View.GONE);
         bar.setVisibility(View.VISIBLE);
         bar.setProgress(0);
-        status.setText("Reading the folder...");
+        status.setText(R.string.reading);
         new Thread(() -> {
             try {
-                install(tree);
+                work.run();
                 runOnUiThread(this::play);
-            } catch (IOException e) {
+            } catch (IOException | RuntimeException e) {
+                Log.e("OpenAoK", "installing the game data", e);
                 final boolean playable = installedVersion() > 0;
-                runOnUiThread(() -> show(e.getMessage(), playable));
+                final String why = e instanceof Problem ? e.getMessage() : getString(R.string.unreadable);
+                runOnUiThread(() -> show(why, playable));
             }
         }).start();
+    }
+
+    // What went wrong, in words for the player.
+    private static final class Problem extends IOException {
+        Problem(String message) {
+            super(message);
+        }
+    }
+
+    // A folder of the game's data, wherever it is.
+    private interface Source {
+        boolean has(String path);
+        InputStream open(String path) throws IOException;
+    }
+
+    private static final class PlainFolder implements Source {
+        private final File root;
+
+        PlainFolder(File root) {
+            this.root = root;
+        }
+
+        @Override public boolean has(String path) { return new File(root, path).isFile(); }
+        @Override public InputStream open(String path) throws IOException {
+            return new FileInputStream(new File(root, path));
+        }
+    }
+
+    // The folder the player chose, or the one package.py made inside it.
+    private final class ChosenFolder implements Source {
+        private final Uri tree;
+        private final Map<String, String> files = new HashMap<>();
+
+        ChosenFolder(Uri tree) throws IOException {
+            this.tree = tree;
+            String root = DocumentsContract.getTreeDocumentId(tree);
+            final Map<String, Entry> top = children(tree, root);
+            final Entry inside = top.get(kFolderName);
+            if (!top.containsKey("manifest.txt") && inside != null && inside.folder) root = inside.id;
+            walk(tree, root, "", files);
+        }
+
+        @Override public boolean has(String path) { return files.containsKey(path); }
+        @Override public InputStream open(String path) throws IOException {
+            return CopyActivity.this.open(tree, files.get(path));
+        }
     }
 
     // A document in the chosen tree: its id, and whether it is a folder.
@@ -203,46 +269,41 @@ public class CopyActivity extends Activity {
         return in;
     }
 
-    private List<String> lines(Uri tree, String id) throws IOException {
+    private static List<String> lines(Source source, String path) throws IOException {
         List<String> out = new ArrayList<>();
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(open(tree, id), StandardCharsets.UTF_8))) {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(source.open(path), StandardCharsets.UTF_8))) {
             String line;
             while ((line = reader.readLine()) != null) out.add(line);
         }
         return out;
     }
 
-    private void install(Uri tree) throws IOException {
-        // The folder chosen, or the one package.py made inside it.
-        String root = DocumentsContract.getTreeDocumentId(tree);
-        Map<String, Entry> top = children(tree, root);
-        if (!top.containsKey("manifest.txt") && top.containsKey(kFolderName) && top.get(kFolderName).folder) {
-            root = top.get(kFolderName).id;
-        }
-        Map<String, String> files = new HashMap<>();
-        walk(tree, root, "", files);
-        if (!files.containsKey("manifest.txt") || !files.containsKey("version.txt")) {
-            throw new IOException("That folder is not the game's data: choose the " + kFolderName
-                + " folder made by android/package.py.");
+    private void install(Source source) throws IOException {
+        if (!source.has("manifest.txt") || !source.has("version.txt")) {
+            throw new Problem(getString(R.string.not_data));
         }
         int version;
         try {
-            version = Integer.parseInt(lines(tree, files.get("version.txt")).get(0).trim());
+            version = Integer.parseInt(lines(source, "version.txt").get(0).trim());
         } catch (RuntimeException e) {
             version = 0;
         }
         if (version != BuildConfig.DATA_VERSION) {
-            throw new IOException("That folder holds game data of version " + version + "; this OpenAoK "
-                + "plays from version " + BuildConfig.DATA_VERSION + ". Make it again with this "
-                + "release's source code.");
+            throw new Problem(getString(R.string.wrong_version, version, BuildConfig.DATA_VERSION));
         }
 
         // CRC-32, size, path.
         List<String[]> wanted = new ArrayList<>();
         long total = 0;
-        for (String line : lines(tree, files.get("manifest.txt"))) {
+        for (String line : lines(source, "manifest.txt")) {
             String[] parts = line.split(" ", 3);
             if (parts.length != 3) continue;
+            // Nothing is read or written outside the two folders, and the copy
+            // now in place is not given up for one with files missing.
+            if (parts[2].startsWith("/") || Arrays.asList(parts[2].split("/")).contains("..")) {
+                throw new Problem(getString(R.string.not_data));
+            }
+            if (!source.has(parts[2])) throw new Problem(getString(R.string.missing_file, parts[2]));
             wanted.add(parts);
             total += Long.parseLong(parts[1]);
         }
@@ -257,18 +318,19 @@ public class CopyActivity extends Activity {
             }
         }
         new File(game, "build").mkdirs();
+        if (game.getUsableSpace() < total + kSpare) {
+            throw new Problem(getString(R.string.no_space, (total + kSpare) >> 20));
+        }
         byte[] buffer = new byte[1 << 20];
         long done = 0;
         int shown = -1;
         for (String[] item : wanted) {
-            String id = files.get(item[2]);
-            if (id == null) throw new IOException("The folder is missing " + item[2] + ": copy it to the phone again.");
             File out = new File(game, item[2]);
             File parent = out.getParentFile();
             if (parent != null) parent.mkdirs();
             CRC32 crc = new CRC32();
             long size = 0;
-            try (InputStream in = open(tree, id); OutputStream os = new FileOutputStream(out)) {
+            try (InputStream in = source.open(item[2]); OutputStream os = new FileOutputStream(out)) {
                 int n;
                 while ((n = in.read(buffer)) > 0) {
                     os.write(buffer, 0, n);
@@ -281,13 +343,13 @@ public class CopyActivity extends Activity {
                         final long mb = done >> 20, all = total >> 20;
                         runOnUiThread(() -> {
                             bar.setProgress(permille);
-                            status.setText("Copying the game data...  " + mb + " / " + all + " MB");
+                            status.setText(getString(R.string.copying, mb, all));
                         });
                     }
                 }
             }
             if (size != Long.parseLong(item[1]) || crc.getValue() != Long.parseLong(item[0], 16)) {
-                throw new IOException(item[2] + " in the folder is damaged: copy the folder to the phone again.");
+                throw new Problem(getString(R.string.damaged_file, item[2]));
             }
         }
         try (FileWriter w = new FileWriter(marker())) {

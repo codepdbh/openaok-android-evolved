@@ -72,6 +72,36 @@ State g;
 
 // Written by the system's thread (GameActivity), read by the game's.
 std::atomic<bool> g_mouse{true};
+// The order button is on: a tap on the map is a right click, not a left.
+std::atomic<bool> g_orders{false};
+
+// Written by the game's thread, read by the system's, which shows and hides
+// the on-screen buttons by it. The match is live while its last frame is
+// recent.
+constexpr Uint32 kMatchMs = 400;
+constexpr int kInMatch = 1;
+constexpr int kAiming = 2;
+constexpr int kSelected = 4;
+std::atomic<Uint32> g_match_at{0};
+std::atomic<bool> g_aiming{false};
+std::atomic<bool> g_selected{false};
+OnInterface g_on_interface = nullptr;
+
+bool InMatch() {
+    const Uint32 at = g_match_at;
+    return at != 0 && SDL_GetTicks() - at < kMatchMs;
+}
+
+// Whether a tap at a window point gives an order: the button is on, a unit of
+// the player's is there to take it, and the point is on the map.
+bool TapOrders(float x, float y) {
+    if (!g_orders || !g_selected || g_on_interface == nullptr || !InMatch()) return false;
+    const Window* window = MainWindow();
+    if (window == nullptr) return false;
+    int gx = 0, gy = 0;
+    window->ToGame(static_cast<int>(x), static_cast<int>(y), gx, gy);
+    return !g_on_interface(gx, gy);
+}
 
 void Click(Uint8 button, float x, float y) {
     Pointer::Move(x, y, true);
@@ -275,7 +305,9 @@ void Up(SDL_FingerID id, float x, float y) {
     case Mode::Pending:
         // A tap: clicked where it went down, which a shaking finger may have
         // wandered a little from.
-        if (first) Click(SDL_BUTTON_LEFT, g.start_x, g.start_y);
+        if (first) {
+            Click(TapOrders(g.start_x, g.start_y) ? SDL_BUTTON_RIGHT : SDL_BUTTON_LEFT, g.start_x, g.start_y);
+        }
         break;
     case Mode::Dragging:
         if (first) {
@@ -322,7 +354,16 @@ void TakeZoom(float& factor, float& x, float& y) {
     g.zoom = 1.0f;
 }
 
-void SetAiming(bool aiming) { g.aiming = aiming; }
+void SetAiming(bool aiming) {
+    g.aiming = aiming;
+    g_aiming = aiming;
+}
+
+void SetMatch(bool own_selected, OnInterface on_interface) {
+    g_selected = own_selected;
+    g_on_interface = on_interface;
+    g_match_at = std::max<Uint32>(SDL_GetTicks(), 1);
+}
 
 void TakePan(float& dx, float& dy) {
     dx = g.pan_dx;
@@ -376,5 +417,17 @@ extern "C" JNIEXPORT void JNICALL Java_org_openaok_game_GameActivity_nativeMouse
     HAL::Touch::g_mouse = attached == JNI_TRUE;
     __android_log_print(ANDROID_LOG_INFO, "OpenAoK", "[Touch] mouse %s",
                         attached == JNI_TRUE ? "plugged in" : "not plugged in");
+}
+
+// TouchControls: the match as its buttons need it, kInMatch and the rest.
+extern "C" JNIEXPORT jint JNICALL Java_org_openaok_game_TouchControls_nativeState(JNIEnv*, jclass) {
+    using namespace HAL::Touch;
+    if (!InMatch()) return 0;
+    return kInMatch | (g_aiming ? kAiming : 0) | (g_selected ? kSelected : 0);
+}
+
+extern "C" JNIEXPORT void JNICALL Java_org_openaok_game_TouchControls_nativeOrders(
+    JNIEnv*, jclass, jboolean on) {
+    HAL::Touch::g_orders = on == JNI_TRUE;
 }
 #endif

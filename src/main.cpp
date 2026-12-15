@@ -1432,6 +1432,7 @@ GameEnd RunGame(HAL::Window& window, Rendering::Renderer& renderer, Core::GameSe
         // --screenshot holds the camera still: no edge scrolling.
         if (launch.screenshot_path.empty() && GameDialogs::Current() == GameDialogs::Dialog::None) {
             Core::InputManager::Get().Update(renderer, dt, window.GetWidth(), window.GetHeight());
+            Core::InputManager::Get().TellTouch(*sim);
         }
         Core::InputManager::Get().Hover(*sim, renderer);
         if (watches_selection) {

@@ -357,6 +357,27 @@ void InputManager::NextIdleVillager(ECS::Simulation& sim, Rendering::Renderer& r
     LookAt(renderer, at.x.ToFloat(), at.y.ToFloat());
 }
 
+void InputManager::TellTouch(ECS::Simulation& sim) const {
+    if (!HAL::Touch::Enabled()) return;
+    // A unit of the player's that takes orders: selected, and no building,
+    // whose taps go on selecting.
+    const auto& registry = sim.GetRegistry();
+    auto picked = registry.view<const ECS::Components::Selectable, const ECS::Components::Owner>(
+        entt::exclude<ECS::Components::Building>);
+    bool own = false;
+    for (auto e : picked) {
+        if (!picked.get<const ECS::Components::Selectable>(e).is_selected) continue;
+        if (picked.get<const ECS::Components::Owner>(e).player_id != Core::LocalPlayer()) continue;
+        own = true;
+        break;
+    }
+    HAL::Touch::SetMatch(own, [](int x, int y) {
+        const HAL::Window* window = HAL::MainWindow();
+        return window == nullptr ||
+               Rendering::UIRenderer::OverInterface(window->GetWidth(), window->GetHeight(), x, y);
+    });
+}
+
 void InputManager::LookAt(Rendering::Renderer& renderer, float wx, float wy) {
     const auto screen = IsometricMath::WorldToScreen(Fixed32(wx), Fixed32(wy));
     // Half the view, in the world's unzoomed pixels.

@@ -38,6 +38,13 @@ void TakeZoom(float& factor, float& x, float& y);
 // Set once a frame by the game: whether the next touch aims.
 void SetAiming(bool aiming);
 
+// What the on-screen buttons laid over the game (Android's TouchControls) need
+// to know, told once a frame while the map takes input -- never while a dialog
+// or a menu is up, so a moment without it hides them: whether a unit of the
+// player's is selected, and where a tap is on the interface, not the map.
+using OnInterface = bool (*)(int x, int y);
+void SetMatch(bool own_selected, OnInterface on_interface);
+
 // Whether the pointer is a mouse's: one is plugged in, as the system tells it
 // (Android), or a controller's stick moved the pointer last (hal/Pointer); a
 // machine without the controls is taken to have one. Edge scrolling needs
