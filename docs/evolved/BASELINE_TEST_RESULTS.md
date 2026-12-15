@@ -12,6 +12,7 @@
 | Motor OpenAoK | APK Release, NDK 28.2, Samsung SM-S938B | Compila. Instaló los datos sin intervención, abrió los menús e inició una partida en Arabia a 2340x1080. Se usaron la cámara, la selección y la construcción de un edificio. |
 | Botones táctiles en partida | Mismo dispositivo | Se muestran en partida. Falta probar uno por uno las órdenes con un toque, Shift, la asignación de grupos, Cancelar y el diálogo del lápiz. |
 | Versión con 5 filas de botones y filtro de touchpad | Mismo dispositivo | Compilada e instalada. Falta probarla en partida. |
+| Suite `--verify` del motor | Ubuntu 24.04, GCC 13 | **Sin completar.** GCC 13 detiene la compilación por avisos `-Warray-bounds` tratados como errores, en archivos de upstream sin cambios. El parche no modifica `src/ecs`, `src/ai`, `src/pathfinding` ni `src/physics`. Los datos migrados quedan sin contrastar con la suite. |
 | Campañas, guardado, red y rendimiento | Android | Sin probar. |
 
 Validar los gráficos tarda aproximadamente un segundo en este escritorio. Este resultado corresponde a archivos y layouts. Los APK, sumas y metadatos están en `dist/`.
