@@ -1,0 +1,13 @@
+/game/
+/Profile/
+/SaveGame/
+/Scenario/
+/original_game_*/
+/OpenAoK.nro
+/openaok.log
+/upstream/
+/dist/*.apk
+/tools/evolved/.deps/
+__pycache__/
+*.jks
+*.keystore

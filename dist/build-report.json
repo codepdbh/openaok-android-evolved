@@ -1,0 +1,11 @@
+{
+  "package": "org.openaok.evolved.controls",
+  "component": "standalone_controls_editor",
+  "android_min_api": 30,
+  "android_target_api": 35,
+  "native_libraries": [],
+  "artifacts": [
+    "Evolved-Controls-debug.apk",
+    "Evolved-Controls-release-unsigned.apk"
+  ]
+}

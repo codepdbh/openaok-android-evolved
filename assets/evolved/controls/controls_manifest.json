@@ -1,0 +1,2187 @@
+{
+  "version": 1,
+  "controls": [
+    {
+      "id": "pause",
+      "category": "common",
+      "source": "controls/source/svg/common/pause.svg",
+      "png": {
+        "64": "controls/png/64/pause.png",
+        "128": "controls/png/128/pause.png",
+        "256": "controls/png/256/pause.png",
+        "512": "controls/png/512/pause.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "resume",
+      "category": "common",
+      "source": "controls/source/svg/common/resume.svg",
+      "png": {
+        "64": "controls/png/64/resume.png",
+        "128": "controls/png/128/resume.png",
+        "256": "controls/png/256/resume.png",
+        "512": "controls/png/512/resume.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "settings",
+      "category": "common",
+      "source": "controls/source/svg/common/settings.svg",
+      "png": {
+        "64": "controls/png/64/settings.png",
+        "128": "controls/png/128/settings.png",
+        "256": "controls/png/256/settings.png",
+        "512": "controls/png/512/settings.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "save",
+      "category": "common",
+      "source": "controls/source/svg/common/save.svg",
+      "png": {
+        "64": "controls/png/64/save.png",
+        "128": "controls/png/128/save.png",
+        "256": "controls/png/256/save.png",
+        "512": "controls/png/512/save.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "load",
+      "category": "common",
+      "source": "controls/source/svg/common/load.svg",
+      "png": {
+        "64": "controls/png/64/load.png",
+        "128": "controls/png/128/load.png",
+        "256": "controls/png/256/load.png",
+        "512": "controls/png/512/load.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "back",
+      "category": "common",
+      "source": "controls/source/svg/common/back.svg",
+      "png": {
+        "64": "controls/png/64/back.png",
+        "128": "controls/png/128/back.png",
+        "256": "controls/png/256/back.png",
+        "512": "controls/png/512/back.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "confirm",
+      "category": "common",
+      "source": "controls/source/svg/common/confirm.svg",
+      "png": {
+        "64": "controls/png/64/confirm.png",
+        "128": "controls/png/128/confirm.png",
+        "256": "controls/png/256/confirm.png",
+        "512": "controls/png/512/confirm.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "cancel",
+      "category": "common",
+      "source": "controls/source/svg/common/cancel.svg",
+      "png": {
+        "64": "controls/png/64/cancel.png",
+        "128": "controls/png/128/cancel.png",
+        "256": "controls/png/256/cancel.png",
+        "512": "controls/png/512/cancel.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "exit",
+      "category": "common",
+      "source": "controls/source/svg/common/exit.svg",
+      "png": {
+        "64": "controls/png/64/exit.png",
+        "128": "controls/png/128/exit.png",
+        "256": "controls/png/256/exit.png",
+        "512": "controls/png/512/exit.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "chat",
+      "category": "common",
+      "source": "controls/source/svg/common/chat.svg",
+      "png": {
+        "64": "controls/png/64/chat.png",
+        "128": "controls/png/128/chat.png",
+        "256": "controls/png/256/chat.png",
+        "512": "controls/png/512/chat.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "objectives",
+      "category": "common",
+      "source": "controls/source/svg/common/objectives.svg",
+      "png": {
+        "64": "controls/png/64/objectives.png",
+        "128": "controls/png/128/objectives.png",
+        "256": "controls/png/256/objectives.png",
+        "512": "controls/png/512/objectives.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "tech_tree",
+      "category": "common",
+      "source": "controls/source/svg/common/tech_tree.svg",
+      "png": {
+        "64": "controls/png/64/tech_tree.png",
+        "128": "controls/png/128/tech_tree.png",
+        "256": "controls/png/256/tech_tree.png",
+        "512": "controls/png/512/tech_tree.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "statistics",
+      "category": "common",
+      "source": "controls/source/svg/common/statistics.svg",
+      "png": {
+        "64": "controls/png/64/statistics.png",
+        "128": "controls/png/128/statistics.png",
+        "256": "controls/png/256/statistics.png",
+        "512": "controls/png/512/statistics.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "match_menu",
+      "category": "common",
+      "source": "controls/source/svg/common/match_menu.svg",
+      "png": {
+        "64": "controls/png/64/match_menu.png",
+        "128": "controls/png/128/match_menu.png",
+        "256": "controls/png/256/match_menu.png",
+        "512": "controls/png/512/match_menu.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "simulation_speed",
+      "category": "common",
+      "source": "controls/source/svg/common/simulation_speed.svg",
+      "png": {
+        "64": "controls/png/64/simulation_speed.png",
+        "128": "controls/png/128/simulation_speed.png",
+        "256": "controls/png/256/simulation_speed.png",
+        "512": "controls/png/512/simulation_speed.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "control_editor",
+      "category": "common",
+      "source": "controls/source/svg/common/control_editor.svg",
+      "png": {
+        "64": "controls/png/64/control_editor.png",
+        "128": "controls/png/128/control_editor.png",
+        "256": "controls/png/256/control_editor.png",
+        "512": "controls/png/512/control_editor.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "hide_ui",
+      "category": "common",
+      "source": "controls/source/svg/common/hide_ui.svg",
+      "png": {
+        "64": "controls/png/64/hide_ui.png",
+        "128": "controls/png/128/hide_ui.png",
+        "256": "controls/png/256/hide_ui.png",
+        "512": "controls/png/512/hide_ui.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "show_ui",
+      "category": "common",
+      "source": "controls/source/svg/common/show_ui.svg",
+      "png": {
+        "64": "controls/png/64/show_ui.png",
+        "128": "controls/png/128/show_ui.png",
+        "256": "controls/png/256/show_ui.png",
+        "512": "controls/png/512/show_ui.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "help",
+      "category": "common",
+      "source": "controls/source/svg/common/help.svg",
+      "png": {
+        "64": "controls/png/64/help.png",
+        "128": "controls/png/128/help.png",
+        "256": "controls/png/256/help.png",
+        "512": "controls/png/512/help.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "notifications",
+      "category": "common",
+      "source": "controls/source/svg/common/notifications.svg",
+      "png": {
+        "64": "controls/png/64/notifications.png",
+        "128": "controls/png/128/notifications.png",
+        "256": "controls/png/256/notifications.png",
+        "512": "controls/png/512/notifications.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "alert_bell",
+      "category": "common",
+      "source": "controls/source/svg/common/alert_bell.svg",
+      "png": {
+        "64": "controls/png/64/alert_bell.png",
+        "128": "controls/png/128/alert_bell.png",
+        "256": "controls/png/256/alert_bell.png",
+        "512": "controls/png/512/alert_bell.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "select_unit",
+      "category": "selection",
+      "source": "controls/source/svg/selection/select_unit.svg",
+      "png": {
+        "64": "controls/png/64/select_unit.png",
+        "128": "controls/png/128/select_unit.png",
+        "256": "controls/png/256/select_unit.png",
+        "512": "controls/png/512/select_unit.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "select_multiple",
+      "category": "selection",
+      "source": "controls/source/svg/selection/select_multiple.svg",
+      "png": {
+        "64": "controls/png/64/select_multiple.png",
+        "128": "controls/png/128/select_multiple.png",
+        "256": "controls/png/256/select_multiple.png",
+        "512": "controls/png/512/select_multiple.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "selection_box",
+      "category": "selection",
+      "source": "controls/source/svg/selection/selection_box.svg",
+      "png": {
+        "64": "controls/png/64/selection_box.png",
+        "128": "controls/png/128/selection_box.png",
+        "256": "controls/png/256/selection_box.png",
+        "512": "controls/png/512/selection_box.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "select_same_type",
+      "category": "selection",
+      "source": "controls/source/svg/selection/select_same_type.svg",
+      "png": {
+        "64": "controls/png/64/select_same_type.png",
+        "128": "controls/png/128/select_same_type.png",
+        "256": "controls/png/256/select_same_type.png",
+        "512": "controls/png/512/select_same_type.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "selection_add",
+      "category": "selection",
+      "source": "controls/source/svg/selection/selection_add.svg",
+      "png": {
+        "64": "controls/png/64/selection_add.png",
+        "128": "controls/png/128/selection_add.png",
+        "256": "controls/png/256/selection_add.png",
+        "512": "controls/png/512/selection_add.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "selection_remove",
+      "category": "selection",
+      "source": "controls/source/svg/selection/selection_remove.svg",
+      "png": {
+        "64": "controls/png/64/selection_remove.png",
+        "128": "controls/png/128/selection_remove.png",
+        "256": "controls/png/256/selection_remove.png",
+        "512": "controls/png/512/selection_remove.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "clear_selection",
+      "category": "selection",
+      "source": "controls/source/svg/selection/clear_selection.svg",
+      "png": {
+        "64": "controls/png/64/clear_selection.png",
+        "128": "controls/png/128/clear_selection.png",
+        "256": "controls/png/256/clear_selection.png",
+        "512": "controls/png/512/clear_selection.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "idle_villager",
+      "category": "selection",
+      "source": "controls/source/svg/selection/idle_villager.svg",
+      "png": {
+        "64": "controls/png/64/idle_villager.png",
+        "128": "controls/png/128/idle_villager.png",
+        "256": "controls/png/256/idle_villager.png",
+        "512": "controls/png/512/idle_villager.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "idle_military",
+      "category": "selection",
+      "source": "controls/source/svg/selection/idle_military.svg",
+      "png": {
+        "64": "controls/png/64/idle_military.png",
+        "128": "controls/png/128/idle_military.png",
+        "256": "controls/png/256/idle_military.png",
+        "512": "controls/png/512/idle_military.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "focus_selection",
+      "category": "selection",
+      "source": "controls/source/svg/selection/focus_selection.svg",
+      "png": {
+        "64": "controls/png/64/focus_selection.png",
+        "128": "controls/png/128/focus_selection.png",
+        "256": "controls/png/256/focus_selection.png",
+        "512": "controls/png/512/focus_selection.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "next_notification",
+      "category": "selection",
+      "source": "controls/source/svg/selection/next_notification.svg",
+      "png": {
+        "64": "controls/png/64/next_notification.png",
+        "128": "controls/png/128/next_notification.png",
+        "256": "controls/png/256/next_notification.png",
+        "512": "controls/png/512/next_notification.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "select_army",
+      "category": "selection",
+      "source": "controls/source/svg/selection/select_army.svg",
+      "png": {
+        "64": "controls/png/64/select_army.png",
+        "128": "controls/png/128/select_army.png",
+        "256": "controls/png/256/select_army.png",
+        "512": "controls/png/512/select_army.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "all_town_centers",
+      "category": "selection",
+      "source": "controls/source/svg/selection/all_town_centers.svg",
+      "png": {
+        "64": "controls/png/64/all_town_centers.png",
+        "128": "controls/png/128/all_town_centers.png",
+        "256": "controls/png/256/all_town_centers.png",
+        "512": "controls/png/512/all_town_centers.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "all_barracks",
+      "category": "selection",
+      "source": "controls/source/svg/selection/all_barracks.svg",
+      "png": {
+        "64": "controls/png/64/all_barracks.png",
+        "128": "controls/png/128/all_barracks.png",
+        "256": "controls/png/256/all_barracks.png",
+        "512": "controls/png/512/all_barracks.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "all_stables",
+      "category": "selection",
+      "source": "controls/source/svg/selection/all_stables.svg",
+      "png": {
+        "64": "controls/png/64/all_stables.png",
+        "128": "controls/png/128/all_stables.png",
+        "256": "controls/png/256/all_stables.png",
+        "512": "controls/png/512/all_stables.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "all_archery_ranges",
+      "category": "selection",
+      "source": "controls/source/svg/selection/all_archery_ranges.svg",
+      "png": {
+        "64": "controls/png/64/all_archery_ranges.png",
+        "128": "controls/png/128/all_archery_ranges.png",
+        "256": "controls/png/256/all_archery_ranges.png",
+        "512": "controls/png/512/all_archery_ranges.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "all_castles",
+      "category": "selection",
+      "source": "controls/source/svg/selection/all_castles.svg",
+      "png": {
+        "64": "controls/png/64/all_castles.png",
+        "128": "controls/png/128/all_castles.png",
+        "256": "controls/png/256/all_castles.png",
+        "512": "controls/png/512/all_castles.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "food",
+      "category": "economy",
+      "source": "controls/source/svg/economy/food.svg",
+      "png": {
+        "64": "controls/png/64/food.png",
+        "128": "controls/png/128/food.png",
+        "256": "controls/png/256/food.png",
+        "512": "controls/png/512/food.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "wood",
+      "category": "economy",
+      "source": "controls/source/svg/economy/wood.svg",
+      "png": {
+        "64": "controls/png/64/wood.png",
+        "128": "controls/png/128/wood.png",
+        "256": "controls/png/256/wood.png",
+        "512": "controls/png/512/wood.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "gold",
+      "category": "economy",
+      "source": "controls/source/svg/economy/gold.svg",
+      "png": {
+        "64": "controls/png/64/gold.png",
+        "128": "controls/png/128/gold.png",
+        "256": "controls/png/256/gold.png",
+        "512": "controls/png/512/gold.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "stone",
+      "category": "economy",
+      "source": "controls/source/svg/economy/stone.svg",
+      "png": {
+        "64": "controls/png/64/stone.png",
+        "128": "controls/png/128/stone.png",
+        "256": "controls/png/256/stone.png",
+        "512": "controls/png/512/stone.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "population",
+      "category": "economy",
+      "source": "controls/source/svg/economy/population.svg",
+      "png": {
+        "64": "controls/png/64/population.png",
+        "128": "controls/png/128/population.png",
+        "256": "controls/png/256/population.png",
+        "512": "controls/png/512/population.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "villagers",
+      "category": "economy",
+      "source": "controls/source/svg/economy/villagers.svg",
+      "png": {
+        "64": "controls/png/64/villagers.png",
+        "128": "controls/png/128/villagers.png",
+        "256": "controls/png/256/villagers.png",
+        "512": "controls/png/512/villagers.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "gather",
+      "category": "economy",
+      "source": "controls/source/svg/economy/gather.svg",
+      "png": {
+        "64": "controls/png/64/gather.png",
+        "128": "controls/png/128/gather.png",
+        "256": "controls/png/256/gather.png",
+        "512": "controls/png/512/gather.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "hunt",
+      "category": "economy",
+      "source": "controls/source/svg/economy/hunt.svg",
+      "png": {
+        "64": "controls/png/64/hunt.png",
+        "128": "controls/png/128/hunt.png",
+        "256": "controls/png/256/hunt.png",
+        "512": "controls/png/512/hunt.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "fish",
+      "category": "economy",
+      "source": "controls/source/svg/economy/fish.svg",
+      "png": {
+        "64": "controls/png/64/fish.png",
+        "128": "controls/png/128/fish.png",
+        "256": "controls/png/256/fish.png",
+        "512": "controls/png/512/fish.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "mine",
+      "category": "economy",
+      "source": "controls/source/svg/economy/mine.svg",
+      "png": {
+        "64": "controls/png/64/mine.png",
+        "128": "controls/png/128/mine.png",
+        "256": "controls/png/256/mine.png",
+        "512": "controls/png/512/mine.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "chop_wood",
+      "category": "economy",
+      "source": "controls/source/svg/economy/chop_wood.svg",
+      "png": {
+        "64": "controls/png/64/chop_wood.png",
+        "128": "controls/png/128/chop_wood.png",
+        "256": "controls/png/256/chop_wood.png",
+        "512": "controls/png/512/chop_wood.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "farm",
+      "category": "economy",
+      "source": "controls/source/svg/economy/farm.svg",
+      "png": {
+        "64": "controls/png/64/farm.png",
+        "128": "controls/png/128/farm.png",
+        "256": "controls/png/256/farm.png",
+        "512": "controls/png/512/farm.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "repair",
+      "category": "economy",
+      "source": "controls/source/svg/economy/repair.svg",
+      "png": {
+        "64": "controls/png/64/repair.png",
+        "128": "controls/png/128/repair.png",
+        "256": "controls/png/256/repair.png",
+        "512": "controls/png/512/repair.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "deposit",
+      "category": "economy",
+      "source": "controls/source/svg/economy/deposit.svg",
+      "png": {
+        "64": "controls/png/64/deposit.png",
+        "128": "controls/png/128/deposit.png",
+        "256": "controls/png/256/deposit.png",
+        "512": "controls/png/512/deposit.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "trade",
+      "category": "economy",
+      "source": "controls/source/svg/economy/trade.svg",
+      "png": {
+        "64": "controls/png/64/trade.png",
+        "128": "controls/png/128/trade.png",
+        "256": "controls/png/256/trade.png",
+        "512": "controls/png/512/trade.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "buy",
+      "category": "economy",
+      "source": "controls/source/svg/economy/buy.svg",
+      "png": {
+        "64": "controls/png/64/buy.png",
+        "128": "controls/png/128/buy.png",
+        "256": "controls/png/256/buy.png",
+        "512": "controls/png/512/buy.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "sell",
+      "category": "economy",
+      "source": "controls/source/svg/economy/sell.svg",
+      "png": {
+        "64": "controls/png/64/sell.png",
+        "128": "controls/png/128/sell.png",
+        "256": "controls/png/256/sell.png",
+        "512": "controls/png/512/sell.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "tribute",
+      "category": "economy",
+      "source": "controls/source/svg/economy/tribute.svg",
+      "png": {
+        "64": "controls/png/64/tribute.png",
+        "128": "controls/png/128/tribute.png",
+        "256": "controls/png/256/tribute.png",
+        "512": "controls/png/512/tribute.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "shelter",
+      "category": "economy",
+      "source": "controls/source/svg/economy/shelter.svg",
+      "png": {
+        "64": "controls/png/64/shelter.png",
+        "128": "controls/png/128/shelter.png",
+        "256": "controls/png/256/shelter.png",
+        "512": "controls/png/512/shelter.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "back_to_work",
+      "category": "economy",
+      "source": "controls/source/svg/economy/back_to_work.svg",
+      "png": {
+        "64": "controls/png/64/back_to_work.png",
+        "128": "controls/png/128/back_to_work.png",
+        "256": "controls/png/256/back_to_work.png",
+        "512": "controls/png/512/back_to_work.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "economic_buildings",
+      "category": "construction",
+      "source": "controls/source/svg/construction/economic_buildings.svg",
+      "png": {
+        "64": "controls/png/64/economic_buildings.png",
+        "128": "controls/png/128/economic_buildings.png",
+        "256": "controls/png/256/economic_buildings.png",
+        "512": "controls/png/512/economic_buildings.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "military_buildings",
+      "category": "construction",
+      "source": "controls/source/svg/construction/military_buildings.svg",
+      "png": {
+        "64": "controls/png/64/military_buildings.png",
+        "128": "controls/png/128/military_buildings.png",
+        "256": "controls/png/256/military_buildings.png",
+        "512": "controls/png/512/military_buildings.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "house",
+      "category": "construction",
+      "source": "controls/source/svg/construction/house.svg",
+      "png": {
+        "64": "controls/png/64/house.png",
+        "128": "controls/png/128/house.png",
+        "256": "controls/png/256/house.png",
+        "512": "controls/png/512/house.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "town_center",
+      "category": "construction",
+      "source": "controls/source/svg/construction/town_center.svg",
+      "png": {
+        "64": "controls/png/64/town_center.png",
+        "128": "controls/png/128/town_center.png",
+        "256": "controls/png/256/town_center.png",
+        "512": "controls/png/512/town_center.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "mill",
+      "category": "construction",
+      "source": "controls/source/svg/construction/mill.svg",
+      "png": {
+        "64": "controls/png/64/mill.png",
+        "128": "controls/png/128/mill.png",
+        "256": "controls/png/256/mill.png",
+        "512": "controls/png/512/mill.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "lumber_camp",
+      "category": "construction",
+      "source": "controls/source/svg/construction/lumber_camp.svg",
+      "png": {
+        "64": "controls/png/64/lumber_camp.png",
+        "128": "controls/png/128/lumber_camp.png",
+        "256": "controls/png/256/lumber_camp.png",
+        "512": "controls/png/512/lumber_camp.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "mining_camp",
+      "category": "construction",
+      "source": "controls/source/svg/construction/mining_camp.svg",
+      "png": {
+        "64": "controls/png/64/mining_camp.png",
+        "128": "controls/png/128/mining_camp.png",
+        "256": "controls/png/256/mining_camp.png",
+        "512": "controls/png/512/mining_camp.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "build_farm",
+      "category": "construction",
+      "source": "controls/source/svg/construction/build_farm.svg",
+      "png": {
+        "64": "controls/png/64/build_farm.png",
+        "128": "controls/png/128/build_farm.png",
+        "256": "controls/png/256/build_farm.png",
+        "512": "controls/png/512/build_farm.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "market",
+      "category": "construction",
+      "source": "controls/source/svg/construction/market.svg",
+      "png": {
+        "64": "controls/png/64/market.png",
+        "128": "controls/png/128/market.png",
+        "256": "controls/png/256/market.png",
+        "512": "controls/png/512/market.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "dock",
+      "category": "construction",
+      "source": "controls/source/svg/construction/dock.svg",
+      "png": {
+        "64": "controls/png/64/dock.png",
+        "128": "controls/png/128/dock.png",
+        "256": "controls/png/256/dock.png",
+        "512": "controls/png/512/dock.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "barracks",
+      "category": "construction",
+      "source": "controls/source/svg/construction/barracks.svg",
+      "png": {
+        "64": "controls/png/64/barracks.png",
+        "128": "controls/png/128/barracks.png",
+        "256": "controls/png/256/barracks.png",
+        "512": "controls/png/512/barracks.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "archery_range",
+      "category": "construction",
+      "source": "controls/source/svg/construction/archery_range.svg",
+      "png": {
+        "64": "controls/png/64/archery_range.png",
+        "128": "controls/png/128/archery_range.png",
+        "256": "controls/png/256/archery_range.png",
+        "512": "controls/png/512/archery_range.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "stable",
+      "category": "construction",
+      "source": "controls/source/svg/construction/stable.svg",
+      "png": {
+        "64": "controls/png/64/stable.png",
+        "128": "controls/png/128/stable.png",
+        "256": "controls/png/256/stable.png",
+        "512": "controls/png/512/stable.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "siege_workshop",
+      "category": "construction",
+      "source": "controls/source/svg/construction/siege_workshop.svg",
+      "png": {
+        "64": "controls/png/64/siege_workshop.png",
+        "128": "controls/png/128/siege_workshop.png",
+        "256": "controls/png/256/siege_workshop.png",
+        "512": "controls/png/512/siege_workshop.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "castle",
+      "category": "construction",
+      "source": "controls/source/svg/construction/castle.svg",
+      "png": {
+        "64": "controls/png/64/castle.png",
+        "128": "controls/png/128/castle.png",
+        "256": "controls/png/256/castle.png",
+        "512": "controls/png/512/castle.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "tower",
+      "category": "construction",
+      "source": "controls/source/svg/construction/tower.svg",
+      "png": {
+        "64": "controls/png/64/tower.png",
+        "128": "controls/png/128/tower.png",
+        "256": "controls/png/256/tower.png",
+        "512": "controls/png/512/tower.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "wall",
+      "category": "construction",
+      "source": "controls/source/svg/construction/wall.svg",
+      "png": {
+        "64": "controls/png/64/wall.png",
+        "128": "controls/png/128/wall.png",
+        "256": "controls/png/256/wall.png",
+        "512": "controls/png/512/wall.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "gate",
+      "category": "construction",
+      "source": "controls/source/svg/construction/gate.svg",
+      "png": {
+        "64": "controls/png/64/gate.png",
+        "128": "controls/png/128/gate.png",
+        "256": "controls/png/256/gate.png",
+        "512": "controls/png/512/gate.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "blacksmith",
+      "category": "construction",
+      "source": "controls/source/svg/construction/blacksmith.svg",
+      "png": {
+        "64": "controls/png/64/blacksmith.png",
+        "128": "controls/png/128/blacksmith.png",
+        "256": "controls/png/256/blacksmith.png",
+        "512": "controls/png/512/blacksmith.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "university",
+      "category": "construction",
+      "source": "controls/source/svg/construction/university.svg",
+      "png": {
+        "64": "controls/png/64/university.png",
+        "128": "controls/png/128/university.png",
+        "256": "controls/png/256/university.png",
+        "512": "controls/png/512/university.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "monastery",
+      "category": "construction",
+      "source": "controls/source/svg/construction/monastery.svg",
+      "png": {
+        "64": "controls/png/64/monastery.png",
+        "128": "controls/png/128/monastery.png",
+        "256": "controls/png/256/monastery.png",
+        "512": "controls/png/512/monastery.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "wonder",
+      "category": "construction",
+      "source": "controls/source/svg/construction/wonder.svg",
+      "png": {
+        "64": "controls/png/64/wonder.png",
+        "128": "controls/png/128/wonder.png",
+        "256": "controls/png/256/wonder.png",
+        "512": "controls/png/512/wonder.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "placement_valid",
+      "category": "construction",
+      "source": "controls/source/svg/construction/placement_valid.svg",
+      "png": {
+        "64": "controls/png/64/placement_valid.png",
+        "128": "controls/png/128/placement_valid.png",
+        "256": "controls/png/256/placement_valid.png",
+        "512": "controls/png/512/placement_valid.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "placement_invalid",
+      "category": "construction",
+      "source": "controls/source/svg/construction/placement_invalid.svg",
+      "png": {
+        "64": "controls/png/64/placement_invalid.png",
+        "128": "controls/png/128/placement_invalid.png",
+        "256": "controls/png/256/placement_invalid.png",
+        "512": "controls/png/512/placement_invalid.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "queue_building",
+      "category": "construction",
+      "source": "controls/source/svg/construction/queue_building.svg",
+      "png": {
+        "64": "controls/png/64/queue_building.png",
+        "128": "controls/png/128/queue_building.png",
+        "256": "controls/png/256/queue_building.png",
+        "512": "controls/png/512/queue_building.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "move",
+      "category": "military",
+      "source": "controls/source/svg/military/move.svg",
+      "png": {
+        "64": "controls/png/64/move.png",
+        "128": "controls/png/128/move.png",
+        "256": "controls/png/256/move.png",
+        "512": "controls/png/512/move.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "attack",
+      "category": "military",
+      "source": "controls/source/svg/military/attack.svg",
+      "png": {
+        "64": "controls/png/64/attack.png",
+        "128": "controls/png/128/attack.png",
+        "256": "controls/png/256/attack.png",
+        "512": "controls/png/512/attack.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "attack_ground",
+      "category": "military",
+      "source": "controls/source/svg/military/attack_ground.svg",
+      "png": {
+        "64": "controls/png/64/attack_ground.png",
+        "128": "controls/png/128/attack_ground.png",
+        "256": "controls/png/256/attack_ground.png",
+        "512": "controls/png/512/attack_ground.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "patrol",
+      "category": "military",
+      "source": "controls/source/svg/military/patrol.svg",
+      "png": {
+        "64": "controls/png/64/patrol.png",
+        "128": "controls/png/128/patrol.png",
+        "256": "controls/png/256/patrol.png",
+        "512": "controls/png/512/patrol.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "stop",
+      "category": "military",
+      "source": "controls/source/svg/military/stop.svg",
+      "png": {
+        "64": "controls/png/64/stop.png",
+        "128": "controls/png/128/stop.png",
+        "256": "controls/png/256/stop.png",
+        "512": "controls/png/512/stop.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "hold_position",
+      "category": "military",
+      "source": "controls/source/svg/military/hold_position.svg",
+      "png": {
+        "64": "controls/png/64/hold_position.png",
+        "128": "controls/png/128/hold_position.png",
+        "256": "controls/png/256/hold_position.png",
+        "512": "controls/png/512/hold_position.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "defend",
+      "category": "military",
+      "source": "controls/source/svg/military/defend.svg",
+      "png": {
+        "64": "controls/png/64/defend.png",
+        "128": "controls/png/128/defend.png",
+        "256": "controls/png/256/defend.png",
+        "512": "controls/png/512/defend.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "follow",
+      "category": "military",
+      "source": "controls/source/svg/military/follow.svg",
+      "png": {
+        "64": "controls/png/64/follow.png",
+        "128": "controls/png/128/follow.png",
+        "256": "controls/png/256/follow.png",
+        "512": "controls/png/512/follow.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "guard",
+      "category": "military",
+      "source": "controls/source/svg/military/guard.svg",
+      "png": {
+        "64": "controls/png/64/guard.png",
+        "128": "controls/png/128/guard.png",
+        "256": "controls/png/256/guard.png",
+        "512": "controls/png/512/guard.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "retreat",
+      "category": "military",
+      "source": "controls/source/svg/military/retreat.svg",
+      "png": {
+        "64": "controls/png/64/retreat.png",
+        "128": "controls/png/128/retreat.png",
+        "256": "controls/png/256/retreat.png",
+        "512": "controls/png/512/retreat.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "rally",
+      "category": "military",
+      "source": "controls/source/svg/military/rally.svg",
+      "png": {
+        "64": "controls/png/64/rally.png",
+        "128": "controls/png/128/rally.png",
+        "256": "controls/png/256/rally.png",
+        "512": "controls/png/512/rally.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "disperse",
+      "category": "military",
+      "source": "controls/source/svg/military/disperse.svg",
+      "png": {
+        "64": "controls/png/64/disperse.png",
+        "128": "controls/png/128/disperse.png",
+        "256": "controls/png/256/disperse.png",
+        "512": "controls/png/512/disperse.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "garrison",
+      "category": "military",
+      "source": "controls/source/svg/military/garrison.svg",
+      "png": {
+        "64": "controls/png/64/garrison.png",
+        "128": "controls/png/128/garrison.png",
+        "256": "controls/png/256/garrison.png",
+        "512": "controls/png/512/garrison.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "ungarrison",
+      "category": "military",
+      "source": "controls/source/svg/military/ungarrison.svg",
+      "png": {
+        "64": "controls/png/64/ungarrison.png",
+        "128": "controls/png/128/ungarrison.png",
+        "256": "controls/png/256/ungarrison.png",
+        "512": "controls/png/512/ungarrison.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "delete_unit",
+      "category": "military",
+      "source": "controls/source/svg/military/delete_unit.svg",
+      "png": {
+        "64": "controls/png/64/delete_unit.png",
+        "128": "controls/png/128/delete_unit.png",
+        "256": "controls/png/256/delete_unit.png",
+        "512": "controls/png/512/delete_unit.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "fast_move",
+      "category": "cavalry",
+      "source": "controls/source/svg/cavalry/fast_move.svg",
+      "png": {
+        "64": "controls/png/64/fast_move.png",
+        "128": "controls/png/128/fast_move.png",
+        "256": "controls/png/256/fast_move.png",
+        "512": "controls/png/512/fast_move.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "ranged_attack",
+      "category": "archers",
+      "source": "controls/source/svg/archers/ranged_attack.svg",
+      "png": {
+        "64": "controls/png/64/ranged_attack.png",
+        "128": "controls/png/128/ranged_attack.png",
+        "256": "controls/png/256/ranged_attack.png",
+        "512": "controls/png/512/ranged_attack.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "choose_target",
+      "category": "archers",
+      "source": "controls/source/svg/archers/choose_target.svg",
+      "png": {
+        "64": "controls/png/64/choose_target.png",
+        "128": "controls/png/128/choose_target.png",
+        "256": "controls/png/256/choose_target.png",
+        "512": "controls/png/512/choose_target.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "naval_move",
+      "category": "naval",
+      "source": "controls/source/svg/naval/naval_move.svg",
+      "png": {
+        "64": "controls/png/64/naval_move.png",
+        "128": "controls/png/128/naval_move.png",
+        "256": "controls/png/256/naval_move.png",
+        "512": "controls/png/512/naval_move.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "transport",
+      "category": "naval",
+      "source": "controls/source/svg/naval/transport.svg",
+      "png": {
+        "64": "controls/png/64/transport.png",
+        "128": "controls/png/128/transport.png",
+        "256": "controls/png/256/transport.png",
+        "512": "controls/png/512/transport.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "embark",
+      "category": "naval",
+      "source": "controls/source/svg/naval/embark.svg",
+      "png": {
+        "64": "controls/png/64/embark.png",
+        "128": "controls/png/128/embark.png",
+        "256": "controls/png/256/embark.png",
+        "512": "controls/png/512/embark.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "disembark",
+      "category": "naval",
+      "source": "controls/source/svg/naval/disembark.svg",
+      "png": {
+        "64": "controls/png/64/disembark.png",
+        "128": "controls/png/128/disembark.png",
+        "256": "controls/png/256/disembark.png",
+        "512": "controls/png/512/disembark.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "sea_trade",
+      "category": "naval",
+      "source": "controls/source/svg/naval/sea_trade.svg",
+      "png": {
+        "64": "controls/png/64/sea_trade.png",
+        "128": "controls/png/128/sea_trade.png",
+        "256": "controls/png/256/sea_trade.png",
+        "512": "controls/png/512/sea_trade.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "naval_attack",
+      "category": "naval",
+      "source": "controls/source/svg/naval/naval_attack.svg",
+      "png": {
+        "64": "controls/png/64/naval_attack.png",
+        "128": "controls/png/128/naval_attack.png",
+        "256": "controls/png/256/naval_attack.png",
+        "512": "controls/png/512/naval_attack.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "attack_building",
+      "category": "siege",
+      "source": "controls/source/svg/siege/attack_building.svg",
+      "png": {
+        "64": "controls/png/64/attack_building.png",
+        "128": "controls/png/128/attack_building.png",
+        "256": "controls/png/256/attack_building.png",
+        "512": "controls/png/512/attack_building.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "deploy",
+      "category": "siege",
+      "source": "controls/source/svg/siege/deploy.svg",
+      "png": {
+        "64": "controls/png/64/deploy.png",
+        "128": "controls/png/128/deploy.png",
+        "256": "controls/png/256/deploy.png",
+        "512": "controls/png/512/deploy.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "pack",
+      "category": "siege",
+      "source": "controls/source/svg/siege/pack.svg",
+      "png": {
+        "64": "controls/png/64/pack.png",
+        "128": "controls/png/128/pack.png",
+        "256": "controls/png/256/pack.png",
+        "512": "controls/png/512/pack.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "heal",
+      "category": "monks",
+      "source": "controls/source/svg/monks/heal.svg",
+      "png": {
+        "64": "controls/png/64/heal.png",
+        "128": "controls/png/128/heal.png",
+        "256": "controls/png/256/heal.png",
+        "512": "controls/png/512/heal.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "convert",
+      "category": "monks",
+      "source": "controls/source/svg/monks/convert.svg",
+      "png": {
+        "64": "controls/png/64/convert.png",
+        "128": "controls/png/128/convert.png",
+        "256": "controls/png/256/convert.png",
+        "512": "controls/png/512/convert.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "pick_relic",
+      "category": "monks",
+      "source": "controls/source/svg/monks/pick_relic.svg",
+      "png": {
+        "64": "controls/png/64/pick_relic.png",
+        "128": "controls/png/128/pick_relic.png",
+        "256": "controls/png/256/pick_relic.png",
+        "512": "controls/png/512/pick_relic.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "deposit_relic",
+      "category": "monks",
+      "source": "controls/source/svg/monks/deposit_relic.svg",
+      "png": {
+        "64": "controls/png/64/deposit_relic.png",
+        "128": "controls/png/128/deposit_relic.png",
+        "256": "controls/png/256/deposit_relic.png",
+        "512": "controls/png/512/deposit_relic.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "context_order",
+      "category": "monks",
+      "source": "controls/source/svg/monks/context_order.svg",
+      "png": {
+        "64": "controls/png/64/context_order.png",
+        "128": "controls/png/128/context_order.png",
+        "256": "controls/png/256/context_order.png",
+        "512": "controls/png/512/context_order.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "formation_line",
+      "category": "formations",
+      "source": "controls/source/svg/formations/formation_line.svg",
+      "png": {
+        "64": "controls/png/64/formation_line.png",
+        "128": "controls/png/128/formation_line.png",
+        "256": "controls/png/256/formation_line.png",
+        "512": "controls/png/512/formation_line.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "formation_column",
+      "category": "formations",
+      "source": "controls/source/svg/formations/formation_column.svg",
+      "png": {
+        "64": "controls/png/64/formation_column.png",
+        "128": "controls/png/128/formation_column.png",
+        "256": "controls/png/256/formation_column.png",
+        "512": "controls/png/512/formation_column.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "formation_box",
+      "category": "formations",
+      "source": "controls/source/svg/formations/formation_box.svg",
+      "png": {
+        "64": "controls/png/64/formation_box.png",
+        "128": "controls/png/128/formation_box.png",
+        "256": "controls/png/256/formation_box.png",
+        "512": "controls/png/512/formation_box.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "formation_staggered",
+      "category": "formations",
+      "source": "controls/source/svg/formations/formation_staggered.svg",
+      "png": {
+        "64": "controls/png/64/formation_staggered.png",
+        "128": "controls/png/128/formation_staggered.png",
+        "256": "controls/png/256/formation_staggered.png",
+        "512": "controls/png/512/formation_staggered.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "formation_flank",
+      "category": "formations",
+      "source": "controls/source/svg/formations/formation_flank.svg",
+      "png": {
+        "64": "controls/png/64/formation_flank.png",
+        "128": "controls/png/128/formation_flank.png",
+        "256": "controls/png/256/formation_flank.png",
+        "512": "controls/png/512/formation_flank.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "formation_spread",
+      "category": "formations",
+      "source": "controls/source/svg/formations/formation_spread.svg",
+      "png": {
+        "64": "controls/png/64/formation_spread.png",
+        "128": "controls/png/128/formation_spread.png",
+        "256": "controls/png/256/formation_spread.png",
+        "512": "controls/png/512/formation_spread.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "formation_compact",
+      "category": "formations",
+      "source": "controls/source/svg/formations/formation_compact.svg",
+      "png": {
+        "64": "controls/png/64/formation_compact.png",
+        "128": "controls/png/128/formation_compact.png",
+        "256": "controls/png/256/formation_compact.png",
+        "512": "controls/png/512/formation_compact.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "formation_locked",
+      "category": "formations",
+      "source": "controls/source/svg/formations/formation_locked.svg",
+      "png": {
+        "64": "controls/png/64/formation_locked.png",
+        "128": "controls/png/128/formation_locked.png",
+        "256": "controls/png/256/formation_locked.png",
+        "512": "controls/png/512/formation_locked.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "formation_disband",
+      "category": "formations",
+      "source": "controls/source/svg/formations/formation_disband.svg",
+      "png": {
+        "64": "controls/png/64/formation_disband.png",
+        "128": "controls/png/128/formation_disband.png",
+        "256": "controls/png/256/formation_disband.png",
+        "512": "controls/png/512/formation_disband.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "stance_aggressive",
+      "category": "formations",
+      "source": "controls/source/svg/formations/stance_aggressive.svg",
+      "png": {
+        "64": "controls/png/64/stance_aggressive.png",
+        "128": "controls/png/128/stance_aggressive.png",
+        "256": "controls/png/256/stance_aggressive.png",
+        "512": "controls/png/512/stance_aggressive.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "stance_defensive",
+      "category": "formations",
+      "source": "controls/source/svg/formations/stance_defensive.svg",
+      "png": {
+        "64": "controls/png/64/stance_defensive.png",
+        "128": "controls/png/128/stance_defensive.png",
+        "256": "controls/png/256/stance_defensive.png",
+        "512": "controls/png/512/stance_defensive.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "stance_hold",
+      "category": "formations",
+      "source": "controls/source/svg/formations/stance_hold.svg",
+      "png": {
+        "64": "controls/png/64/stance_hold.png",
+        "128": "controls/png/128/stance_hold.png",
+        "256": "controls/png/256/stance_hold.png",
+        "512": "controls/png/512/stance_hold.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "stance_no_attack",
+      "category": "formations",
+      "source": "controls/source/svg/formations/stance_no_attack.svg",
+      "png": {
+        "64": "controls/png/64/stance_no_attack.png",
+        "128": "controls/png/128/stance_no_attack.png",
+        "256": "controls/png/256/stance_no_attack.png",
+        "512": "controls/png/512/stance_no_attack.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "diplomacy",
+      "category": "diplomacy",
+      "source": "controls/source/svg/diplomacy/diplomacy.svg",
+      "png": {
+        "64": "controls/png/64/diplomacy.png",
+        "128": "controls/png/128/diplomacy.png",
+        "256": "controls/png/256/diplomacy.png",
+        "512": "controls/png/512/diplomacy.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "ally",
+      "category": "diplomacy",
+      "source": "controls/source/svg/diplomacy/ally.svg",
+      "png": {
+        "64": "controls/png/64/ally.png",
+        "128": "controls/png/128/ally.png",
+        "256": "controls/png/256/ally.png",
+        "512": "controls/png/512/ally.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "neutral",
+      "category": "diplomacy",
+      "source": "controls/source/svg/diplomacy/neutral.svg",
+      "png": {
+        "64": "controls/png/64/neutral.png",
+        "128": "controls/png/128/neutral.png",
+        "256": "controls/png/256/neutral.png",
+        "512": "controls/png/512/neutral.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "enemy",
+      "category": "diplomacy",
+      "source": "controls/source/svg/diplomacy/enemy.svg",
+      "png": {
+        "64": "controls/png/64/enemy.png",
+        "128": "controls/png/128/enemy.png",
+        "256": "controls/png/256/enemy.png",
+        "512": "controls/png/512/enemy.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "research",
+      "category": "technologies",
+      "source": "controls/source/svg/technologies/research.svg",
+      "png": {
+        "64": "controls/png/64/research.png",
+        "128": "controls/png/128/research.png",
+        "256": "controls/png/256/research.png",
+        "512": "controls/png/512/research.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "advance_age",
+      "category": "technologies",
+      "source": "controls/source/svg/technologies/advance_age.svg",
+      "png": {
+        "64": "controls/png/64/advance_age.png",
+        "128": "controls/png/128/advance_age.png",
+        "256": "controls/png/256/advance_age.png",
+        "512": "controls/png/512/advance_age.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "group_1",
+      "category": "groups",
+      "source": "controls/source/svg/groups/group_1.svg",
+      "png": {
+        "64": "controls/png/64/group_1.png",
+        "128": "controls/png/128/group_1.png",
+        "256": "controls/png/256/group_1.png",
+        "512": "controls/png/512/group_1.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "group_2",
+      "category": "groups",
+      "source": "controls/source/svg/groups/group_2.svg",
+      "png": {
+        "64": "controls/png/64/group_2.png",
+        "128": "controls/png/128/group_2.png",
+        "256": "controls/png/256/group_2.png",
+        "512": "controls/png/512/group_2.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "group_3",
+      "category": "groups",
+      "source": "controls/source/svg/groups/group_3.svg",
+      "png": {
+        "64": "controls/png/64/group_3.png",
+        "128": "controls/png/128/group_3.png",
+        "256": "controls/png/256/group_3.png",
+        "512": "controls/png/512/group_3.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "group_4",
+      "category": "groups",
+      "source": "controls/source/svg/groups/group_4.svg",
+      "png": {
+        "64": "controls/png/64/group_4.png",
+        "128": "controls/png/128/group_4.png",
+        "256": "controls/png/256/group_4.png",
+        "512": "controls/png/512/group_4.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "group_5",
+      "category": "groups",
+      "source": "controls/source/svg/groups/group_5.svg",
+      "png": {
+        "64": "controls/png/64/group_5.png",
+        "128": "controls/png/128/group_5.png",
+        "256": "controls/png/256/group_5.png",
+        "512": "controls/png/512/group_5.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "group_6",
+      "category": "groups",
+      "source": "controls/source/svg/groups/group_6.svg",
+      "png": {
+        "64": "controls/png/64/group_6.png",
+        "128": "controls/png/128/group_6.png",
+        "256": "controls/png/256/group_6.png",
+        "512": "controls/png/512/group_6.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "group_7",
+      "category": "groups",
+      "source": "controls/source/svg/groups/group_7.svg",
+      "png": {
+        "64": "controls/png/64/group_7.png",
+        "128": "controls/png/128/group_7.png",
+        "256": "controls/png/256/group_7.png",
+        "512": "controls/png/512/group_7.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "group_8",
+      "category": "groups",
+      "source": "controls/source/svg/groups/group_8.svg",
+      "png": {
+        "64": "controls/png/64/group_8.png",
+        "128": "controls/png/128/group_8.png",
+        "256": "controls/png/256/group_8.png",
+        "512": "controls/png/512/group_8.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "group_9",
+      "category": "groups",
+      "source": "controls/source/svg/groups/group_9.svg",
+      "png": {
+        "64": "controls/png/64/group_9.png",
+        "128": "controls/png/128/group_9.png",
+        "256": "controls/png/256/group_9.png",
+        "512": "controls/png/512/group_9.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "group_10",
+      "category": "groups",
+      "source": "controls/source/svg/groups/group_10.svg",
+      "png": {
+        "64": "controls/png/64/group_10.png",
+        "128": "controls/png/128/group_10.png",
+        "256": "controls/png/256/group_10.png",
+        "512": "controls/png/512/group_10.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "expand_groups",
+      "category": "groups",
+      "source": "controls/source/svg/groups/expand_groups.svg",
+      "png": {
+        "64": "controls/png/64/expand_groups.png",
+        "128": "controls/png/128/expand_groups.png",
+        "256": "controls/png/256/expand_groups.png",
+        "512": "controls/png/512/expand_groups.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "assign_group",
+      "category": "groups",
+      "source": "controls/source/svg/groups/assign_group.svg",
+      "png": {
+        "64": "controls/png/64/assign_group.png",
+        "128": "controls/png/128/assign_group.png",
+        "256": "controls/png/256/assign_group.png",
+        "512": "controls/png/512/assign_group.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "zoom_in",
+      "category": "map",
+      "source": "controls/source/svg/map/zoom_in.svg",
+      "png": {
+        "64": "controls/png/64/zoom_in.png",
+        "128": "controls/png/128/zoom_in.png",
+        "256": "controls/png/256/zoom_in.png",
+        "512": "controls/png/512/zoom_in.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "zoom_out",
+      "category": "map",
+      "source": "controls/source/svg/map/zoom_out.svg",
+      "png": {
+        "64": "controls/png/64/zoom_out.png",
+        "128": "controls/png/128/zoom_out.png",
+        "256": "controls/png/256/zoom_out.png",
+        "512": "controls/png/512/zoom_out.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "minimap",
+      "category": "map",
+      "source": "controls/source/svg/map/minimap.svg",
+      "png": {
+        "64": "controls/png/64/minimap.png",
+        "128": "controls/png/128/minimap.png",
+        "256": "controls/png/256/minimap.png",
+        "512": "controls/png/512/minimap.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "minimap_expand",
+      "category": "map",
+      "source": "controls/source/svg/map/minimap_expand.svg",
+      "png": {
+        "64": "controls/png/64/minimap_expand.png",
+        "128": "controls/png/128/minimap_expand.png",
+        "256": "controls/png/256/minimap_expand.png",
+        "512": "controls/png/512/minimap_expand.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "marker",
+      "category": "map",
+      "source": "controls/source/svg/map/marker.svg",
+      "png": {
+        "64": "controls/png/64/marker.png",
+        "128": "controls/png/128/marker.png",
+        "256": "controls/png/256/marker.png",
+        "512": "controls/png/512/marker.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "saved_position",
+      "category": "map",
+      "source": "controls/source/svg/map/saved_position.svg",
+      "png": {
+        "64": "controls/png/64/saved_position.png",
+        "128": "controls/png/128/saved_position.png",
+        "256": "controls/png/256/saved_position.png",
+        "512": "controls/png/512/saved_position.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "multiplayer",
+      "category": "multiplayer",
+      "source": "controls/source/svg/multiplayer/multiplayer.svg",
+      "png": {
+        "64": "controls/png/64/multiplayer.png",
+        "128": "controls/png/128/multiplayer.png",
+        "256": "controls/png/256/multiplayer.png",
+        "512": "controls/png/512/multiplayer.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "host",
+      "category": "multiplayer",
+      "source": "controls/source/svg/multiplayer/host.svg",
+      "png": {
+        "64": "controls/png/64/host.png",
+        "128": "controls/png/128/host.png",
+        "256": "controls/png/256/host.png",
+        "512": "controls/png/512/host.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "join",
+      "category": "multiplayer",
+      "source": "controls/source/svg/multiplayer/join.svg",
+      "png": {
+        "64": "controls/png/64/join.png",
+        "128": "controls/png/128/join.png",
+        "256": "controls/png/256/join.png",
+        "512": "controls/png/512/join.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "room_code",
+      "category": "multiplayer",
+      "source": "controls/source/svg/multiplayer/room_code.svg",
+      "png": {
+        "64": "controls/png/64/room_code.png",
+        "128": "controls/png/128/room_code.png",
+        "256": "controls/png/256/room_code.png",
+        "512": "controls/png/512/room_code.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "ready",
+      "category": "multiplayer",
+      "source": "controls/source/svg/multiplayer/ready.svg",
+      "png": {
+        "64": "controls/png/64/ready.png",
+        "128": "controls/png/128/ready.png",
+        "256": "controls/png/256/ready.png",
+        "512": "controls/png/512/ready.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "disconnect",
+      "category": "multiplayer",
+      "source": "controls/source/svg/multiplayer/disconnect.svg",
+      "png": {
+        "64": "controls/png/64/disconnect.png",
+        "128": "controls/png/128/disconnect.png",
+        "256": "controls/png/256/disconnect.png",
+        "512": "controls/png/512/disconnect.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "campaign",
+      "category": "campaigns",
+      "source": "controls/source/svg/campaigns/campaign.svg",
+      "png": {
+        "64": "controls/png/64/campaign.png",
+        "128": "controls/png/128/campaign.png",
+        "256": "controls/png/256/campaign.png",
+        "512": "controls/png/512/campaign.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "mission_previous",
+      "category": "campaigns",
+      "source": "controls/source/svg/campaigns/mission_previous.svg",
+      "png": {
+        "64": "controls/png/64/mission_previous.png",
+        "128": "controls/png/128/mission_previous.png",
+        "256": "controls/png/256/mission_previous.png",
+        "512": "controls/png/512/mission_previous.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "mission_next",
+      "category": "campaigns",
+      "source": "controls/source/svg/campaigns/mission_next.svg",
+      "png": {
+        "64": "controls/png/64/mission_next.png",
+        "128": "controls/png/128/mission_next.png",
+        "256": "controls/png/256/mission_next.png",
+        "512": "controls/png/512/mission_next.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "scenario_editor",
+      "category": "scenario_editor",
+      "source": "controls/source/svg/scenario_editor/scenario_editor.svg",
+      "png": {
+        "64": "controls/png/64/scenario_editor.png",
+        "128": "controls/png/128/scenario_editor.png",
+        "256": "controls/png/256/scenario_editor.png",
+        "512": "controls/png/512/scenario_editor.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "terrain",
+      "category": "scenario_editor",
+      "source": "controls/source/svg/scenario_editor/terrain.svg",
+      "png": {
+        "64": "controls/png/64/terrain.png",
+        "128": "controls/png/128/terrain.png",
+        "256": "controls/png/256/terrain.png",
+        "512": "controls/png/512/terrain.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "place_unit",
+      "category": "scenario_editor",
+      "source": "controls/source/svg/scenario_editor/place_unit.svg",
+      "png": {
+        "64": "controls/png/64/place_unit.png",
+        "128": "controls/png/128/place_unit.png",
+        "256": "controls/png/256/place_unit.png",
+        "512": "controls/png/512/place_unit.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "triggers",
+      "category": "scenario_editor",
+      "source": "controls/source/svg/scenario_editor/triggers.svg",
+      "png": {
+        "64": "controls/png/64/triggers.png",
+        "128": "controls/png/128/triggers.png",
+        "256": "controls/png/256/triggers.png",
+        "512": "controls/png/512/triggers.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "player_settings",
+      "category": "scenario_editor",
+      "source": "controls/source/svg/scenario_editor/player_settings.svg",
+      "png": {
+        "64": "controls/png/64/player_settings.png",
+        "128": "controls/png/128/player_settings.png",
+        "256": "controls/png/256/player_settings.png",
+        "512": "controls/png/512/player_settings.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    },
+    {
+      "id": "test_scenario",
+      "category": "scenario_editor",
+      "source": "controls/source/svg/scenario_editor/test_scenario.svg",
+      "png": {
+        "64": "controls/png/64/test_scenario.png",
+        "128": "controls/png/128/test_scenario.png",
+        "256": "controls/png/256/test_scenario.png",
+        "512": "controls/png/512/test_scenario.png"
+      },
+      "editable": true,
+      "mapping_status": "art_only"
+    }
+  ],
+  "aliases": {
+    "build_farm_context": "build_farm",
+    "select_monastery": "monastery",
+    "sea_fishing": "fish",
+    "naval_patrol": "patrol",
+    "naval_repair": "repair",
+    "siege_repair": "repair",
+    "cavalry_attack": "attack",
+    "archer_retreat": "retreat",
+    "latest_event": "next_notification"
+  }
+}
