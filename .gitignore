@@ -37,3 +37,17 @@ __pycache__/
 /docs/node_modules/
 /docs/.vitepress/cache/
 /docs/.vitepress/dist/
+
+# OpenAoK Android Evolved: game data, local copies and build output
+/game/
+/Profile/
+/SaveGame/
+/Scenario/
+/original_game_*/
+/OpenAoK.nro
+/openaok.log
+/upstream/
+/dist/*.apk
+/tools/evolved/.deps/
+*.jks
+*.keystore

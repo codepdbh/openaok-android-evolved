@@ -1,0 +1,2 @@
+8c70c09e5f198b87199c0d052d8a737f8952e30d5774a25cfe357c0410dcb261  Evolved-Controls-debug.apk
+06b5abbb339ce73d3dd86a04f244d5866b143d56c6581bef14687e42863af208  Evolved-Controls-release-unsigned.apk

@@ -1,3 +1,34 @@
+# OpenAoK Android Evolved
+
+Fork de [OpenAoK](https://github.com/Zaydme/openaok) v0.7.1 centrado en Android: *Age of Empires II: The Age of Kings* (1999) en teléfonos ARM64, con controles táctiles propios.
+
+**No incluye archivos del juego.** Necesitas los datos preparados desde tu propia copia.
+
+## Qué añade este fork
+
+- Botones táctiles en partida: unidades ociosas, centro urbano, alertas, grupos, órdenes con un toque y modo zurdo.
+- Instalación automática de los datos, con verificación por CRC, y textos de la app en español e inglés.
+- Conversión de datos preparados v3 a v4, para copias sin los archivos originales del CD.
+- Corrección del desplazamiento por bordes en teléfonos que declaran un touchpad interno.
+
+```powershell
+python tools/evolved/migrate_game_data.py
+python tools/evolved/build_game_android.py --install --push-data
+```
+
+Requisitos, controles y preparación de datos: [guía del juego en Android](docs/evolved/GAME_PORT.md). Estado y pruebas: [resultados](docs/evolved/BASELINE_TEST_RESULTS.md).
+
+| Ruta propia del fork | Contenido |
+|---|---|
+| `android/app/`, `src/hal/Touch`, `src/core/InputManager` | Cambios en la app y en la entrada táctil del motor. |
+| `tools/evolved/` | Migración de datos, compilación del juego y generación de iconos. |
+| `assets/evolved/` | 167 iconos originales y sus layouts. [Catálogo](assets/evolved/controls/previews/contact_sheet.png) |
+| `android/controls/` | Editor independiente de perfiles táctiles. [Compilación](docs/evolved/ANDROID_BUILD.md) |
+
+OpenAoK es obra de Zaydme y sus colaboradores, con licencia MIT. Age of Empires II pertenece a sus titulares; este proyecto no está afiliado a ellos. Lo que sigue es el README del proyecto original.
+
+---
+
 <p align="center">
   <img src="docs/public/images/logo.png" width="680" alt="OpenAoK">
 </p>
