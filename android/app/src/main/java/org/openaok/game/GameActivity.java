@@ -34,7 +34,13 @@ public class GameActivity extends SDLActivity implements InputManager.InputDevic
     }
 
     @Override
+    protected String[] getArguments() {
+        return DataFolder.arguments(this);
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
+        DataFolder.tellEngine(this);
         super.onCreate(savedInstanceState);
         if (mLayout != null) {   // null when SDL's libraries did not load
             controls = new TouchControls(this);

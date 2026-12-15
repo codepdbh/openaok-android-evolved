@@ -2,6 +2,8 @@
 #include <algorithm>
 #include <chrono>
 #include <memory>
+#include <filesystem>
+#include <system_error>
 #include <thread>
 #include <string>
 #include <cstdlib>
@@ -1346,6 +1348,18 @@ GameEnd RunGame(HAL::Window& window, Rendering::Renderer& renderer, Core::GameSe
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_QUIT) { running = false; end = GameEnd::Quit; }
+#if OPENAOK_HANDHELD
+            // A handheld may end an app it has put out of sight without a
+            // word: the game is kept as Autosave, whole before it takes the
+            // last one's place.
+            if (event.type == SDL_APP_DIDENTERBACKGROUND && session.role == Net::Role::Offline &&
+                play.playback == nullptr && !told_outcome && launch.screenshot_path.empty()) {
+                const std::string path = Screens::SavedGamesDir() + "Autosave.gam";
+                std::error_code error;
+                if (Save::WriteFile(*sim, path + ".part")) std::filesystem::rename(path + ".part", path, error);
+                std::cout << "[App] Autosave " << (error ? error.message() : "written") << std::endl;
+            }
+#endif
             // Input sees the game's own pixels, never the window's.
             window.TranslateEvent(event);
             // A dialog over the game takes its input first.
@@ -1814,10 +1828,10 @@ int main(int argc, char* argv[]) {
     PrintToLog();
     // A phone has OpenGL ES, not desktop OpenGL. The game's data, a folder the
     // player made from their CD and chose, was copied into the app's own
-    // storage on first start (the launcher,
-    // android/app/src/main/java/org/openaok/game/CopyActivity.java), laid
-    // out as the source tree is: it is played from game/build there, as from
-    // build/ on a desktop, so every "../assets/..." finds its file.
+    // storage on first start, or is in the phone's shared storage, whichever
+    // the launcher named (android/app/src/main/java/org/openaok/game/
+    // DataFolder.java), laid out as the source tree is: it is played from
+    // build/ there, as on a desktop, so every "../assets/..." finds its file.
     SDL_SetHint(SDL_HINT_RENDER_DRIVER, "opengles2");
     // Held sideways, either way up, as the screen the game was made for.
     SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
@@ -1828,8 +1842,8 @@ int main(int argc, char* argv[]) {
     HAL::Touch::Enable();
     HAL::Pad::Enable();
     SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");
-    if (const char* storage = SDL_AndroidGetInternalStoragePath()) {
-        const std::string run = std::string(storage) + "/game/build";
+    if (const char* data = std::getenv("OPENAOK_DATA")) {
+        const std::string run = std::string(data) + "/build";
         if (chdir(run.c_str()) != 0) SDL_Log("[App] cannot enter %s", run.c_str());
     }
 #elif defined(__SWITCH__)

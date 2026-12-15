@@ -1,12 +1,17 @@
 package org.openaok.game;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.DocumentsContract;
+import android.provider.Settings;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
@@ -20,7 +25,6 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -31,74 +35,102 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.zip.CRC32;
 
 /**
  * The launcher. The engine reads the game's data from files beside its build
  * directory, and the APK holds none of it: the player makes a folder of it on
- * a computer from their own CD (android/package.py) and copies it to the
- * phone. On first start this asks for that folder and copies it into the app's
- * own storage, checking every file against the folder's manifest.txt (its
- * CRC-32, size and path), then starts the game. Data of another version than
- * this build plays from (BuildConfig.DATA_VERSION, the folder's version.txt)
- * is asked for again. A folder chosen replaces the whole of the copy before
- * it, so one made without sound or movies frees the space they took.
+ * a computer from their own CD (android/package.py) and copies what it holds
+ * into aokandroidevolved on the phone's storage (DataFolder), where the game
+ * plays from it. The first time a folder is found there, every file is checked
+ * against its manifest.txt (its CRC-32, size and path); after that only the
+ * sizes are. Data of another version than this build plays from
+ * (BuildConfig.DATA_VERSION, the folder's version.txt) is asked for again.
  *
- * A folder put in the app's own place on the shared storage
- * (Android/data/<app>/files/OpenAoK-data, where adb can write) is installed
- * without asking, and removed once it is.
+ * Reading that folder takes the player's leave to reach all files, asked for
+ * here. A copy the app already had in its own storage is moved there. A folder
+ * chosen elsewhere is copied there, or, without that leave, into the app's own
+ * storage; it replaces the whole of the data before it, so one made without
+ * sound or movies frees the space they took.
  */
 public class CopyActivity extends Activity {
     private static final int kChooseFolder = 1;
-    // The name android/package.py gives the folder, looked for inside the one
-    // chosen if that is not it.
-    private static final String kFolderName = "OpenAoK-data";
+    private static final int kAskStorage = 2;
+    // What the data is in, beside its manifest and version: all that a new
+    // copy replaces.
+    private static final String[] kParts = {"assets", "fonts", "original_game_1999"};
     // Room left free beside the data.
     private static final long kSpare = 64L << 20;
 
     private LinearLayout layout;
     private TextView status;
     private ProgressBar bar;
+    private Button allow;
     private Button choose;
     private Button play;
+    private boolean working;
 
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        final int installed = installedVersion();
-        if (installed == BuildConfig.DATA_VERSION) {
-            play();
+        build();
+    }
+
+    // Also on coming back from the settings, or from copying the folder.
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (!working) look();
+    }
+
+    private SharedPreferences settings() {
+        return getSharedPreferences("data", MODE_PRIVATE);
+    }
+
+    private int ownVersion() {
+        return DataFolder.version(DataFolder.ownMarker(this));
+    }
+
+    // Finds the data and plays, or asks for what is missing.
+    private void look() {
+        final boolean own = ownVersion() == BuildConfig.DATA_VERSION;
+        if (!DataFolder.allowed(this)) {
+            if (own && settings().getBoolean("own_copy", false)) {
+                play();
+                return;
+            }
+            show(getString(R.string.storage_needed, DataFolder.kName), true, own);
             return;
         }
-        build();
-        final File external = getExternalFilesDir(null);
-        final File waiting = external == null ? null : new File(external, kFolderName);
-        if (waiting != null && new File(waiting, "manifest.txt").isFile()) {
-            start(() -> {
-                install(new PlainFolder(waiting));
-                remove(waiting);
-            });
+        final File data = DataFolder.sharedData(this);
+        final int version = data == null ? 0 : DataFolder.version(new File(data, "version.txt"));
+        if (version == BuildConfig.DATA_VERSION) {
+            if (checkedBefore(data)) play();
+            else start(() -> check(data));
+        } else if (own) {
+            start(this::moveOwn);
+        } else if (data != null) {
+            show(getString(R.string.wrong_version, version, BuildConfig.DATA_VERSION), false, false);
         } else {
-            show(getString(installed > 0 ? R.string.data_outdated : R.string.data_needed), installed > 0);
+            DataFolder.shared().mkdirs();
+            show(getString(R.string.data_needed, DataFolder.kName), false, false);
         }
     }
 
-    private File game() {
-        return new File(getFilesDir(), "game");
-    }
-
-    private File marker() {
-        return new File(game(), ".installed");
-    }
-
-    // The version of the data copied in, or 0 when there is none.
-    private int installedVersion() {
+    // Asks for leave to read the shared folder.
+    private void ask() {
+        if (Build.VERSION.SDK_INT < 30) {
+            requestPermissions(new String[] {Manifest.permission.WRITE_EXTERNAL_STORAGE}, kAskStorage);
+            return;
+        }
         try {
-            return Integer.parseInt(new String(Files.readAllBytes(marker().toPath()), StandardCharsets.UTF_8).trim());
-        } catch (IOException | NumberFormatException e) {
-            return 0;
+            startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                                     Uri.parse("package:" + getPackageName())));
+        } catch (ActivityNotFoundException e) {
+            startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
         }
     }
 
@@ -115,6 +147,9 @@ public class CopyActivity extends Activity {
         bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         bar.setMax(1000);
         bar.setVisibility(View.GONE);
+        allow = new Button(this);
+        allow.setText(R.string.allow_storage);
+        allow.setOnClickListener(v -> ask());
         choose = new Button(this);
         choose.setText(R.string.choose_folder);
         choose.setOnClickListener(v -> {
@@ -123,12 +158,16 @@ public class CopyActivity extends Activity {
         });
         play = new Button(this);
         play.setText(R.string.play_anyway);
-        play.setOnClickListener(v -> play());
+        play.setOnClickListener(v -> {
+            settings().edit().putBoolean("own_copy", true).apply();
+            play();
+        });
         layout.addView(status);
         layout.addView(bar, new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         LinearLayout buttons = new LinearLayout(this);
         buttons.setGravity(Gravity.CENTER);
+        buttons.addView(allow);
         buttons.addView(choose);
         buttons.addView(play);
         layout.addView(buttons);
@@ -137,12 +176,13 @@ public class CopyActivity extends Activity {
             | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
     }
 
-    // The words, and the buttons beneath them; `playable` offers to play with
-    // the data already copied in.
-    private void show(String text, boolean playable) {
+    // The words, and the buttons beneath them; `ask` offers the way to the
+    // shared folder, `playable` to play with the app's own copy.
+    private void show(String text, boolean ask, boolean playable) {
         status.setText(text);
         bar.setVisibility(View.GONE);
-        choose.setVisibility(View.VISIBLE);
+        allow.setVisibility(ask ? View.VISIBLE : View.GONE);
+        choose.setVisibility(playable ? View.GONE : View.VISIBLE);
         play.setVisibility(playable ? View.VISIBLE : View.GONE);
     }
 
@@ -151,15 +191,29 @@ public class CopyActivity extends Activity {
         super.onActivityResult(request, result, data);
         if (request != kChooseFolder || result != RESULT_OK || data == null || data.getData() == null) return;
         final Uri tree = data.getData();
-        start(() -> install(new ChosenFolder(tree)));
+        // The shared folder itself is played from as it is, not copied onto
+        // itself.
+        final String id = DocumentsContract.getTreeDocumentId(tree);
+        if (DataFolder.allowed(this) && (id + "/").startsWith("primary:" + DataFolder.kName + "/")) return;
+        start(() -> {
+            if (DataFolder.allowed(this)) {
+                install(new ChosenFolder(tree), DataFolder.shared());
+                return;
+            }
+            DataFolder.ownMarker(this).delete();
+            install(new ChosenFolder(tree), DataFolder.own(this));
+            write(DataFolder.ownMarker(this), Integer.toString(BuildConfig.DATA_VERSION));
+        });
     }
 
     private interface Work {
         void run() throws IOException;
     }
 
-    // Installs on a thread of its own, then plays, or says what went wrong.
+    // Works on a thread of its own, then plays, or says what went wrong.
     private void start(Work work) {
+        working = true;
+        allow.setVisibility(View.GONE);
         choose.setVisibility(View.GONE);
         play.setVisibility(View.GONE);
         bar.setVisibility(View.VISIBLE);
@@ -170,10 +224,12 @@ public class CopyActivity extends Activity {
                 work.run();
                 runOnUiThread(this::play);
             } catch (IOException | RuntimeException e) {
-                Log.e("OpenAoK", "installing the game data", e);
-                final boolean playable = installedVersion() > 0;
+                Log.e("OpenAoK", "preparing the game data", e);
                 final String why = e instanceof Problem ? e.getMessage() : getString(R.string.unreadable);
-                runOnUiThread(() -> show(why, playable));
+                runOnUiThread(() -> {
+                    working = false;
+                    show(why, false, ownVersion() == BuildConfig.DATA_VERSION);
+                });
             }
         }).start();
     }
@@ -213,7 +269,7 @@ public class CopyActivity extends Activity {
             this.tree = tree;
             String root = DocumentsContract.getTreeDocumentId(tree);
             final Map<String, Entry> top = children(tree, root);
-            final Entry inside = top.get(kFolderName);
+            final Entry inside = top.get(DataFolder.kPackage);
             if (!top.containsKey("manifest.txt") && inside != null && inside.folder) root = inside.id;
             walk(tree, root, "", files);
         }
@@ -278,7 +334,127 @@ public class CopyActivity extends Activity {
         return out;
     }
 
-    private void install(Source source) throws IOException {
+    // A line of the manifest.
+    private static final class Item {
+        final long crc;
+        final long size;
+        final String path;
+
+        Item(long crc, long size, String path) {
+            this.crc = crc;
+            this.size = size;
+            this.path = path;
+        }
+
+        @Override public String toString() {
+            return String.format(Locale.ROOT, "%08x %d %s", crc, size, path);
+        }
+    }
+
+    private List<Item> manifest(Source source) throws IOException {
+        List<Item> out = new ArrayList<>();
+        for (String line : lines(source, "manifest.txt")) {
+            String[] parts = line.split(" ", 3);
+            if (parts.length != 3) continue;
+            // Nothing is read or written outside the data's folder.
+            if (parts[2].startsWith("/") || Arrays.asList(parts[2].split("/")).contains("..")) {
+                throw new Problem(getString(R.string.not_data));
+            }
+            out.add(new Item(Long.parseLong(parts[0], 16), Long.parseLong(parts[1]), parts[2]));
+        }
+        if (out.isEmpty()) throw new Problem(getString(R.string.not_data));
+        return out;
+    }
+
+    // Shows how far through the data the work is.
+    private final class Progress {
+        private final int words;
+        private final long total;
+        private long done;
+        private int shown = -1;
+
+        Progress(int words, long total) {
+            this.words = words;
+            this.total = total;
+        }
+
+        void add(long bytes) {
+            done += bytes;
+            final int permille = total > 0 ? (int) (done * 1000 / total) : 1000;
+            if (permille == shown) return;
+            shown = permille;
+            final long mb = done >> 20, all = total >> 20;
+            runOnUiThread(() -> {
+                bar.setProgress(permille);
+                status.setText(getString(words, mb, all));
+            });
+        }
+    }
+
+    // Reads a file to its end, into `out` unless null; its CRC-32 and size.
+    private static Item pass(InputStream in, OutputStream out, String path, byte[] buffer, Progress progress)
+            throws IOException {
+        CRC32 crc = new CRC32();
+        long size = 0;
+        int n;
+        while ((n = in.read(buffer)) > 0) {
+            if (out != null) out.write(buffer, 0, n);
+            crc.update(buffer, 0, n);
+            size += n;
+            progress.add(n);
+        }
+        return new Item(crc.getValue(), size, path);
+    }
+
+    private static long total(List<Item> items) {
+        long total = 0;
+        for (Item item : items) total += item.size;
+        return total;
+    }
+
+    // What names the data once it is checked: its place and its manifest.
+    private static String stamp(File data) throws IOException {
+        CRC32 crc = new CRC32();
+        crc.update(Files.readAllBytes(new File(data, "manifest.txt").toPath()));
+        return data.getPath() + " " + crc.getValue();
+    }
+
+    // Whether this data was checked whole before, and every file still has
+    // its size.
+    private boolean checkedBefore(File data) {
+        try {
+            if (!stamp(data).equals(settings().getString("checked", ""))) return false;
+            for (Item item : manifest(new PlainFolder(data))) {
+                if (new File(data, item.path).length() != item.size) return false;
+            }
+            return true;
+        } catch (IOException | RuntimeException e) {
+            return false;
+        }
+    }
+
+    // Reads the whole of the data, file by file, against its manifest.
+    private void check(File data) throws IOException {
+        Source source = new PlainFolder(data);
+        List<Item> items = manifest(source);
+        Progress progress = new Progress(R.string.checking, total(items));
+        byte[] buffer = new byte[1 << 20];
+        for (Item item : items) {
+            if (!source.has(item.path)) throw new Problem(getString(R.string.missing_file, item.path));
+            try (InputStream in = source.open(item.path)) {
+                Item read = pass(in, null, item.path, buffer, progress);
+                if (read.size != item.size || read.crc != item.crc) {
+                    throw new Problem(getString(R.string.damaged_file, item.path));
+                }
+            }
+        }
+        // Keeps the gallery and the music players out of the game's files.
+        new File(data, ".nomedia").createNewFile();
+        settings().edit().putString("checked", stamp(data)).apply();
+    }
+
+    // Puts the data of `source` in `target`, in place of any there.
+    private void install(Source source, File target) throws IOException {
         if (!source.has("manifest.txt") || !source.has("version.txt")) {
             throw new Problem(getString(R.string.not_data));
         }
@@ -291,70 +467,80 @@ public class CopyActivity extends Activity {
         if (version != BuildConfig.DATA_VERSION) {
             throw new Problem(getString(R.string.wrong_version, version, BuildConfig.DATA_VERSION));
         }
-
-        // CRC-32, size, path.
-        List<String[]> wanted = new ArrayList<>();
-        long total = 0;
-        for (String line : lines(source, "manifest.txt")) {
-            String[] parts = line.split(" ", 3);
-            if (parts.length != 3) continue;
-            // Nothing is read or written outside the two folders, and the copy
-            // now in place is not given up for one with files missing.
-            if (parts[2].startsWith("/") || Arrays.asList(parts[2].split("/")).contains("..")) {
-                throw new Problem(getString(R.string.not_data));
-            }
-            if (!source.has(parts[2])) throw new Problem(getString(R.string.missing_file, parts[2]));
-            wanted.add(parts);
-            total += Long.parseLong(parts[1]);
+        List<Item> items = manifest(source);
+        // The copy now in place is not given up for one with files missing.
+        for (Item item : items) {
+            if (!source.has(item.path)) throw new Problem(getString(R.string.missing_file, item.path));
         }
-
-        File game = game();
-        marker().delete();
-        // The old copy, all but the folder the game runs in.
-        File[] old = game.listFiles();
-        if (old != null) {
-            for (File item : old) {
-                if (!item.getName().equals("build")) remove(item);
+        List<Item> copied = copy(source, items, target);
+        for (int i = 0; i < items.size(); ++i) {
+            if (copied.get(i).size != items.get(i).size || copied.get(i).crc != items.get(i).crc) {
+                throw new Problem(getString(R.string.damaged_file, items.get(i).path));
             }
         }
-        new File(game, "build").mkdirs();
-        if (game.getUsableSpace() < total + kSpare) {
+        finish(target, items);
+    }
+
+    // The files named, copied, as they were read; `target` then has no
+    // manifest, so it is not taken for data until finish().
+    private List<Item> copy(Source source, List<Item> items, File target) throws IOException {
+        new File(target, "manifest.txt").delete();
+        for (String part : kParts) remove(new File(target, part));
+        new File(target, "build").mkdirs();
+        final long total = total(items);
+        if (target.getUsableSpace() < total + kSpare) {
             throw new Problem(getString(R.string.no_space, (total + kSpare) >> 20));
         }
+        new File(target, ".nomedia").createNewFile();
+        Progress progress = new Progress(R.string.copying, total);
         byte[] buffer = new byte[1 << 20];
-        long done = 0;
-        int shown = -1;
-        for (String[] item : wanted) {
-            File out = new File(game, item[2]);
-            File parent = out.getParentFile();
+        List<Item> out = new ArrayList<>();
+        for (Item item : items) {
+            File file = new File(target, item.path);
+            File parent = file.getParentFile();
             if (parent != null) parent.mkdirs();
-            CRC32 crc = new CRC32();
-            long size = 0;
-            try (InputStream in = source.open(item[2]); OutputStream os = new FileOutputStream(out)) {
-                int n;
-                while ((n = in.read(buffer)) > 0) {
-                    os.write(buffer, 0, n);
-                    crc.update(buffer, 0, n);
-                    size += n;
-                    done += n;
-                    final int permille = total > 0 ? (int) (done * 1000 / total) : 1000;
-                    if (permille != shown) {
-                        shown = permille;
-                        final long mb = done >> 20, all = total >> 20;
-                        runOnUiThread(() -> {
-                            bar.setProgress(permille);
-                            status.setText(getString(R.string.copying, mb, all));
-                        });
-                    }
-                }
-            }
-            if (size != Long.parseLong(item[1]) || crc.getValue() != Long.parseLong(item[0], 16)) {
-                throw new Problem(getString(R.string.damaged_file, item[2]));
+            try (InputStream in = source.open(item.path); OutputStream os = new FileOutputStream(file)) {
+                out.add(pass(in, os, item.path, buffer, progress));
             }
         }
-        try (FileWriter w = new FileWriter(marker())) {
-            w.write(Integer.toString(BuildConfig.DATA_VERSION));
+        return out;
+    }
+
+    private void finish(File target, List<Item> items) throws IOException {
+        StringBuilder text = new StringBuilder();
+        for (Item item : items) text.append(item).append('\n');
+        write(new File(target, "version.txt"), BuildConfig.DATA_VERSION + "\n");
+        write(new File(target, "manifest.txt"), text.toString());
+        settings().edit().putString("checked", stamp(target)).apply();
+    }
+
+    // The copy in the app's own storage, moved to the shared folder: removed
+    // only once what was written there reads back the same.
+    private void moveOwn() throws IOException {
+        final File own = DataFolder.own(this);
+        final File shared = DataFolder.shared();
+        List<Item> items = new ArrayList<>();
+        for (String part : kParts) list(new File(own, part), part, items);
+        List<Item> copied = copy(new PlainFolder(own), items, shared);
+        finish(shared, copied);
+        check(shared);
+        DataFolder.ownMarker(this).delete();
+        remove(own);
+    }
+
+    // Every file under `folder`, by its path and size.
+    private static void list(File folder, String path, List<Item> out) {
+        File[] inside = folder.listFiles();
+        if (inside == null) return;
+        for (File file : inside) {
+            String name = path + "/" + file.getName();
+            if (file.isDirectory()) list(file, name, out);
+            else out.add(new Item(0, file.length(), name));
         }
+    }
+
+    private static void write(File file, String text) throws IOException {
+        Files.write(file.toPath(), text.getBytes(StandardCharsets.UTF_8));
     }
 
     // A file, or a folder and all it holds.

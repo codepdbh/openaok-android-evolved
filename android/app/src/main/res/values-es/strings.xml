@@ -1,10 +1,12 @@
 <resources>
     <string name="app_name">OpenAoK Evolved</string>
 
-    <string name="data_outdated">Esta versión de OpenAoK usa datos más nuevos que los copiados en este teléfono. Vuelve a generar la carpeta OpenAoK-data, cópiala al teléfono y elígela.</string>
-    <string name="data_needed">OpenAoK necesita los datos del juego, preparados en un ordenador a partir de tu Age of Empires II. Copia la carpeta OpenAoK-data a este teléfono y elígela.</string>
     <string name="choose_folder">Elegir carpeta</string>
-    <string name="play_anyway">Jugar igualmente</string>
+    <string name="storage_needed">OpenAoK juega desde la carpeta %1$s de la memoria interna. Permite el acceso a todos los archivos para que pueda leerla; tus partidas guardadas también quedarán ahí.</string>
+    <string name="allow_storage">Permitir acceso</string>
+    <string name="data_needed">OpenAoK necesita los datos del juego, preparados en un ordenador desde tu propio Age of Empires II. Copia el contenido de OpenAoK-data en la carpeta %1$s de la memoria interna y vuelve, o elige la carpeta.</string>
+    <string name="play_anyway">Jugar con la copia de la app</string>
+    <string name="checking">Comprobando los datos del juego…  %1$d / %2$d MB</string>
     <string name="reading">Leyendo la carpeta…</string>
     <string name="copying">Copiando los datos del juego…  %1$d / %2$d MB</string>
     <string name="not_data">Esa carpeta no contiene los datos del juego: elige la carpeta OpenAoK-data.</string>

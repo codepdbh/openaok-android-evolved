@@ -36,7 +36,7 @@ El código para Windows, macOS, Linux, iOS, Switch y web se conserva del origina
 - **Botones en partida:** aldeano y militar ociosos, centro urbano, última alerta, grupos y cancelar.
 - **Órdenes con un toque:** un botón que, activado, permite dar órdenes tocando el mapa, sin mantener pulsado.
 - **Botones configurables:** elige cuáles ver, con modo zurdo y alto contraste.
-- **Instalación de datos automática:** la app los verifica y los copia a su memoria interna al abrirse.
+- **Datos en una carpeta visible:** el juego lee `aokandroidevolved` en la memoria interna, y ahí guarda también tus partidas.
 - **Conversión de datos v3 a v4:** aprovecha datos ya preparados si te faltan archivos del CD.
 - **App en español e inglés.** El idioma del juego depende de tu copia.
 
@@ -76,7 +76,9 @@ La preparación desde el CD necesita además las herramientas que indica la [gu�
 python tools/evolved/build_game_android.py --install --push-data
 ```
 
-**3. Abre OpenAoK Evolved.** La primera vez instala los datos y después inicia el juego.
+**3. Abre OpenAoK Evolved.** La primera vez comprueba los datos y después inicia el juego.
+
+También puedes copiar a mano el contenido de `OpenAoK-data` en la carpeta `aokandroidevolved` de la memoria interna. En ese caso, la app te pedirá permiso para leerla.
 
 Más información en la [guía del juego en Android](docs/evolved/GAME_PORT.md).
 
@@ -118,7 +120,7 @@ The Windows, macOS, Linux, iOS, Switch and web code is kept from the original, b
 - **In-game buttons:** idle villager and military, town center, last alert, groups and cancel.
 - **One-tap orders:** a button that, while on, lets you give orders by tapping the map, with no need to hold.
 - **Configurable buttons:** choose which ones to show, with left-handed and high-contrast modes.
-- **Automatic data install:** the app checks the data and copies it to its internal storage when opened.
+- **Data in a folder you can reach:** the game reads `aokandroidevolved` on the phone's storage and keeps your saved games there too.
 - **Data conversion from v3 to v4:** reuses data you already prepared if some CD files are missing.
 - **App in Spanish and English.** The game's own language depends on your copy.
 
@@ -158,7 +160,9 @@ Preparing from the CD also needs the tools listed in the [Android guide](android
 python tools/evolved/build_game_android.py --install --push-data
 ```
 
-**3. Open OpenAoK Evolved.** The first time, it installs the data and then starts the game.
+**3. Open OpenAoK Evolved.** The first time, it checks the data and then starts the game.
+
+You can also copy what is inside `OpenAoK-data` into the `aokandroidevolved` folder on the phone's storage by hand. The app will then ask for permission to read it.
 
 There is more in the [Android game guide](docs/evolved/GAME_PORT.md) (in Spanish).
 

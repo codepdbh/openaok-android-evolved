@@ -1,10 +1,12 @@
 <resources>
     <string name="app_name">OpenAoK Evolved</string>
 
-    <string name="data_outdated">This version of OpenAoK plays from newer game data than the copy on this phone. Make the OpenAoK-data folder again, copy it to the phone and choose it.</string>
-    <string name="data_needed">OpenAoK needs the game\'s data, made on a computer from your own Age of Empires II. Copy the OpenAoK-data folder to this phone, then choose it.</string>
     <string name="choose_folder">Choose folder</string>
-    <string name="play_anyway">Play anyway</string>
+    <string name="storage_needed">OpenAoK plays from the folder %1$s on the phone\'s storage. Allow access to all files so it can read it; your saved games will be kept there too.</string>
+    <string name="allow_storage">Allow access</string>
+    <string name="data_needed">OpenAoK needs the game\'s data, made on a computer from your own Age of Empires II. Copy what is inside OpenAoK-data into the folder %1$s on the phone\'s storage and come back, or choose the folder.</string>
+    <string name="play_anyway">Play with the app\'s copy</string>
+    <string name="checking">Checking the game data…  %1$d / %2$d MB</string>
     <string name="reading">Reading the folder…</string>
     <string name="copying">Copying the game data…  %1$d / %2$d MB</string>
     <string name="not_data">That folder is not the game\'s data: choose the OpenAoK-data folder.</string>

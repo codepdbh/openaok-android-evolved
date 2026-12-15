@@ -11,9 +11,21 @@ python tools/evolved/build_game_android.py --install --push-data
 
 1. La migración lee `game/` (datos v3), comprueba cada archivo por CRC y escribe `build/OpenAoK-data` (datos v4). No modifica el origen.
 2. El script descarga SDL2 y FreeType, compila `android/` y deja el APK en `dist/OpenAoK-Evolved.apk`.
-3. `--push-data` copia los datos a `Android/data/org.openaok.evolved/files/OpenAoK-data`. La app los instala en su memoria privada al abrirse y borra esa copia. Si el cable se corta, repetir la orden continúa donde quedó.
+3. `--push-data` copia los datos a `aokandroidevolved`, en la memoria interna, y concede a la app el acceso a esa carpeta. Si el cable se corta, repetir la orden continúa donde quedó.
 
-También se puede copiar `OpenAoK-data` a Descargas y elegir la carpeta desde la app.
+## La carpeta `aokandroidevolved`
+
+El juego lee los datos directamente de esta carpeta, en la raíz de la memoria interna. También se puede llenar a mano con el contenido de `OpenAoK-data`.
+
+| Contenido | Uso |
+|---|---|
+| `manifest.txt`, `version.txt`, `assets/`, `fonts/`, `original_game_1999/` | Datos del juego. |
+| `SaveGame/`, `Profile/`, `Scenario/`, `Campaign/`, `AI/` | Partidas, opciones y archivos propios. Se conservan al desinstalar la app. |
+| `arguments.txt` (opcional) | Opciones del motor, una por línea. Por ejemplo, `--fps` muestra los cuadros por segundo. |
+
+- La app pide el acceso a todos los archivos la primera vez. Sin ese permiso puede usar una copia en su memoria privada.
+- La primera vez comprueba cada archivo por CRC. Después solo comprueba los tamaños.
+- Si ya había una copia en la memoria privada, la mueve a esta carpeta, la verifica y libera la anterior.
 
 Para traer novedades del proyecto original: `git fetch upstream` y `git merge upstream/main`, con `upstream` apuntando a `https://github.com/Zaydme/openaok.git`.
 

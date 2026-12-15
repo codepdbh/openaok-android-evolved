@@ -6,6 +6,12 @@
 #include "hal/PlatformiOS.h"
 #endif
 
+#ifdef __ANDROID__
+#include <cstdlib>
+#include <filesystem>
+#include <system_error>
+#endif
+
 #ifdef __SWITCH__
 #include <arpa/inet.h>
 #include <switch.h>
@@ -299,6 +305,16 @@ bool WarmArt() { return true; }
 void LogMemory(const char*) {}
 
 std::string PrefPath(const char* kind) {
+#ifdef __ANDROID__
+    // A folder for each kind where the player can reach them, when the
+    // launcher has leave to write there (android's DataFolder).
+    if (const char* user = std::getenv("OPENAOK_USER")) {
+        const std::string dir = std::string(user) + "/" + kind;
+        std::error_code error;
+        std::filesystem::create_directories(dir, error);
+        if (!error) return dir + "/";
+    }
+#endif
     char* base = SDL_GetPrefPath("OpenAoK", kind);
     if (base == nullptr) return std::string();
     std::string dir = base;

@@ -2,7 +2,9 @@
 
     python tools/evolved/build_game_android.py                build dist/OpenAoK-Evolved.apk
         --install       install it on the phone adb sees
-        --push-data     put build/OpenAoK-data where the app installs it by itself
+        --push-data     put build/OpenAoK-data in the phone's aokandroidevolved folder,
+                        and let the app read that folder
+        --jobs N        compile at most N files at once
 
 Needs the Android SDK (platform 36, NDK 28.2, CMake 3.31.6), JDK 21 and Git's bash.
 """
@@ -17,6 +19,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "build" / "OpenAoK-data"
 PACKAGE = "org.openaok.evolved"
+PHONE_FOLDER = "/sdcard/aokandroidevolved"
 WINDOWS = os.name == "nt"
 
 
@@ -56,10 +59,11 @@ def build(sdk):
 def push_data(adb):
     if not (DATA / "manifest.txt").is_file():
         sys.exit("error: no build/OpenAoK-data; run tools/evolved/migrate_game_data.py first")
-    place = f"/sdcard/Android/data/{PACKAGE}/files"
-    run(adb, "shell", f"mkdir -p {place}")
+    run(adb, "shell", f"mkdir -p {PHONE_FOLDER}")
     # --sync takes up an interrupted copy where it stopped.
-    run(adb, "push", "--sync", DATA, place + "/")
+    run(adb, "push", "--sync", f"{DATA}/.", PHONE_FOLDER + "/")
+    # What "Allow access" in the app asks for (Android 11 and later).
+    run(adb, "shell", f"appops set --uid {PACKAGE} MANAGE_EXTERNAL_STORAGE allow")
 
 
 if __name__ == "__main__":
@@ -68,7 +72,10 @@ if __name__ == "__main__":
     parser.add_argument("--sdk", type=Path, default=Path(home) if home else Path.home() / "AppData/Local/Android/Sdk")
     parser.add_argument("--install", action="store_true")
     parser.add_argument("--push-data", action="store_true")
+    parser.add_argument("--jobs", type=int)
     options = parser.parse_args()
+    if options.jobs:
+        os.environ["OPENAOK_JOBS"] = str(options.jobs)
     apk = build(options.sdk)
     adb = options.sdk / "platform-tools" / ("adb.exe" if WINDOWS else "adb")
     if options.install:

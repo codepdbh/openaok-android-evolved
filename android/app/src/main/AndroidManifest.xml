@@ -9,6 +9,9 @@
     <!-- Network games -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- The game's data, in the folder aokandroidevolved on the phone's storage -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
 
     <application
         android:label="@string/app_name"
@@ -16,8 +19,12 @@
         android:allowBackup="false"
         android:appCategory="game"
         android:isGame="true"
+        android:requestLegacyExternalStorage="true"
         android:theme="@style/AppTheme"
         android:hardwareAccelerated="true">
+
+        <!-- Lets a computer measure a release build (simpleperf) -->
+        <profileable android:shell="true" />
 
         <activity
             android:name=".CopyActivity"
