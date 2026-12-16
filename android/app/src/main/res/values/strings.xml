@@ -4,18 +4,25 @@
     <string name="choose_folder">Choose folder</string>
     <string name="storage_needed">OpenAoK plays from the folder %1$s on the phone\'s storage. Allow access to all files so it can read it; your saved games will be kept there too.</string>
     <string name="allow_storage">Allow access</string>
-    <string name="data_needed">OpenAoK needs the game\'s data, made on a computer from your own Age of Empires II. Copy what is inside OpenAoK-data into the folder %1$s on the phone\'s storage and come back, or choose the folder.</string>
+    <string name="data_needed">No game is ready on the phone.</string>
     <string name="play_anyway">Play with the app\'s copy</string>
     <string name="checking">Checking the game data…  %1$d / %2$d MB</string>
     <string name="reading">Reading the folder…</string>
     <string name="copying">Copying the game data…  %1$d / %2$d MB</string>
-    <string name="not_data">That folder is not the game\'s data: choose the OpenAoK-data folder.</string>
+    <string name="not_data">That folder is not the game\'s data: choose OpenAoK-data or OpenAoC-data.</string>
     <string name="wrong_version">That folder holds game data of version %1$d; this OpenAoK plays from version %2$d.</string>
     <string name="missing_file">The folder is missing %1$s: copy it to the phone again.</string>
     <string name="damaged_file">%1$s is damaged: copy the folder to the phone again.</string>
     <string name="no_space">The phone needs %1$d MB free to install the game data.</string>
     <string name="unreadable">Could not read the folder.</string>
 
+    <string name="how_to_copy">How to copy the data</string>
+    <string name="state_ready">ready to play</string>
+    <string name="state_missing">its data is missing from %1$s</string>
+    <string name="state_incomplete">the copy in %1$s is incomplete</string>
+    <string name="state_version">its data is version %1$d and version %2$d is needed</string>
+    <string name="guide_file">README.txt</string>
+    <string name="guide">WHAT TO COPY AND WHERE\n\n1. On a computer, prepare the data from your own copy of the game (the steps are in the project\'s README). The installed game or the CD, copied as they are, will not work.\n\n2. Copy to the phone\'s storage:\n\nThe Age of Kings\n- Everything inside %1$s\n- Into the folder %2$s\n\nThe Conquerors\n- Everything inside %3$s\n- Into the folder %4$s\n\n3. Open the app. The first time, it checks every file.\n\nHOW IT SHOULD LOOK\n\naokandroidevolved\n- assets, build, fonts, original_game_1999\n- manifest.txt, version.txt, icon.png\n- aoc\n    - assets, build, fonts, original_game_1999\n    - manifest.txt, version.txt, icon.png, edition.txt\n\nGOOD TO KNOW\n\n- Each game works without the other. With both, the app asks which one to play.\n- Do not mix their files: those of The Conquerors always go inside aoc.\n- Saved games are kept in SaveGame and in aoc/SaveGame. Do not delete those folders when you update the data.\n- Without icon.png a game still works, but is shown without its icon.</string>
     <string name="which_game">Which game do you want to play?</string>
     <string name="game_kings">The Age of Kings</string>
     <string name="game_conquerors">The Conquerors</string>

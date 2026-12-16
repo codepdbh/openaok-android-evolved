@@ -4,7 +4,7 @@ Switch's SD card, an Android phone.
 A folder of it holds what the engine reads, in the layout of the source tree:
 assets/ (prepared from the CD by prepare_data.py), the CD's fonts, movies,
 music, campaigns and bonus scenario under original_game_1999/, Arial under
-fonts/, an empty build/ to run in, version.txt (the data's version, which the
+fonts/, the game's icon (icon.png), an empty build/ to run in, version.txt (the data's version, which the
 game checks against its own) and manifest.txt (every file's CRC-32, size and
 path, which the game checks on its first start).
 
@@ -13,6 +13,7 @@ A player who plays without sound or movies can leave them out (`SOUND`,
 """
 import os
 import shutil
+import struct
 import subprocess
 import sys
 import zlib
@@ -22,6 +23,8 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 
 sys.path.insert(0, HERE)
 import prepare_data  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'evolved'))
+import game_icon  # noqa: E402
 
 # What the engine reads, from where the source tree keeps it.
 ASSETS = ['extracted_data', 'original', 'sprites/terrain/blendmasks.png']
@@ -151,7 +154,21 @@ class Packer:
         os.makedirs(game, exist_ok=True)
         with open(os.path.join(game, 'version.txt'), 'w', encoding='utf-8', newline='\n') as fh:
             fh.write('%d\n' % prepare_data.STAMP_VERSION)
+        self.add_icon(game)
         self.write_manifest(game)
+
+    def add_icon(self, game):
+        """The game's own icon, icon.png, from its executable on the CD."""
+        source = os.path.join(ROOT, 'original_game_1999', 'GAME', 'EMPIRES2.EXE')
+        target = os.path.join(game, game_icon.NAME)
+        try:
+            image = game_icon.icon_png(source)
+        except (OSError, ValueError, struct.error) as error:
+            print('warning: no icon for the game: %s' % error)
+            return
+        with open(target, 'wb') as f:
+            f.write(image)
+        self.written.append((target, target))
 
     def write_manifest(self, game):
         """One line per data file: its CRC-32, its size and its path under

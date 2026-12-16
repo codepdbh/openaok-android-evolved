@@ -4,18 +4,25 @@
     <string name="choose_folder">Elegir carpeta</string>
     <string name="storage_needed">OpenAoK juega desde la carpeta %1$s de la memoria interna. Permite el acceso a todos los archivos para que pueda leerla; tus partidas guardadas también quedarán ahí.</string>
     <string name="allow_storage">Permitir acceso</string>
-    <string name="data_needed">OpenAoK necesita los datos del juego, preparados en un ordenador desde tu propio Age of Empires II. Copia el contenido de OpenAoK-data en la carpeta %1$s de la memoria interna y vuelve, o elige la carpeta.</string>
+    <string name="data_needed">No hay ningún juego listo en el teléfono.</string>
     <string name="play_anyway">Jugar con la copia de la app</string>
     <string name="checking">Comprobando los datos del juego…  %1$d / %2$d MB</string>
     <string name="reading">Leyendo la carpeta…</string>
     <string name="copying">Copiando los datos del juego…  %1$d / %2$d MB</string>
-    <string name="not_data">Esa carpeta no contiene los datos del juego: elige la carpeta OpenAoK-data.</string>
+    <string name="not_data">Esa carpeta no contiene los datos del juego: elige OpenAoK-data u OpenAoC-data.</string>
     <string name="wrong_version">Esa carpeta tiene datos de la versión %1$d; este OpenAoK usa la versión %2$d.</string>
     <string name="missing_file">Falta %1$s en la carpeta: vuelve a copiarla al teléfono.</string>
     <string name="damaged_file">%1$s está dañado: vuelve a copiar la carpeta al teléfono.</string>
     <string name="no_space">El teléfono necesita %1$d MB libres para instalar los datos del juego.</string>
     <string name="unreadable">No se pudo leer la carpeta.</string>
 
+    <string name="how_to_copy">Cómo copiar los datos</string>
+    <string name="state_ready">lista para jugar</string>
+    <string name="state_missing">faltan sus datos en %1$s</string>
+    <string name="state_incomplete">la copia en %1$s está incompleta</string>
+    <string name="state_version">sus datos son de la versión %1$d y hace falta la %2$d</string>
+    <string name="guide_file">LEEME.txt</string>
+    <string name="guide">QUÉ COPIAR Y DÓNDE\n\n1. En el ordenador, prepara los datos con tu propia copia del juego (los pasos están en el README del proyecto). El juego instalado o el CD, copiados tal cual, no sirven.\n\n2. Copia en la memoria interna del teléfono:\n\nThe Age of Kings\n- Todo lo que hay dentro de %1$s\n- En la carpeta %2$s\n\nThe Conquerors\n- Todo lo que hay dentro de %3$s\n- En la carpeta %4$s\n\n3. Abre la app. La primera vez comprueba todos los archivos.\n\nASÍ DEBE QUEDAR\n\naokandroidevolved\n- assets, build, fonts, original_game_1999\n- manifest.txt, version.txt, icon.png\n- aoc\n    - assets, build, fonts, original_game_1999\n    - manifest.txt, version.txt, icon.png, edition.txt\n\nTEN EN CUENTA\n\n- Cada juego funciona sin el otro. Con los dos, la app pregunta a cuál jugar.\n- No mezcles sus archivos: los de The Conquerors van siempre dentro de aoc.\n- Las partidas se guardan en SaveGame y en aoc/SaveGame. No borres esas carpetas al actualizar los datos.\n- Si falta icon.png, el juego funciona, pero se muestra sin su icono.</string>
     <string name="which_game">¿A qué quieres jugar?</string>
     <string name="game_kings">The Age of Kings</string>
     <string name="game_conquerors">The Conquerors</string>

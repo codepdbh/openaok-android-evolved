@@ -9,7 +9,8 @@ Kings' (build/OpenAoK-data): the archives of the two games and the update
 joined into one of each, and the tables tools/data extracts from them.
 
 The fonts are not part of an installed game: they come from the first game's
-data (--fonts, build/OpenAoK-data by default).
+data (--fonts, build/OpenAoK-data by default). That data is given its game's
+icon here when it has none; nothing else of it changes.
 """
 
 import argparse
@@ -20,6 +21,8 @@ import struct
 import subprocess
 import sys
 import zlib
+
+from game_icon import add_icon
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOLS = ROOT / "tools" / "data"
@@ -207,6 +210,20 @@ def finish(fonts, out):
     return len(lines)
 
 
+def add_icons(game, kings, out):
+    """Each game's own icon, for the app's question of which to play."""
+    icons = [(out, find(game, "age2_x1", "age2_x1.exe") or find(game, "age2_x1.exe") or find(game, "AGE2X.ICO"))]
+    if (kings / "manifest.txt").is_file() and not (kings / "icon.png").is_file():
+        icons.append((kings, find(game, "empires2.exe")))
+    for folder, source in icons:
+        try:
+            if source is None:
+                raise ValueError("its executable is not there")
+            add_icon(source, folder)
+        except (OSError, ValueError, struct.error) as error:
+            print(f"  warning: no icon for {folder.name}: {error}")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--game", type=Path, default=ROOT / "aoe")
@@ -220,6 +237,7 @@ if __name__ == "__main__":
     lay_out(options.game, options.fonts, partial)
     extract(options.game, partial)
     count = finish(options.fonts, partial)
+    add_icons(options.game, options.fonts, partial)
     shutil.rmtree(target, ignore_errors=True)
     partial.rename(target)
     print(f"{target}: {count} files")

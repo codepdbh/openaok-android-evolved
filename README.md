@@ -60,7 +60,7 @@ Todavía no hay un APK publicado: se compila desde el código. Necesitas:
 - Python 3, Git y JDK 21.
 - Android SDK con plataforma 36, NDK 28.2.13676358 y CMake 3.31.6.
 
-**1. Prepara los datos**, según lo que tengas:
+**1. Prepara *The Age of Kings*.** El resultado queda en `build/OpenAoK-data`. Elige según lo que tengas:
 
 ```sh
 # El CD completo, copiado en original_game_1999/
@@ -72,23 +72,45 @@ python tools/evolved/migrate_game_data.py
 
 La preparación desde el CD necesita además las herramientas que indica la [guía de Android](android/README.md).
 
-Para *The Conquerors*, copia en `aoe/` el juego instalado con la expansión y, con los datos anteriores ya preparados, ejecuta:
+**2. Prepara *The Conquerors*** (opcional). Copia en `aoe/` la carpeta del juego instalado con la expansión: la que contiene `Data`, `empires2.exe` y `age2_x1`. El resultado queda en `build/OpenAoC-data`:
 
 ```sh
 python tools/evolved/prepare_conquerors.py
 ```
 
-Copia después el contenido de `build/OpenAoC-data` en `aokandroidevolved/aoc`, en la memoria interna del teléfono.
+Este paso toma las fuentes de los datos del paso 1. También añade a cada juego su icono original (`icon.png`), sacado de tus ejecutables.
 
-**2. Compila, instala y copia los datos** con el teléfono conectado:
+**3. Compila, instala y copia los datos** con el teléfono conectado. Copia los juegos que tengas preparados:
 
 ```sh
 python tools/evolved/build_game_android.py --install --push-data
 ```
 
-**3. Abre OpenAoK Evolved.** La primera vez comprueba los datos y después inicia el juego.
+**4. Abre OpenAoK Evolved.** La primera vez comprueba los datos. Si están los dos juegos, pregunta a cuál quieres jugar.
 
-También puedes copiar a mano el contenido de `OpenAoK-data` en la carpeta `aokandroidevolved` de la memoria interna. En ese caso, la app te pedirá permiso para leerla.
+#### Copiar los datos a mano
+
+El juego instalado o el CD, copiados tal cual, no sirven: copia las carpetas preparadas en los pasos 1 y 2.
+
+| Juego | Copia todo lo que hay dentro de | En la memoria interna, en |
+|---|---|---|
+| *The Age of Kings* | `build/OpenAoK-data` | `aokandroidevolved` |
+| *The Conquerors* | `build/OpenAoC-data` | `aokandroidevolved/aoc` |
+
+Debe quedar así:
+
+```text
+aokandroidevolved/
+├── assets/  build/  fonts/  original_game_1999/
+├── manifest.txt  version.txt  icon.png
+└── aoc/
+    ├── assets/  build/  fonts/  original_game_1999/
+    └── manifest.txt  version.txt  icon.png  edition.txt
+```
+
+- Cada juego funciona sin el otro. No mezcles sus archivos.
+- Las partidas se guardan en `SaveGame` y en `aoc/SaveGame`. No borres esas carpetas al actualizar los datos.
+- La app te pedirá permiso para leer la carpeta y dejará en ella un `LEEME.txt` con estas instrucciones.
 
 Más información en la [guía del juego en Android](docs/evolved/GAME_PORT.md).
 
@@ -154,7 +176,7 @@ There is no published APK yet, so you build it from source. You need:
 - Python 3, Git and JDK 21.
 - The Android SDK with platform 36, NDK 28.2.13676358 and CMake 3.31.6.
 
-**1. Prepare the data**, depending on what you have:
+**1. Prepare *The Age of Kings*.** The result goes to `build/OpenAoK-data`. Choose by what you have:
 
 ```sh
 # The full CD, copied into original_game_1999/
@@ -166,23 +188,45 @@ python tools/evolved/migrate_game_data.py
 
 Preparing from the CD also needs the tools listed in the [Android guide](android/README.md).
 
-For *The Conquerors*, copy the installed game with the expansion into `aoe/` and, once the data above is ready, run:
+**2. Prepare *The Conquerors*** (optional). Copy the folder of the installed game with the expansion into `aoe/`: the one that holds `Data`, `empires2.exe` and `age2_x1`. The result goes to `build/OpenAoC-data`:
 
 ```sh
 python tools/evolved/prepare_conquerors.py
 ```
 
-Then copy what is inside `build/OpenAoC-data` into `aokandroidevolved/aoc` on the phone's storage.
+This step takes the fonts from step 1's data. It also gives each game its original icon (`icon.png`), taken from your executables.
 
-**2. Build, install and copy the data** with the phone connected:
+**3. Build, install and copy the data** with the phone connected. It copies whichever games you have prepared:
 
 ```sh
 python tools/evolved/build_game_android.py --install --push-data
 ```
 
-**3. Open OpenAoK Evolved.** The first time, it checks the data and then starts the game.
+**4. Open OpenAoK Evolved.** The first time, it checks the data. With both games there, it asks which one to play.
 
-You can also copy what is inside `OpenAoK-data` into the `aokandroidevolved` folder on the phone's storage by hand. The app will then ask for permission to read it.
+#### Copying the data by hand
+
+The installed game or the CD, copied as they are, will not work: copy the folders prepared in steps 1 and 2.
+
+| Game | Copy everything inside | Into this folder on the phone's storage |
+|---|---|---|
+| *The Age of Kings* | `build/OpenAoK-data` | `aokandroidevolved` |
+| *The Conquerors* | `build/OpenAoC-data` | `aokandroidevolved/aoc` |
+
+It should look like this:
+
+```text
+aokandroidevolved/
+├── assets/  build/  fonts/  original_game_1999/
+├── manifest.txt  version.txt  icon.png
+└── aoc/
+    ├── assets/  build/  fonts/  original_game_1999/
+    └── manifest.txt  version.txt  icon.png  edition.txt
+```
+
+- Each game works without the other. Do not mix their files.
+- Saved games are kept in `SaveGame` and `aoc/SaveGame`. Do not delete those folders when you update the data.
+- The app will ask for permission to read the folder, and leaves a `README.txt` in it with these instructions.
 
 There is more in the [Android game guide](docs/evolved/GAME_PORT.md) (in Spanish).
 

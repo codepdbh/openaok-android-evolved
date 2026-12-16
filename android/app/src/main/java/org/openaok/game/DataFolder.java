@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
@@ -46,6 +47,31 @@ final class DataFolder {
     // A game's own folder: its data and the player's files.
     static File home(String game) {
         return kConquerors.equals(game) ? new File(shared(), kConquerors) : shared();
+    }
+
+    // Its name, as the player finds it on the phone.
+    static String place(String game) {
+        return kConquerors.equals(game) ? kName + "/" + kConquerors : kName;
+    }
+
+    // What to copy into the folder and how.
+    static String guide(Context context) {
+        return context.getString(R.string.guide, kPackage, place(kKings), kConquerorsPackage, place(kConquerors));
+    }
+
+    // Both games' folders made, and the guide left in the first as a text
+    // file, for whoever opens it from a computer.
+    static void writeGuide(Context context) {
+        home(kConquerors).mkdirs();
+        File file = new File(shared(), context.getString(R.string.guide_file));
+        // Windows' own line ends: Notepad of old shows no others.
+        byte[] text = (guide(context) + "\n").replace("\n", "\r\n").getBytes(StandardCharsets.UTF_8);
+        try {
+            if (file.isFile() && Arrays.equals(Files.readAllBytes(file.toPath()), text)) return;
+            Files.write(file.toPath(), text);
+        } catch (IOException e) {
+            Log.e("OpenAoK", "writing the guide", e);
+        }
     }
 
     static File shared() {

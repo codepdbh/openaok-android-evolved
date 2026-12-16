@@ -2,11 +2,18 @@ package org.openaok.game;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -17,6 +24,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -56,7 +64,9 @@ import java.util.zip.CRC32;
  * sound or movies frees the space they took.
  *
  * With the data of both The Age of Kings and The Conquerors there, the player
- * is asked which to play; with one of them, it starts.
+ * is asked which to play, each shown with its own icon (the data's icon.png);
+ * with one of them, it starts, unless the other's is there but not whole. What
+ * to copy and where is told here (the guide) and in a text file in the folder.
  */
 public class CopyActivity extends Activity {
     private static final int kChooseFolder = 1;
@@ -73,8 +83,9 @@ public class CopyActivity extends Activity {
     private Button allow;
     private Button choose;
     private Button play;
-    private Button kings;
-    private Button conquerors;
+    private Button help;
+    private LinearLayout kings;
+    private LinearLayout conquerors;
     private boolean working;
     // The game being prepared or played (DataFolder).
     private String game = DataFolder.kKings;
@@ -112,21 +123,23 @@ public class CopyActivity extends Activity {
             show(getString(R.string.storage_needed, DataFolder.kName), true, own);
             return;
         }
+        DataFolder.writeGuide(this);
         final boolean first = ready(DataFolder.kKings);
         final boolean second = ready(DataFolder.kConquerors);
-        final File data = DataFolder.sharedData(this, DataFolder.kKings);
-        final int version = data == null ? 0 : DataFolder.version(new File(data, "version.txt"));
+        final boolean broken = !first && DataFolder.sharedData(this, DataFolder.kKings) != null
+            || !second && DataFolder.sharedData(this, DataFolder.kConquerors) != null;
         if (first && second) {
-            offer();
+            offer(getString(R.string.which_game));
         } else if (first || second) {
+            if (broken) {
+                offer(states());
+                return;
+            }
             begin(first ? DataFolder.kKings : DataFolder.kConquerors);
         } else if (own) {
             start(this::moveOwn);
-        } else if (data != null) {
-            show(getString(R.string.wrong_version, version, BuildConfig.DATA_VERSION), false, false);
         } else {
-            DataFolder.shared().mkdirs();
-            show(getString(R.string.data_needed, DataFolder.kName), false, false);
+            show(getString(R.string.data_needed) + "\n\n" + states(), false, false);
         }
     }
 
@@ -136,12 +149,86 @@ public class CopyActivity extends Activity {
         return data != null && DataFolder.version(new File(data, "version.txt")) == BuildConfig.DATA_VERSION;
     }
 
-    // Which game to play.
-    private void offer() {
-        show(getString(R.string.which_game), false, false);
+    // How each game's data stands, a line for each.
+    private String states() {
+        return getString(R.string.game_kings) + ": " + state(DataFolder.kKings) + "\n"
+            + getString(R.string.game_conquerors) + ": " + state(DataFolder.kConquerors);
+    }
+
+    private String state(String which) {
+        final File data = DataFolder.sharedData(this, which);
+        if (data == null) return getString(R.string.state_missing, DataFolder.place(which));
+        final int version = DataFolder.version(new File(data, "version.txt"));
+        if (version == 0) return getString(R.string.state_incomplete, DataFolder.place(which));
+        if (version != BuildConfig.DATA_VERSION) {
+            return getString(R.string.state_version, version, BuildConfig.DATA_VERSION);
+        }
+        return getString(R.string.state_ready);
+    }
+
+    // The games that can be played, under `text`.
+    private void offer(String text) {
+        show(text, false, false);
         choose.setVisibility(View.GONE);
-        kings.setVisibility(View.VISIBLE);
-        conquerors.setVisibility(View.VISIBLE);
+        if (ready(DataFolder.kKings)) offer(kings, DataFolder.kKings);
+        if (ready(DataFolder.kConquerors)) offer(conquerors, DataFolder.kConquerors);
+    }
+
+    // A game's card, with the icon its data holds, if it has one.
+    private void offer(LinearLayout card, String which) {
+        final ImageView icon = (ImageView) card.getChildAt(0);
+        final Bitmap image = BitmapFactory.decodeFile(
+            new File(DataFolder.sharedData(this, which), "icon.png").getPath());
+        if (image != null) {
+            // An icon of a few dozen pixels, kept sharp as it grows.
+            final BitmapDrawable drawable = new BitmapDrawable(getResources(), image);
+            drawable.setFilterBitmap(false);
+            icon.setImageDrawable(drawable);
+        }
+        icon.setVisibility(image != null ? View.VISIBLE : View.GONE);
+        card.setVisibility(View.VISIBLE);
+    }
+
+    // What to copy and where, over how the data stands now.
+    private void guide() {
+        final String text = DataFolder.guide(this);
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle(R.string.how_to_copy)
+            .setMessage(DataFolder.allowed(this) ? states() + "\n\n" + text : text)
+            .setPositiveButton(android.R.string.ok, null)
+            .show();
+    }
+
+    private int dp(float value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    // A game to choose: its icon over its name.
+    private LinearLayout card(int name, String which) {
+        final LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setGravity(Gravity.CENTER);
+        card.setPadding(dp(20), dp(16), dp(20), dp(14));
+        final GradientDrawable plate = new GradientDrawable();
+        plate.setColor(Color.rgb(33, 26, 18));
+        plate.setStroke(dp(1), Color.rgb(182, 154, 98));
+        plate.setCornerRadius(dp(10));
+        card.setBackground(new RippleDrawable(ColorStateList.valueOf(0x66FFD673), plate, null));
+        final ImageView icon = new ImageView(this);
+        icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        card.addView(icon, new LinearLayout.LayoutParams(dp(96), dp(96)));
+        final TextView words = new TextView(this);
+        words.setText(name);
+        words.setTextColor(Color.rgb(230, 200, 120));
+        words.setTextSize(18);
+        words.setGravity(Gravity.CENTER);
+        words.setPadding(0, dp(10), 0, 0);
+        card.addView(words);
+        card.setContentDescription(getString(name));
+        card.setFocusable(true);
+        card.setVisibility(View.GONE);
+        card.setOnClickListener(v -> begin(which));
+        return card;
     }
 
     // Plays a game whose data is there, once that has been checked.
@@ -194,22 +281,29 @@ public class CopyActivity extends Activity {
             settings().edit().putBoolean("own_copy", true).apply();
             play();
         });
-        kings = new Button(this);
-        kings.setText(R.string.game_kings);
-        kings.setOnClickListener(v -> begin(DataFolder.kKings));
-        conquerors = new Button(this);
-        conquerors.setText(R.string.game_conquerors);
-        conquerors.setOnClickListener(v -> begin(DataFolder.kConquerors));
+        help = new Button(this);
+        help.setText(R.string.how_to_copy);
+        help.setOnClickListener(v -> guide());
+        kings = card(R.string.game_kings, DataFolder.kKings);
+        conquerors = card(R.string.game_conquerors, DataFolder.kConquerors);
+        LinearLayout games = new LinearLayout(this);
+        games.setGravity(Gravity.CENTER);
+        for (LinearLayout card : new LinearLayout[] {kings, conquerors}) {
+            LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(
+                dp(220), LinearLayout.LayoutParams.WRAP_CONTENT);
+            place.setMargins(dp(12), dp(20), dp(12), dp(16));
+            games.addView(card, place);
+        }
         layout.addView(status);
         layout.addView(bar, new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        layout.addView(games);
         LinearLayout buttons = new LinearLayout(this);
         buttons.setGravity(Gravity.CENTER);
         buttons.addView(allow);
         buttons.addView(choose);
         buttons.addView(play);
-        buttons.addView(kings);
-        buttons.addView(conquerors);
+        buttons.addView(help);
         layout.addView(buttons);
         setContentView(layout);
         layout.setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
@@ -224,6 +318,7 @@ public class CopyActivity extends Activity {
         allow.setVisibility(ask ? View.VISIBLE : View.GONE);
         choose.setVisibility(playable ? View.GONE : View.VISIBLE);
         play.setVisibility(playable ? View.VISIBLE : View.GONE);
+        help.setVisibility(View.VISIBLE);
         kings.setVisibility(View.GONE);
         conquerors.setVisibility(View.GONE);
     }
@@ -262,6 +357,7 @@ public class CopyActivity extends Activity {
         allow.setVisibility(View.GONE);
         choose.setVisibility(View.GONE);
         play.setVisibility(View.GONE);
+        help.setVisibility(View.GONE);
         kings.setVisibility(View.GONE);
         conquerors.setVisibility(View.GONE);
         bar.setVisibility(View.VISIBLE);
@@ -276,7 +372,8 @@ public class CopyActivity extends Activity {
                 final String why = e instanceof Problem ? e.getMessage() : getString(R.string.unreadable);
                 runOnUiThread(() -> {
                     working = false;
-                    show(why, false, ownVersion() == BuildConfig.DATA_VERSION);
+                    if (ready(DataFolder.kKings) || ready(DataFolder.kConquerors)) offer(why);
+                    else show(why, false, ownVersion() == BuildConfig.DATA_VERSION);
                 });
             }
         }).start();

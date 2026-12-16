@@ -13,9 +13,10 @@ file's checksum, size and path, which the app checks as it copies it in
 --no-sound leaves out the sound effects, narration and music, and --no-movies
 the movies, for a smaller folder: the game plays on without them.
 
-Copy OpenAoK-data to the phone, anywhere it can be found, such as Download,
-then open OpenAoK and choose the folder. The app copies it into its own
-storage; once it has, the folder can be deleted from the phone.
+Copy what is inside OpenAoK-data into the folder aokandroidevolved at the top of
+the phone's storage, and open the app. It can also be copied anywhere else, such
+as Download, and chosen in the app, which copies it there; the folder can then be
+deleted from the phone.
 
 Everything it writes holds your copy of the game: keep it to your own devices.
 """
@@ -42,7 +43,7 @@ def main():
     packer.lay_out(folder)
     package_data.remove_apple_double(folder)
     print('==> ' + packer.summary(folder))
-    print('Copy OpenAoK-data to the phone, open OpenAoK and choose the folder.')
+    print('Copy what is inside OpenAoK-data into aokandroidevolved on the phone\'s storage, and open the app.')
 
 
 if __name__ == '__main__':

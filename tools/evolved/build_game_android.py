@@ -2,8 +2,9 @@
 
     python tools/evolved/build_game_android.py                build dist/OpenAoK-Evolved.apk
         --install       install it on the phone adb sees
-        --push-data     put build/OpenAoK-data in the phone's aokandroidevolved folder,
-                        and let the app read that folder
+        --push-data     put build/OpenAoK-data in the phone's aokandroidevolved folder and
+                        build/OpenAoC-data in its aoc folder, whichever are there, and let
+                        the app read them
         --jobs N        compile at most N files at once
 
 Needs the Android SDK (platform 36, NDK 28.2, CMake 3.31.6), JDK 21 and Git's bash.
@@ -17,9 +18,13 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA = ROOT / "build" / "OpenAoK-data"
 PACKAGE = "org.openaok.evolved"
 PHONE_FOLDER = "/sdcard/aokandroidevolved"
+# Each game's prepared data, and its place on the phone.
+DATA = {
+    ROOT / "build" / "OpenAoK-data": PHONE_FOLDER,
+    ROOT / "build" / "OpenAoC-data": PHONE_FOLDER + "/aoc",
+}
 WINDOWS = os.name == "nt"
 
 
@@ -57,11 +62,14 @@ def build(sdk):
 
 
 def push_data(adb):
-    if not (DATA / "manifest.txt").is_file():
-        sys.exit("error: no build/OpenAoK-data; run tools/evolved/migrate_game_data.py first")
-    run(adb, "shell", f"mkdir -p {PHONE_FOLDER}")
-    # --sync takes up an interrupted copy where it stopped.
-    run(adb, "push", "--sync", f"{DATA}/.", PHONE_FOLDER + "/")
+    ready = {folder: target for folder, target in DATA.items() if (folder / "manifest.txt").is_file()}
+    if not ready:
+        sys.exit("error: no build/OpenAoK-data or build/OpenAoC-data; see the README on preparing them")
+    for folder, target in ready.items():
+        print(f"{folder.name} -> {target}")
+        run(adb, "shell", f"mkdir -p {target}")
+        # --sync takes up an interrupted copy where it stopped.
+        run(adb, "push", "--sync", f"{folder}/.", target + "/")
     # What "Allow access" in the app asks for (Android 11 and later).
     run(adb, "shell", f"appops set --uid {PACKAGE} MANAGE_EXTERNAL_STORAGE allow")
 
