@@ -528,11 +528,15 @@ Site CheckAboveGround(const entt::registry& registry, Core::PlayerId player, int
     auto sites = registry.view<const Components::Building, const Components::Identity,
                                const Components::Transform, const Components::Owner>();
     for (auto site : sites) {
-        if (site == self || sites.get<const Components::Building>(site).begun) continue;
-        if (!SameSide(registry, player, sites.get<const Components::Owner>(site).player_id)) continue;
+        if (site == self) continue;
+        // Begun, a building's ground is marked on the grid; a farm's or a fish
+        // trap's, which units cross, is not, and is looked for here.
+        const bool begun = sites.get<const Components::Building>(site).begun;
+        if (begun && !registry.all_of<Components::Resource>(site)) continue;
+        if (!begun && !SameSide(registry, player, sites.get<const Components::Owner>(site).player_id)) continue;
         const Bounds theirs = FootprintBounds(sites.get<const Components::Transform>(site).position,
                                               sites.get<const Components::Identity>(site).unit_id);
-        if (Overlap(ground, theirs)) return Site::Foundation;
+        if (Overlap(ground, theirs)) return begun ? Site::Ground : Site::Foundation;
     }
     // A farm is laid under whoever walks there.
     const R::UnitRules* rules = R::Unit(placed);

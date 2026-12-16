@@ -216,6 +216,34 @@ bool CheckFoundations() {
         }
     }
 
+    // A farm is walked over, and holds its ground all the same: neither its
+    // owner nor an enemy builds there until it is gone.
+    if (ok()) {
+        const int farm = cfg.GetUnitIdByName("FARM");
+        int cx = 0, cy = 0;
+        if (farm < 0 || !Open(sim, hx, hy, 21, 3, cx, cy)) {
+            verdict = "no open ground for a farm";
+        } else {
+            auto asks = [&](Core::PlayerId p, ECS::Buildings::Ask ask) {
+                return ECS::Buildings::Check(reg, grid, p, house, cx + 1, cy, ask);
+            };
+            ECS::Vision::Explore(reg, kUs, cx, cy, 4);
+            ECS::Vision::Explore(reg, them, cx, cy, 4);
+            const entt::entity field = ECS::Buildings::Place(reg, grid, farm, kUs, cx, cy, true);
+            const auto ours = asks(kUs, ECS::Buildings::Ask::Placing);
+            const auto theirs = asks(them, ECS::Buildings::Ask::Placing);
+            const auto begun = asks(them, ECS::Buildings::Ask::Beginning);
+            const bool walked = grid.IsWalkable(cx, cy);
+            ECS::Buildings::Destroy(reg, grid, field, true);
+            const auto after = asks(kUs, ECS::Buildings::Ask::Placing);
+            if (ours != ECS::Buildings::Site::Ground) verdict = "a house was placed on our own farm";
+            else if (theirs != ECS::Buildings::Site::Ground) verdict = "an enemy's house was placed on a farm";
+            else if (begun != ECS::Buildings::Site::Ground) verdict = "an enemy's house was begun on a farm";
+            else if (!walked) verdict = "a farm is not walked over";
+            else if (after != ECS::Buildings::Site::Clear) verdict = "a dead farm keeps its ground";
+        }
+    }
+
     // Deleting refunds what is not yet built: all of a foundation not begun,
     // half of one half built, nothing of a finished building.
     if (ok()) {

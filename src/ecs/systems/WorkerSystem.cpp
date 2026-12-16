@@ -330,12 +330,24 @@ Components::Vector2D FieldSpot(const entt::registry& registry, entt::entity farm
 }
 
 // Walks a farmer to its spot on the field (`worker.field_spot`): there once
-// its walk is over within kFieldNear of the spot.
+// its walk is over within kFieldNear of the spot, or once it stands still on
+// the field, whatever is in its way -- livestock, another farmer -- having
+// held it up. Standing still short of the field, it makes for another spot.
 Approach WalkOnField(entt::registry& registry, const Physics::Grid& grid, entt::entity self,
-                     const Components::Worker& worker, const Components::Transform& transform) {
+                     Components::Worker& worker, const Components::Transform& transform) {
+    const auto& at = transform.position;
+    const auto& before = transform.previous_position;
+    if (before.x == at.x && before.y == at.y) {
+        const auto field = ECS::Buildings::FootprintBounds(
+            registry.get<Components::Transform>(worker.field_of).position,
+            registry.get<Components::Identity>(worker.field_of).unit_id);
+        if (field.DistanceFrom(at).value == 0) return Approach::Arrived;
+        ++worker.field_step;
+        worker.field_spot = FieldSpot(registry, worker.field_of, self, worker.field_step);
+        registry.remove<Components::Path>(self);
+    }
     const auto* route = registry.try_get<Components::Path>(self);
     if (route && route->current_waypoint_index < route->waypoints.size()) return Approach::Walking;
-    const auto& at = transform.position;
     const Core::Fixed32 off = Core::FixedMath::Distance(worker.field_spot.x - at.x, worker.field_spot.y - at.y);
     if (off <= kFieldNear) return Approach::Arrived;
     auto path = Navigation::Route(registry, grid, self, at, worker.field_spot, entt::null, Core::Fixed32(0));
