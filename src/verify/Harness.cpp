@@ -158,6 +158,7 @@ int Run(int ticks) {
     if (runs("scenario")) ok &= CheckScenario();
     if (runs("waypoints")) ok &= CheckWaypoints();
     if (runs("editor")) ok &= CheckEditor();
+    if (runs("conquerors")) ok &= CheckConquerors();
     return ok ? 0 : 3;
 }
 

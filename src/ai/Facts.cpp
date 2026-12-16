@@ -262,22 +262,6 @@ int AttackBoats(const Turn& turn) {
     return turn.brain != nullptr ? Military::AttackingBoats(turn) : 0;
 }
 
-// The same letters in the same order, case and everything else aside: the
-// lobby's "Black Forest" is the script's black-forest.
-bool SameLetters(std::string_view a, std::string_view b) {
-    auto letter = [](char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'); };
-    auto lower = [](char c) { return c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c; };
-    size_t i = 0, j = 0;
-    for (;;) {
-        while (i < a.size() && !letter(a[i])) ++i;
-        while (j < b.size() && !letter(b[j])) ++j;
-        if (i == a.size() || j == b.size()) return i == a.size() && j == b.size();
-        if (lower(a[i]) != lower(b[j])) return false;
-        ++i;
-        ++j;
-    }
-}
-
 int StartingResources(const Core::GameSetup& setup) {
     switch (setup.resources) {
     case Core::StartingResources::Medium: return 1;
@@ -405,7 +389,7 @@ bool Test(Turn& turn, const Script::Expr& e) {
     case Fact::VictoryCondition:
         return setup != nullptr && a[0] == static_cast<int>(setup->victory);
     case Fact::MapType:
-        return setup != nullptr && SameLetters(setup->map_script, Lang::MapTypeName(a[0]));
+        return setup != nullptr && Lang::IsMapType(a[0], setup->map_script);
     case Fact::MapSize: {
         if (setup == nullptr) return false;
         int index = -1;
@@ -549,6 +533,9 @@ bool Test(Turn& turn, const Script::Expr& e) {
         return turn.brain != nullptr && turn.brain->town_struck_ms >= 0 &&
                turn.now_ms - turn.brain->town_struck_ms <= kUnderAttackMs;
     case Fact::EnemyCapturedRelics:  return Relics::EnemyCaptured(turn);
+    case Fact::HoldRelics:           return Relics::HoldsAll(turn);
+    // King of the Hill's ruin, which no game here has.
+    case Fact::HoldKohRuin:          return false;
 
     // The Market: a lot of a commodity bought or sold at the price of the
     // moment, escrow aside.

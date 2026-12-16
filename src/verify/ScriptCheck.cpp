@@ -19,6 +19,7 @@
 #include "ai/Things.h"
 #include "ai/World.h"
 #include "core/ConfigManager.h"
+#include "core/Edition.h"
 #include "core/FixedMath.h"
 #include "core/GameSetup.h"
 #include "core/Rules.h"
@@ -252,7 +253,7 @@ const char* CheckOriginal() {
     const char* verdict = nullptr;
     Core::GameSetup setup = Core::DefaultSetup();
     setup.players[1].computer = true;
-    for (int civ = 1; civ <= 13 && verdict == nullptr; ++civ) {
+    for (int civ = 1; civ <= Core::Edition::CivCount() && verdict == nullptr; ++civ) {
         setup.players[1].civ = civ;
         load(setup, verdict);
     }
@@ -321,7 +322,7 @@ const char* CheckOriginal() {
         verdict = "the difficulty did not decide what the original's AI loads";
     }
     setup.difficulty = 0;
-    for (int m = 0; m < AI::Lang::kMapTypes - 1 && verdict == nullptr; ++m) {
+    for (int m = 0; m < AI::Lang::kKingsMapTypes - 1 && verdict == nullptr; ++m) {
         setup.map_script = std::string(AI::Lang::MapTypeName(m));
         const AI::Script::Program p = load(setup, verdict);
         bool fishboat = false;

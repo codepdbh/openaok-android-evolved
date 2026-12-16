@@ -147,6 +147,7 @@ AGGRESSION="$(echo "$OUTPUT" | grep '^aggression=')"
 WALKERS="$(echo "$OUTPUT" | grep '^walkers=')"
 POPULATION="$(echo "$OUTPUT" | grep '^population=')"
 STRESS="$(echo "$OUTPUT" | grep '^stress=')"
+CONQUERORS="$(echo "$OUTPUT" | grep '^conquerors=')"
 LANDING="$(echo "$OUTPUT" | grep '^landing=')"
 MARKET="$(echo "$OUTPUT" | grep '^market=')"
 TRADE="$(echo "$OUTPUT" | grep '^trade=')"
@@ -1240,6 +1241,15 @@ if [ "$EDITOR" = "editor=ok" ]; then
 else
     echo "SCENARIO WRITER FAILED" >&2
     echo "  $EDITOR" >&2
+    STATUS=1
+fi
+
+# The Conquerors' starts and Berserks, when the data is that game's.
+if [ "$CONQUERORS" = "conquerors=ok" ]; then
+    echo "conquerors OK"
+else
+    echo "CONQUERORS FAILED" >&2
+    echo "  $CONQUERORS" >&2
     STATUS=1
 fi
 

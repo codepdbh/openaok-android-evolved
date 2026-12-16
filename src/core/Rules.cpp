@@ -209,6 +209,7 @@ void ReadUnit(const nlohmann::json& v, UnitRules& u, UnitText& text) {
                 task.moving_graphic = t[9].get<int>();
                 task.proceeding_graphic = t[10].get<int>();
             }
+            if (t.size() > 11) task.multiplier = t[11].get<int>();
         }
     }
 }

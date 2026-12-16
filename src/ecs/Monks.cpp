@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "core/ConfigManager.h"
+#include "core/Edition.h"
 #include "core/FixedMath.h"
 #include "core/Random.h"
 #include "core/Rules.h"
@@ -14,6 +15,7 @@
 #include "ecs/Combat.h"
 #include "ecs/Diplomacy.h"
 #include "ecs/Events.h"
+#include "ecs/Mortality.h"
 #include "ecs/Players.h"
 #include "ecs/Score.h"
 #include "ecs/components/Building.h"
@@ -148,6 +150,22 @@ bool CanHeal(const entt::registry& registry, entt::entity monk, entt::entity tar
     return rules != nullptr && TaskOf(*rules, kHeal) != nullptr && Wounded(registry, target);
 }
 
+// Spends the faith of `player`'s other monks converting `target` as `monk`
+// converts it.
+void Exhaust(entt::registry& registry, entt::entity target, Core::PlayerId player, entt::entity monk) {
+    auto monks = registry.view<Components::Monk>();
+    for (auto other : monks) {
+        auto& state = monks.get<Components::Monk>(other);
+        if (other == monk || !state.converting || state.target != target || state.elapsed_ms == 0 ||
+            OwnerOf(registry, other) != player) {
+            continue;
+        }
+        state.faith = Core::Fixed32(0);
+        state.target = entt::null;
+        state.elapsed_ms = 0;
+    }
+}
+
 } // namespace
 
 bool Converts(const entt::registry& registry, entt::entity monk) {
@@ -205,9 +223,14 @@ bool Heal(entt::registry& registry, entt::entity monk, entt::entity target) {
     return true;
 }
 
-void Update(entt::registry& registry, const Physics::Grid& grid, int32_t dt_ms) {
+void Update(entt::registry& registry, Physics::Grid& grid, int32_t dt_ms) {
     auto& rng = registry.ctx().get<Core::Random>();
-    std::vector<std::pair<entt::entity, Core::PlayerId>> converted;
+    struct Conversion {
+        entt::entity target;
+        Core::PlayerId player;
+        entt::entity monk;
+    };
+    std::vector<Conversion> converted;
     std::vector<entt::entity> began;
 
     auto monks = registry.view<Components::Monk, Components::Transform>();
@@ -329,7 +352,7 @@ void Update(entt::registry& registry, const Physics::Grid& grid, int32_t dt_ms) 
         const bool takes = state.elapsed_ms >= kLongestConversionMs ||
                            static_cast<int>(rng.NextInt(100)) < kChancePercent;
         if (!takes) continue;
-        converted.emplace_back(target, player);
+        converted.push_back({target, player, monk});
         state.faith = Core::Fixed32(0);
         state.target = entt::null;
         state.elapsed_ms = 0;
@@ -342,8 +365,19 @@ void Update(entt::registry& registry, const Physics::Grid& grid, int32_t dt_ms) 
                                 .other = monk, .player = OwnerOf(registry, state.target),
                                 .at = at != nullptr ? at->position : Components::Vector2D{}});
     }
-    for (const auto& [target, player] : converted) {
+    for (const auto& [target, player, monk] : converted) {
+        // Theocracy: of the monks at work on one target only the one that
+        // converts it is spent.
+        if (Core::Edition::Conquerors() && Resource(registry, player, R::Res::Theocracy).value <= 0) {
+            Exhaust(registry, target, player, monk);
+        }
         if (!Combat::Alive(registry, target)) continue;
+        // Heresy: its owner's units die rather than change sides.
+        if (Resource(registry, OwnerOf(registry, target), R::Res::Heresy).value > 0 &&
+            !registry.all_of<Components::Building>(target)) {
+            Mortality::Kill(registry, grid, target);
+            continue;
+        }
         // Counted while the target is still its old owner's (ecs/Score).
         Score::Converted(registry, target, player);
         Allegiance::Change(registry, grid, target, player);

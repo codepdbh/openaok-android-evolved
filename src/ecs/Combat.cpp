@@ -805,10 +805,13 @@ void MeleeBlast(const entt::registry& registry, const Physics::Grid& grid, entt:
 
 // A unit that is spent in its blow: the demolition ship (string 26424), known
 // by its attack -- a warship (class 22) striking hand to hand with a blast. A
-// ram's blast leaves the ram standing.
+// ram's blast leaves the ram standing. So is the Petard, the one unit of its
+// class.
 constexpr int kWarshipClass = 22;
+constexpr int kPetardClass = 35;
 bool SpentInBlow(const R::UnitRules& rules) {
-    return rules.cls == kWarshipClass && !Shoots(rules) && rules.blast_width.value > 0;
+    return (rules.cls == kWarshipClass || rules.cls == kPetardClass) && !Shoots(rules) &&
+           rules.blast_width.value > 0;
 }
 
 } // namespace

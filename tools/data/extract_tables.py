@@ -13,8 +13,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import datfile  # noqa: E402
+import gamedata  # noqa: E402
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = gamedata.ROOT
 OUT = os.path.join(ROOT, 'assets', 'extracted_data')
 
 

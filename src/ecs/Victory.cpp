@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "core/ConfigManager.h"
+#include "core/FixedMath.h"
 #include "core/Rules.h"
 #include "ecs/Buildings.h"
 #include "ecs/Combat.h"
@@ -120,6 +121,18 @@ uint16_t WonderHolders(const entt::registry& registry, const State& state) {
     return holders;
 }
 
+// The years the enemies of `holder` have added to its countdowns (Atheism).
+int Delay(const entt::registry& registry, Core::PlayerId holder) {
+    Core::Fixed32 tenths(0);
+    for (int p = 1; p < Core::kMaxPlayers; ++p) {
+        const auto seat = static_cast<Core::PlayerId>(p);
+        const Players::Player* enemy = Players::Find(registry, seat);
+        if (enemy == nullptr || seat == holder || OneSide(registry, holder, seat)) continue;
+        tenths = Core::FixedMath::Max(tenths, Players::Resource(*enemy, R::Res::EnemyVictoryTime));
+    }
+    return (tenths / Core::Fixed32(10)).ToInt();
+}
+
 // Counts down every seat's Wonder: started when it has a finished one,
 // stopped when it has none left. The seat whose count has run out first, or
 // none.
@@ -136,7 +149,7 @@ Core::PlayerId CountWonders(const entt::registry& registry, State& state, int32_
         }
         if (!o.CountingWonder(seat)) {
             o.wonders |= static_cast<uint16_t>(1u << p);
-            o.wonder_ms[p] = Core::VictoryYears(state.setup, true) * kYearMs;
+            o.wonder_ms[p] = (Core::VictoryYears(state.setup, true) + Delay(registry, seat)) * kYearMs;
         }
         o.wonder_ms[p] -= dt;
         if (o.wonder_ms[p] <= 0 && (first == 0 || o.wonder_ms[p] < o.wonder_ms[first])) first = seat;
@@ -382,7 +395,8 @@ void Update(entt::registry& registry, Physics::Grid& grid, int32_t dt_ms) {
         }
         const Core::PlayerId relics = RelicHolder(registry, *state);
         if (CountRelics(registry, relics, state->outcome.relic_holder, state->outcome.relic_ms,
-                        Core::VictoryYears(state->setup, false), dt_ms)) {
+                        Core::VictoryYears(state->setup, false) + (relics != 0 ? Delay(registry, relics) : 0),
+                        dt_ms)) {
             Win(registry, *state, relics);
             return;
         }

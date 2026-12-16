@@ -71,6 +71,8 @@ enum class Fact : uint16_t {
     StoneAmount, StrategicNumber, TauntDetected, TimerTriggered, TownUnderAttack, UnitAvailable,
     UnitCount, UnitCountTotal, UnitTypeCount, UnitTypeCountTotal, VictoryCondition,
     WallCompletedPercentage, WallInvisiblePercentage, WarboatCount, WoodAmount,
+    // The Conquerors'.
+    HoldKohRuin, HoldRelics,
     COUNT
 };
 
@@ -181,9 +183,13 @@ enum class SN : uint16_t {
     IgnoreAttackGroupUnderAttack, GatherDefenseUnits, MaximumWoodDropDistance,
     MaximumFoodDropDistance, MaximumHuntDropDistance, MaximumFishBoatDropDistance,
     MaximumGoldDropDistance, MaximumStoneDropDistance,
+    // The Conquerors'.
+    GarrisonRams, GatherIdleSoldiersAtCenter, SpecialAttackType3,
     COUNT
 };
 constexpr int kStrategicNumbers = static_cast<int>(SN::COUNT);
+// How many of them The Age of Kings has, which are all its saves hold.
+constexpr int kKingsStrategicNumbers = static_cast<int>(SN::GarrisonRams);
 
 bool FindStrategicNumber(std::string_view name, SN& out);
 std::string_view NameOf(SN sn);
@@ -204,7 +210,7 @@ constexpr int kEvents = 256;
 // into an index into Things(); the dat ids are checked against the dat's
 // names by `Check`.
 enum class ThingKind : uint8_t { Unit, Building, Research, Age, UniqueUnit, EliteUniqueUnit,
-                                 UniqueUnitLine, UniqueUnitUpgrade };
+                                 UniqueUnitLine, UniqueUnitUpgrade, UniqueResearch };
 
 constexpr int kMaxLine = 5;
 
@@ -225,7 +231,8 @@ struct Thing {
 // Every <unit>, <building> and <research-item> word, and how many.
 const Thing* Things();
 int ThingCount();
-// Its index in Things(), or -1.
+// Its index in Things(), or -1. The Conquerors' own words, and the lines it
+// lengthens, are found only with its data loaded.
 int FindThing(std::string_view name);
 
 // The dat's name a symbol's unit or technology must carry, which `Check`
@@ -251,8 +258,12 @@ bool Compare(int lhs, RelOp op, int rhs);
 
 // The <map-type> words, in order; the symbol each defines is the word
 // upper-cased with "-MAP" after it (ARABIA-MAP).
-constexpr int kMapTypes = 16;
+constexpr int kKingsMapTypes = 16;
+constexpr int kMapTypes = kKingsMapTypes + 18;
 std::string_view MapTypeName(int index);
+// Whether a lobby map, by its script's name, is the <map-type> of that index:
+// "Black Forest" is black-forest, "World Japan" real-world-nippon.
+bool IsMapType(int index, std::string_view map_script);
 
 // The <civ> symbols each player's own conditional loading sees: BRITON-CIV ...
 std::string_view CivSymbol(int dat_civ);

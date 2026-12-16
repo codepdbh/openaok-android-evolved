@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <chrono>
 
+#include "core/Edition.h"
 #include "net/Wire.h"
 
 namespace Net {
@@ -23,7 +24,6 @@ constexpr uint8_t kQuery[4] = {'A', 'o', 'K', '?'};
 constexpr uint8_t kAnswer[4] = {'A', 'o', 'K', '!'};
 
 // The civilisations a row may play, and the teams.
-constexpr int kCivs = 13;
 constexpr int kTeams = 4;
 // How often the host pings each client; how long a game found stays listed
 // without answering again; how much chat is kept.
@@ -227,7 +227,7 @@ void SetRowKind(Session& session, int row, RowKind kind) {
 
 void SetRow(Session& session, int row, uint8_t civ, uint8_t number, uint8_t team) {
     if (row < 0 || row >= kRows || session.table.restoring) return;
-    civ = static_cast<uint8_t>(std::min<int>(civ, kCivs));
+    civ = static_cast<uint8_t>(std::min<int>(civ, Core::Edition::CivCount()));
     number = static_cast<uint8_t>(std::min<int>(number, kRows - 1));
     team = static_cast<uint8_t>(std::min<int>(team, kTeams));
     Row& r = session.table.rows[row];
@@ -305,7 +305,7 @@ Core::GameSetup SetupOf(const Session& session, uint32_t seed) {
         if (!InUse(row) || seat >= Core::kMaxPlayers) continue;
         Core::PlayerSetup& p = game.players[seat++];
         p.active = true;
-        p.civ = row.civ == 0 ? 1 + pick(kCivs) : row.civ;
+        p.civ = row.civ == 0 ? 1 + pick(Core::Edition::CivCount()) : row.civ;
         p.team = row.team;
         p.computer = row.kind == RowKind::Computer;
         if (!p.computer) p.name = row.name;
@@ -373,7 +373,7 @@ bool LobbyMessage(Session& session, const std::vector<uint8_t>& message, Peer* f
             const uint8_t civ = in.U8(), number = in.U8(), team = in.U8(), ready = in.U8();
             if (!in.ok) return true;
             if (!session.table.restoring) {
-                r.civ = static_cast<uint8_t>(std::min<int>(civ, kCivs));
+                r.civ = static_cast<uint8_t>(std::min<int>(civ, Core::Edition::CivCount()));
                 r.number = static_cast<uint8_t>(std::min<int>(number, kRows - 1));
                 r.team = static_cast<uint8_t>(std::min<int>(team, kTeams));
             }

@@ -22,9 +22,10 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gamedata  # noqa: E402
 import slp  # noqa: E402
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = gamedata.ROOT
 GRAPHICS_JSON = os.path.join(ROOT, 'assets', 'extracted_data', 'graphics.json')
 SHADOW_MAP = os.path.join(ROOT, 'assets', 'extracted_data', 'shadows.json')
 

@@ -130,7 +130,11 @@ void Run(Turn& turn) {
     }
 }
 
-bool EnemyCaptured(const Turn& turn) {
+namespace {
+
+// Whether every relic there is lies in the monasteries of the player itself,
+// or else of its enemies.
+bool AllWith(const Turn& turn, bool enemies) {
     if (turn.registry == nullptr) return false;
     const entt::registry& registry = *turn.registry;
     int total = 0;
@@ -141,10 +145,17 @@ bool EnemyCaptured(const Turn& turn) {
     auto shrines = registry.view<const C::RelicShrine, const C::Owner>();
     for (auto s : shrines) {
         const Core::PlayerId p = shrines.get<const C::Owner>(s).player_id;
-        if (p == turn.player || Facts::StanceToward(turn, p) != Lang::Stance::Enemy) continue;
+        const bool counts = enemies ? p != turn.player && Facts::StanceToward(turn, p) == Lang::Stance::Enemy
+                                    : p == turn.player;
+        if (!counts) continue;
         held += static_cast<int>(shrines.get<const C::RelicShrine>(s).relics.size());
     }
     return held == total;
 }
+
+} // namespace
+
+bool EnemyCaptured(const Turn& turn) { return AllWith(turn, true); }
+bool HoldsAll(const Turn& turn) { return AllWith(turn, false); }
 
 } // namespace AI::Relics

@@ -22,6 +22,8 @@ namespace ECS::Spies {
 
 // Treason's price in gold, each time.
 constexpr int kTreasonGold = 400;
+// What it costs `player`: half with Atheism.
+int TreasonGold(const entt::registry& registry, Core::PlayerId player);
 
 // Takes Spies away from every player where the game does not have it:
 // Regicide and Death Match.

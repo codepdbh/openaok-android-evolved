@@ -1,5 +1,7 @@
 #include "ai/Language.h"
 
+#include "core/Edition.h"
+
 #include <array>
 
 namespace AI::Lang {
@@ -115,6 +117,8 @@ const Signature kFacts[] = {
     {"wall-invisible-percentage", {P::Value, P::RelOp, P::Value}, 3},
     {"warboat-count", {P::RelOp, P::Value}, 2},
     {"wood-amount", {P::RelOp, P::Value}, 2},
+    {"hold-koh-ruin"},
+    {"hold-relics"},
 };
 static_assert(sizeof(kFacts) / sizeof(kFacts[0]) == static_cast<size_t>(Fact::COUNT));
 
@@ -224,7 +228,8 @@ const Word kCivs[] = {
     {"briton", 1},   {"british", 1}, {"frankish", 2}, {"french", 2},   {"gothic", 3},
     {"teutonic", 4}, {"german", 4},  {"japanese", 5}, {"chinese", 6},  {"byzantine", 7},
     {"persian", 8},  {"saracen", 9}, {"turkish", 10}, {"viking", 11},  {"mongol", 12},
-    {"celtic", 13},
+    {"celtic", 13},  {"spanish", 14}, {"aztec", 15},   {"mayan", 16},  {"hun", 17},
+    {"korean", 18},
 };
 
 // Hardest 0 .. easiest 4: the lobby's order, hardest first (LANGUAGE.DLL
@@ -236,7 +241,42 @@ const std::string_view kMapTypeNames[kMapTypes] = {
     "arabia", "archipelago", "baltic", "black-forest", "coastal", "continental", "crater-lake",
     "fortress", "gold-rush", "highland", "islands", "mediterranean", "migration", "rivers",
     "team-islands", "scenario-map",
+    // The Conquerors'.
+    "arena", "ghost-lake", "mongolia", "nomad", "oasis", "salt-marsh", "scandanavia", "yucatan",
+    "real-world-spain", "real-world-england", "real-world-mideast", "real-world-texas",
+    "real-world-italy", "real-world-caribbean", "real-world-france", "real-world-jutland",
+    "real-world-nippon", "real-world-byzantium",
 };
+
+// The map types whose scripts are titled otherwise.
+struct MapTitle {
+    std::string_view type;
+    std::string_view script;
+};
+const MapTitle kMapTitles[] = {
+    {"scandanavia", "Scandinavia"},           {"real-world-spain", "World Spain"},
+    {"real-world-england", "World Britain"},  {"real-world-mideast", "World Mideast"},
+    {"real-world-texas", "World Texas"},      {"real-world-italy", "World Italy"},
+    {"real-world-caribbean", "World Caribbean"}, {"real-world-france", "World France"},
+    {"real-world-jutland", "World Norse Lands"}, {"real-world-nippon", "World Japan"},
+    {"real-world-byzantium", "World Byzantium"},
+};
+
+// Whether two names have the same letters, whatever the case and whatever
+// lies between them.
+bool SameLetters(std::string_view a, std::string_view b) {
+    auto letter = [](char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'); };
+    auto lower = [](char c) { return c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c; };
+    size_t i = 0, j = 0;
+    for (;;) {
+        while (i < a.size() && !letter(a[i])) ++i;
+        while (j < b.size() && !letter(b[j])) ++j;
+        if (i == a.size() || j == b.size()) return i == a.size() && j == b.size();
+        if (lower(a[i]) != lower(b[j])) return false;
+        ++i;
+        ++j;
+    }
+}
 
 const Word kMapSizes[] = {{"tiny", 0}, {"small", 1}, {"medium", 2}, {"normal", 3}, {"large", 4},
                           {"giant", 5}};
@@ -327,6 +367,8 @@ const SNEntry kStrategic[] = {
     {"sn-maximum-food-drop-distance", -1}, {"sn-maximum-hunt-drop-distance", -1},
     {"sn-maximum-fish-boat-drop-distance", -1}, {"sn-maximum-gold-drop-distance", -1},
     {"sn-maximum-stone-drop-distance", -1},
+    {"sn-garrison-rams", 0}, {"sn-gather-idle-soldiers-at-center", 0},
+    {"sn-special-attack-type3", 0},
 };
 static_assert(sizeof(kStrategic) / sizeof(kStrategic[0]) == static_cast<size_t>(SN::COUNT));
 
@@ -619,12 +661,75 @@ const ThingRow kThings[] = {
     {R("ri-stonecutting", 54), "Stone cutting"},
 };
 
-constexpr int kThingCount = static_cast<int>(sizeof(kThings) / sizeof(kThings[0]));
+
+// What The Conquerors adds, and the lines its units lengthen.
+constexpr std::array<int, kMaxLine> kLongSpearman = {93, 358, 359, -1, -1};
+constexpr std::array<int, kMaxLine> kLongScout = {448, 546, 441, -1, -1};
+constexpr std::array<int, kMaxLine> kEagle = {751, 752, -1, -1, -1};
+constexpr std::array<int, kMaxLine> kConquistador = {771, 773, -1, -1, -1};
+constexpr std::array<int, kMaxLine> kJaguar = {725, 726, -1, -1, -1};
+constexpr std::array<int, kMaxLine> kPlumedArcher = {763, 765, -1, -1, -1};
+constexpr std::array<int, kMaxLine> kTarkan = {755, 757, -1, -1, -1};
+constexpr std::array<int, kMaxLine> kWarWagon = {827, 829, -1, -1, -1};
+constexpr std::array<int, kMaxLine> kTurtleShip = {831, 832, -1, -1, -1};
+
+const ThingRow kConquerorsThings[] = {
+    {M("spearman", Un, kLongSpearman, 0), "Spearman"},
+    {M("pikeman", Un, kLongSpearman, 1), "Pikeman"},
+    {M("halberdier", Un, kLongSpearman, 2), "Halberdier"},
+    {L("spearman-line", Un, kLongSpearman), "Spearman"},
+    {M("scout-cavalry", Un, kLongScout, 0), "Scout Cavalry"},
+    {M("light-cavalry", Un, kLongScout, 1), "Light Cavalry"},
+    {M("hussar", Un, kLongScout, 2), "Hussar"},
+    {L("scout-cavalry-line", Un, kLongScout), "Scout Cavalry"},
+    {M("eagle-warrior", Un, kEagle, 0), "Eagle Warrior"},
+    {M("elite-eagle-warrior", Un, kEagle, 1), "Elite Eagle Warrior"},
+    {L("eagle-warrior-line", Un, kEagle), "Eagle Warrior"},
+    {M("conquistador", Un, kConquistador, 0), "Conquistador"},
+    {M("elite-conquistador", Un, kConquistador, 1), "Elite Conquistador"},
+    {L("conquistador-line", Un, kConquistador), "Conquistador"},
+    {M("jaguar-man", Un, kJaguar, 0), "Jaguar Warrior"},
+    {M("elite-jaguar-man", Un, kJaguar, 1), "Elite Jaguar Warrior"},
+    {L("jaguar-man-line", Un, kJaguar), "Jaguar Warrior"},
+    {M("plumed-archer", Un, kPlumedArcher, 0), "Plumed Archer"},
+    {M("elite-plumed-archer", Un, kPlumedArcher, 1), "Elite Plumed Archer"},
+    {L("plumed-archer-line", Un, kPlumedArcher), "Plumed Archer"},
+    {M("tarkan", Un, kTarkan, 0), "Tarkan"},
+    {M("elite-tarkan", Un, kTarkan, 1), "Elite Tarkan"},
+    {L("tarkan-line", Un, kTarkan), "Tarkan"},
+    {M("war-wagon", Un, kWarWagon, 0), "War Wagon"},
+    {M("elite-war-wagon", Un, kWarWagon, 1), "Elite War Wagon"},
+    {L("war-wagon-line", Un, kWarWagon), "War Wagon"},
+    {M("turtle-ship", Un, kTurtleShip, 0), "Turtle Ship"},
+    {M("elite-turtle-ship", Un, kTurtleShip, 1), "Elite Turtle Ship"},
+    {L("turtle-ship-line", Un, kTurtleShip), "Turtle Ship"},
+    {U("missionary", 775), "Missionary"},
+    {U("petard", 440), "Petard"},
+    // The castle's own technology of the player's civilisation, worked out
+    // from the dat (ai/Things).
+    {S("my-unique-research", ThingKind::UniqueResearch), ""},
+    {R("ri-bloodlines", 435), "Bloodlines"},
+    {R("ri-caravan", 48), "Caravan"},
+    {R("ri-elite-eagle-warrior", 434), "Elite Eagle Warrior"},
+    {R("ri-halberdier", 429), "Halberdier"},
+    {R("ri-heresy", 439), "Heresy"},
+    {R("ri-hussar", 428), "Hussar"},
+    {R("ri-parthian-tactics", 436), "Parthian Tactics"},
+    {R("ri-theocracy", 438), "Theocracy"},
+    {R("ri-thumb-ring", 437), "Thumb Ring"},
+};
+
+constexpr int kKingsThings = static_cast<int>(sizeof(kThings) / sizeof(kThings[0]));
+constexpr int kThingCount = kKingsThings + static_cast<int>(sizeof(kConquerorsThings) / sizeof(kConquerorsThings[0]));
+
+const ThingRow& RowOf(int index) {
+    return index < kKingsThings ? kThings[index] : kConquerorsThings[index - kKingsThings];
+}
 
 struct ThingTable {
     Thing things[kThingCount];
     ThingTable() {
-        for (int i = 0; i < kThingCount; ++i) things[i] = kThings[i].thing;
+        for (int i = 0; i < kThingCount; ++i) things[i] = RowOf(i).thing;
     }
 };
 
@@ -637,6 +742,7 @@ const std::string_view kCivSymbols[] = {
     "GAIA",         "BRITON-CIV",  "FRANKISH-CIV", "GOTHIC-CIV",   "TEUTONIC-CIV",
     "JAPANESE-CIV", "CHINESE-CIV", "BYZANTINE-CIV", "PERSIAN-CIV", "SARACEN-CIV",
     "TURKISH-CIV",  "VIKING-CIV",  "MONGOL-CIV",   "CELTIC-CIV",
+    "SPANISH-CIV",  "AZTEC-CIV",   "MAYAN-CIV",    "HUN-CIV",      "KOREAN-CIV",
 };
 
 } // namespace
@@ -744,18 +850,19 @@ std::string_view NameOf(SN sn) { return kStrategic[static_cast<size_t>(sn)].name
 int DefaultOf(SN sn) { return kStrategic[static_cast<size_t>(sn)].value; }
 
 const Thing* Things() { return Table().things; }
-int ThingCount() { return kThingCount; }
+int ThingCount() { return Core::Edition::Conquerors() ? kThingCount : kKingsThings; }
 
 int FindThing(std::string_view name) {
-    for (int i = 0; i < kThingCount; ++i) {
-        if (kThings[i].thing.name == name) return i;
+    // From the end, where the longer lines are.
+    for (int i = ThingCount() - 1; i >= 0; --i) {
+        if (RowOf(i).thing.name == name) return i;
     }
     return -1;
 }
 
 std::string_view ExpectedLabel(int thing) {
     if (thing < 0 || thing >= kThingCount) return {};
-    return kThings[thing].label;
+    return RowOf(thing).label;
 }
 
 bool FindAge(std::string_view name, int& out) { return Lookup(kAges, name, out); }
@@ -796,6 +903,14 @@ bool FindWallType(std::string_view name, int& out) {
 
 std::string_view MapTypeName(int index) {
     return index >= 0 && index < kMapTypes ? kMapTypeNames[index] : std::string_view{};
+}
+
+bool IsMapType(int index, std::string_view map_script) {
+    const std::string_view type = MapTypeName(index);
+    for (const MapTitle& title : kMapTitles) {
+        if (title.type == type) return SameLetters(title.script, map_script);
+    }
+    return !type.empty() && SameLetters(type, map_script);
 }
 
 std::string_view CivSymbol(int dat_civ) {

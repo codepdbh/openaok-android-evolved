@@ -14,6 +14,7 @@
 
 #include "core/Cliffs.h"
 #include "core/ConfigManager.h"
+#include "core/Edition.h"
 #include "core/Random.h"
 #include "core/MapGenerator.h"
 #include "core/Rules.h"
@@ -1042,7 +1043,8 @@ void Generate(State& s) {
         // A random map: the map script run as for a game with the scenario's
         // players, and the result written into the file.
         Core::GameSetup setup = Core::DefaultSetup();
-        setup.map_script = Core::kMapScripts[std::clamp(s.map_type, 0, Core::kMapScriptCount - 1)];
+        setup.map_script = Core::Edition::Maps()[static_cast<size_t>(std::clamp(
+            s.map_type, 0, static_cast<int>(Core::Edition::Maps().size()) - 1))].script;
         setup.map_size = tiles;
         uint32_t seed = static_cast<uint32_t>(std::strtoul(s.seed_text.c_str(), nullptr, 10));
         if (s.map_kind == 1) {

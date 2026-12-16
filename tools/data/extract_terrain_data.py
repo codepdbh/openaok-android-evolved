@@ -97,6 +97,25 @@ ENGINE_TERRAIN = {
     'Ice':          26,
 }
 
+# The grounds The Conquerors adds, and the forests it keeps apart from the
+# plain one by the tree they grow.
+CONQUERORS_TERRAIN = {
+    'Jungle':         17,
+    'Bamboo':         18,
+    'PineForest':     19,
+    'OakForest':      20,
+    'SnowForest':     21,
+    'Snow':           32,
+    'DirtSnow':       33,   # Snow Dirt
+    'GrassSnow':      34,   # Snow Grass
+    'Ice2':           35,   # what a map script calls ICE
+    'SnowFoundation': 36,
+    'IceBeach':       37,
+    'SnowRoad1':      38,   # Snow Road
+    'SnowRoad2':      39,   # Snow Road 2
+    'HillRoad':       40,   # KOH: round a King of the Hill monument
+}
+
 # A terrain's vegetation is stored beside sparse decoration -- cacti dotted on
 # dirt -- and only the dense entry is what the ground is made of.
 VEGETATION_DENSITY = 1000
@@ -238,13 +257,38 @@ def read_gaia(dat, object_constants):
     return out
 
 
+def read_titles():
+    """The Conquerors' map scripts, by title: the standard maps' entries and
+    the real world ones' (54201 on, 55001 on). Two share a title each: the two
+    Nomads, the later being The Conquerors', and "Britain", which is also what
+    the Texas map calls itself."""
+    blob, entries = slp.read_drs(GAMEDATA_DRS)
+    out = {}
+    for script_id in sorted(entries):
+        if not (54201 <= script_id < 54300 or 55001 <= script_id < 55100):
+            continue
+        offset, size = entries[script_id]
+        match = re.match(rb'/\*[ *]*([A-Z][A-Z ]*?)[ *]*\*/', blob[offset:offset + size])
+        if not match:
+            print('warning: map script %d has no title' % script_id)
+            continue
+        name = match.group(1).decode('latin1').title().replace(' ', '')
+        if script_id >= 55000:
+            name = 'World' + ('Texas' if name + str(script_id) == 'Britain55004' else name)
+        out[name] = script_id
+    return out
+
+
 def read_scripts(text):
     """The archive ids of the random map scripts.
 
     random_map.def opens with a comment listing every .rms and the entry it
-    lives in.
+    lives in. The Conquerors' has no such list; its scripts are known by the
+    title each one opens with.
     """
     out = {}
+    if gamedata.CONQUERORS:
+        return read_titles()
     for match in re.finditer(r'(\w+)\.rms\s+(\d+)', text):
         out[match.group(1).replace('_', ' ').title().replace(' ', '')] = \
             int(match.group(2))
@@ -280,7 +324,8 @@ def main():
     object_art = read_object_art(dat, gamedata.load('graphics.json'))
 
     engine = {}
-    for name, terrain_id in ENGINE_TERRAIN.items():
+    grounds = {**ENGINE_TERRAIN, **(CONQUERORS_TERRAIN if gamedata.CONQUERORS else {})}
+    for name, terrain_id in grounds.items():
         entry = terrains.get(str(terrain_id))
         if entry is None:
             print('warning: %s names terrain %d, which the dat does not have'

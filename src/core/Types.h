@@ -57,6 +57,22 @@ enum class TerrainType : uint8_t {
     Stone1,
     Stone2,
     Ice,
+    // The Conquerors' own: the forests by the tree that grows on them, snow,
+    // and the roads of snowy maps and round a King of the Hill monument.
+    Jungle,
+    Bamboo,
+    PineForest,
+    OakForest,
+    SnowForest,
+    Snow,
+    DirtSnow,
+    GrassSnow,
+    Ice2,
+    SnowFoundation,
+    IceBeach,
+    SnowRoad1,
+    SnowRoad2,
+    HillRoad,
     COUNT
 };
 

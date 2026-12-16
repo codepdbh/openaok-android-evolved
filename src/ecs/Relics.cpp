@@ -33,7 +33,7 @@ constexpr int kPickup = 132;          // the dat's "pick up unit" task
 constexpr int kDeposit = 136;         // and "deposit unit"
 constexpr int kRelicBearerClass = 43; // monk with relic
 constexpr int kRelicsCaptured = 7;    // the civ table's count
-// Half a gold a second for each relic held.
+// Half a gold a second for each relic held, where the civ table does not say.
 const Core::Fixed32 kGoldPerRelic = Core::Fixed32(1) / Core::Fixed32(2);
 // Close enough to take a relic, or to hand one in at a wall.
 const Core::Fixed32 kReach = Core::Fixed32(8) / Core::Fixed32(10);
@@ -247,7 +247,9 @@ void Update(entt::registry& registry, const Physics::Grid& grid, int32_t dt_ms) 
         auto& shrine = shrines.get<Components::RelicShrine>(building);
         Players::Player* player = Players::Find(registry, OwnerOf(registry, building));
         if (player == nullptr || shrine.relics.empty()) continue;
-        shrine.gold = shrine.gold + kGoldPerRelic * Core::Fixed32(static_cast<int>(shrine.relics.size())) *
+        const Core::Fixed32 minute = Players::Resource(*player, Core::Rules::Res::RelicIncomeRate);
+        const Core::Fixed32 each = minute.value > 0 ? minute / Core::Fixed32(60) : kGoldPerRelic;
+        shrine.gold = shrine.gold + each * Core::Fixed32(static_cast<int>(shrine.relics.size())) *
                                         Core::Fixed32(dt_ms) / Core::Fixed32(1000);
         const int whole = shrine.gold.ToInt();
         if (whole > 0) {

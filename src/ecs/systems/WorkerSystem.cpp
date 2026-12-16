@@ -376,14 +376,10 @@ const Core::Rules::UnitRules* GathererRules(const entt::registry& registry, entt
                                              anim != nullptr && anim->female));
 }
 
-// How much of its rate a worker gathers `target` at: its gather task's work
-// value for that target -- a fishing ship 1.75 at the open sea's fish, 0.75 at
-// a fish trap. One for a villager's tasks, which all state it, and for a
-// target no task names.
-Core::Fixed32 TaskValue(const entt::registry& registry, const Core::Rules::UnitRules* rules,
-                        entt::entity target) {
+const Core::Rules::Task* GatherTask(const entt::registry& registry, const Core::Rules::UnitRules* rules,
+                                    entt::entity target) {
     const auto* identity = registry.try_get<Components::Identity>(target);
-    if (rules == nullptr || identity == nullptr) return Core::Fixed32(1);
+    if (rules == nullptr || identity == nullptr) return nullptr;
     const auto* aimed = Core::Rules::Unit(identity->unit_id);
     const int cls = aimed != nullptr ? aimed->cls : -1;
     for (int t = 0; t < rules->task_count; ++t) {
@@ -392,10 +388,40 @@ Core::Fixed32 TaskValue(const entt::registry& registry, const Core::Rules::UnitR
             task.action != Core::Rules::TaskAction::Hunt) {
             continue;
         }
-        if (!task.Targets(identity->unit_id, cls)) continue;
-        return task.work_value.value > 0 ? task.work_value : Core::Fixed32(1);
+        if (task.Targets(identity->unit_id, cls)) return &task;
     }
-    return Core::Fixed32(1);
+    return nullptr;
+}
+
+// How much of its rate a worker gathers `target` at: its gather task's work
+// value for that target -- a fishing ship 1.75 at the open sea's fish, 0.75 at
+// a fish trap. One for a villager's tasks, which all state it, and for a
+// target no task names.
+Core::Fixed32 TaskValue(const entt::registry& registry, const Core::Rules::UnitRules* rules,
+                        entt::entity target) {
+    const Core::Rules::Task* task = GatherTask(registry, rules, target);
+    return task != nullptr && task->work_value.value > 0 ? task->work_value : Core::Fixed32(1);
+}
+
+// How many units the worker's owner gets out of each one `target` gives up:
+// one, unless a bonus says more (Rules::Task's multiplier).
+Core::Fixed32 YieldOf(const entt::registry& registry, const Core::Rules::UnitRules* rules,
+                      entt::entity target, Core::PlayerId player) {
+    const Core::Rules::Task* task = GatherTask(registry, rules, target);
+    const Players::Player* seat = task != nullptr && task->multiplier >= 0 ? Players::Find(registry, player) : nullptr;
+    if (seat == nullptr) return Core::Fixed32(1);
+    const Core::Fixed32 yield = Players::Resource(*seat, task->multiplier);
+    return yield.value > 0 ? yield : Core::Fixed32(1);
+}
+
+// What the resource loses as `worker` takes `taken` more from it at `yield`.
+// Counted from everything the worker has ever taken, so that the fractions
+// add up.
+int LossOf(const Components::Worker& worker, int taken, Core::Fixed32 yield) {
+    if (yield == Core::Fixed32(1)) return taken;
+    int before = worker.delivered;
+    for (int held : worker.carried) before += held;
+    return (Core::Fixed32(before + taken) / yield).ToInt() - (Core::Fixed32(before) / yield).ToInt();
 }
 
 // Whether a worker can take its load to `site`: the worker's own player's,
@@ -893,9 +919,10 @@ void WorkerSystem::Update(entt::registry& registry, Physics::Grid& grid, int32_t
                     Felling::Fell(registry, worker.target_resource);
                 }
                 worker.felling = entt::null;
+                const Core::Fixed32 yield = YieldOf(registry, job, worker.target_resource, owner);
                 const Core::Fixed32 per_second =
                     ((job && job->work_rate.value > 0) ? job->work_rate : Core::Fixed32(1)) *
-                    TaskValue(registry, job, worker.target_resource);
+                    TaskValue(registry, job, worker.target_resource) * yield;
 
                 worker.gather_progress = worker.gather_progress +
                     per_second * Core::Fixed32(fixed_dt_ms) / Core::Fixed32(1000);
@@ -934,8 +961,9 @@ void WorkerSystem::Update(entt::registry& registry, Physics::Grid& grid, int32_t
                     const int taken = std::min(
                         std::min(whole, resource.current_amount),
                         std::max(0, room));
+                    const int loss = LossOf(worker, taken, yield);
                     worker.carried[slot] += taken;
-                    resource.current_amount -= taken;
+                    resource.current_amount -= loss;
                     worker.carry_type = resource.type;
 
                     if (resource.current_amount <= 0) {
@@ -1233,11 +1261,17 @@ void WorkerSystem::Update(entt::registry& registry, Physics::Grid& grid, int32_t
                     const int build_ms =
                         std::max(1, rules != nullptr ? rules->train_time : 1) * 1000;
                     const int crew = crew_on(worker.target_building);
+                    // The Spanish build faster.
+                    const Players::Player* builder = site_owner != nullptr
+                        ? Players::Find(registry, OwnerOf(registry, entity)) : nullptr;
+                    const Core::Fixed32 bonus = builder != nullptr
+                        ? Players::Resource(*builder, Core::Rules::Res::BuilderRate) : Core::Fixed32(0);
+                    const Core::Fixed32 pace = bonus.value > 0 ? CrewRate(crew) * bonus : CrewRate(crew);
                     // "aegis": up at the first blow.
                     const bool instant = site_owner != nullptr &&
                                          Cheats::Aegis(registry, site_owner->player_id);
                     const Core::Fixed32 share = instant ? Core::Fixed32(1)
-                        : CrewRate(crew) * Core::Fixed32(fixed_dt_ms) /
+                        : pace * Core::Fixed32(fixed_dt_ms) /
                               (Core::Fixed32(crew) * Core::Fixed32(build_ms));
                     const Core::Fixed32 before = raising->progress;
                     raising->progress =

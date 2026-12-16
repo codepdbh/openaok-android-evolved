@@ -54,6 +54,9 @@ import java.util.zip.CRC32;
  * chosen elsewhere is copied there, or, without that leave, into the app's own
  * storage; it replaces the whole of the data before it, so one made without
  * sound or movies frees the space they took.
+ *
+ * With the data of both The Age of Kings and The Conquerors there, the player
+ * is asked which to play; with one of them, it starts.
  */
 public class CopyActivity extends Activity {
     private static final int kChooseFolder = 1;
@@ -70,7 +73,11 @@ public class CopyActivity extends Activity {
     private Button allow;
     private Button choose;
     private Button play;
+    private Button kings;
+    private Button conquerors;
     private boolean working;
+    // The game being prepared or played (DataFolder).
+    private String game = DataFolder.kKings;
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -105,11 +112,14 @@ public class CopyActivity extends Activity {
             show(getString(R.string.storage_needed, DataFolder.kName), true, own);
             return;
         }
-        final File data = DataFolder.sharedData(this);
+        final boolean first = ready(DataFolder.kKings);
+        final boolean second = ready(DataFolder.kConquerors);
+        final File data = DataFolder.sharedData(this, DataFolder.kKings);
         final int version = data == null ? 0 : DataFolder.version(new File(data, "version.txt"));
-        if (version == BuildConfig.DATA_VERSION) {
-            if (checkedBefore(data)) play();
-            else start(() -> check(data));
+        if (first && second) {
+            offer();
+        } else if (first || second) {
+            begin(first ? DataFolder.kKings : DataFolder.kConquerors);
         } else if (own) {
             start(this::moveOwn);
         } else if (data != null) {
@@ -118,6 +128,28 @@ public class CopyActivity extends Activity {
             DataFolder.shared().mkdirs();
             show(getString(R.string.data_needed, DataFolder.kName), false, false);
         }
+    }
+
+    // Whether a game's data is in the shared folder, of this build's version.
+    private boolean ready(String which) {
+        final File data = DataFolder.sharedData(this, which);
+        return data != null && DataFolder.version(new File(data, "version.txt")) == BuildConfig.DATA_VERSION;
+    }
+
+    // Which game to play.
+    private void offer() {
+        show(getString(R.string.which_game), false, false);
+        choose.setVisibility(View.GONE);
+        kings.setVisibility(View.VISIBLE);
+        conquerors.setVisibility(View.VISIBLE);
+    }
+
+    // Plays a game whose data is there, once that has been checked.
+    private void begin(String which) {
+        game = which;
+        final File data = DataFolder.sharedData(this, which);
+        if (checkedBefore(data)) play();
+        else start(() -> check(data));
     }
 
     // Asks for leave to read the shared folder.
@@ -162,6 +194,12 @@ public class CopyActivity extends Activity {
             settings().edit().putBoolean("own_copy", true).apply();
             play();
         });
+        kings = new Button(this);
+        kings.setText(R.string.game_kings);
+        kings.setOnClickListener(v -> begin(DataFolder.kKings));
+        conquerors = new Button(this);
+        conquerors.setText(R.string.game_conquerors);
+        conquerors.setOnClickListener(v -> begin(DataFolder.kConquerors));
         layout.addView(status);
         layout.addView(bar, new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
@@ -170,6 +208,8 @@ public class CopyActivity extends Activity {
         buttons.addView(allow);
         buttons.addView(choose);
         buttons.addView(play);
+        buttons.addView(kings);
+        buttons.addView(conquerors);
         layout.addView(buttons);
         setContentView(layout);
         layout.setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
@@ -184,6 +224,8 @@ public class CopyActivity extends Activity {
         allow.setVisibility(ask ? View.VISIBLE : View.GONE);
         choose.setVisibility(playable ? View.GONE : View.VISIBLE);
         play.setVisibility(playable ? View.VISIBLE : View.GONE);
+        kings.setVisibility(View.GONE);
+        conquerors.setVisibility(View.GONE);
     }
 
     @Override
@@ -196,12 +238,16 @@ public class CopyActivity extends Activity {
         final String id = DocumentsContract.getTreeDocumentId(tree);
         if (DataFolder.allowed(this) && (id + "/").startsWith("primary:" + DataFolder.kName + "/")) return;
         start(() -> {
+            final Source source = new ChosenFolder(tree);
+            game = source.has("edition.txt") ? DataFolder.kConquerors : DataFolder.kKings;
             if (DataFolder.allowed(this)) {
-                install(new ChosenFolder(tree), DataFolder.shared());
+                install(source, DataFolder.home(game));
                 return;
             }
+            // The app's own storage holds The Age of Kings alone.
+            if (game.equals(DataFolder.kConquerors)) throw new Problem(getString(R.string.not_data));
             DataFolder.ownMarker(this).delete();
-            install(new ChosenFolder(tree), DataFolder.own(this));
+            install(source, DataFolder.own(this));
             write(DataFolder.ownMarker(this), Integer.toString(BuildConfig.DATA_VERSION));
         });
     }
@@ -216,6 +262,8 @@ public class CopyActivity extends Activity {
         allow.setVisibility(View.GONE);
         choose.setVisibility(View.GONE);
         play.setVisibility(View.GONE);
+        kings.setVisibility(View.GONE);
+        conquerors.setVisibility(View.GONE);
         bar.setVisibility(View.VISIBLE);
         bar.setProgress(0);
         status.setText(R.string.reading);
@@ -423,7 +471,7 @@ public class CopyActivity extends Activity {
     // its size.
     private boolean checkedBefore(File data) {
         try {
-            if (!stamp(data).equals(settings().getString("checked", ""))) return false;
+            if (!stamp(data).equals(settings().getString("checked_" + game, ""))) return false;
             for (Item item : manifest(new PlainFolder(data))) {
                 if (new File(data, item.path).length() != item.size) return false;
             }
@@ -450,7 +498,7 @@ public class CopyActivity extends Activity {
         }
         // Keeps the gallery and the music players out of the game's files.
         new File(data, ".nomedia").createNewFile();
-        settings().edit().putString("checked", stamp(data)).apply();
+        settings().edit().putString("checked_" + game, stamp(data)).apply();
     }
 
     // Puts the data of `source` in `target`, in place of any there.
@@ -511,7 +559,7 @@ public class CopyActivity extends Activity {
         for (Item item : items) text.append(item).append('\n');
         write(new File(target, "version.txt"), BuildConfig.DATA_VERSION + "\n");
         write(new File(target, "manifest.txt"), text.toString());
-        settings().edit().putString("checked", stamp(target)).apply();
+        settings().edit().putString("checked_" + game, stamp(target)).apply();
     }
 
     // The copy in the app's own storage, moved to the shared folder: removed
@@ -553,7 +601,7 @@ public class CopyActivity extends Activity {
     }
 
     private void play() {
-        startActivity(new Intent(this, GameActivity.class));
+        startActivity(new Intent(this, GameActivity.class).putExtra(DataFolder.kGame, game));
         finish();
     }
 }

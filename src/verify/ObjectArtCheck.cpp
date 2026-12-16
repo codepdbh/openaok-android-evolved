@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "core/ConfigManager.h"
+#include "core/Edition.h"
 #include "core/GameSetup.h"
 #include "core/Rules.h"
 #include "physics/Grid.h"
@@ -34,7 +35,6 @@ namespace {
 namespace C = ECS::Components;
 namespace R = Core::Rules;
 
-constexpr int kCivs = 13;
 constexpr int kAges = 4;
 const char* const kDemo = "../original_game_1999/GOODIES/DEMO.SCN";
 const char* const kGraphicsDrs = "../assets/original/Data/graphics.drs";
@@ -152,7 +152,7 @@ bool CheckObjectArt() {
     int placed = 0;
     for (int age = 0; age < kAges; ++age) {
         // Two worlds an age give the thirteen civilisations eight seats.
-        for (int first = 1; first <= kCivs; first += 8) {
+        for (int first = 1; first <= Core::Edition::CivCount(); first += 8) {
             Scenario::File file = Editor::NewFile();
             file.width = file.height = kMapSide;
             file.terrain.assign(static_cast<size_t>(kMapSide * kMapSide), 0);
@@ -160,7 +160,7 @@ bool CheckObjectArt() {
             for (auto& player : file.players) player.units.clear();
             int civs[Scenario::kPlayers + 1] = {0};
             for (int p = 1; p <= Scenario::kPlayers; ++p) {
-                civs[p] = 1 + (first - 1 + p - 1) % kCivs;
+                civs[p] = 1 + (first - 1 + p - 1) % Core::Edition::CivCount();
                 file.players[p].active = true;
                 file.players[p].civ = civs[p];
                 file.players[p].starting_age = age;

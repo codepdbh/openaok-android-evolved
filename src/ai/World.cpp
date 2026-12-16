@@ -64,7 +64,8 @@ bool Civilian(const R::UnitRules* rules, bool worker) {
 
 int FormOf(const entt::registry& registry, Core::PlayerId player, int unit_id) {
     const Lang::Thing* things = Lang::Things();
-    for (int t = 0; t < Lang::ThingCount(); ++t) {
+    // From the end, where The Conquerors' longer lines are.
+    for (int t = Lang::ThingCount() - 1; t >= 0; --t) {
         const Lang::Thing& thing = things[t];
         if (!thing.line || thing.ids[0] != unit_id) continue;
         const int art = ECS::Players::ArtOf(registry, player, unit_id);

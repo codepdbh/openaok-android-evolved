@@ -24,6 +24,9 @@ import java.util.Locale;
  * straight from there. Without that leave it plays from a copy in the app's
  * own storage.
  *
+ * The Conquerors is a game of its own, kept whole in the folder aoc inside
+ * that one: its data, and its saved games, which The Age of Kings cannot read.
+ *
  * arguments.txt in the folder, if there is one, holds the engine's command
  * line, an argument a line (--fps, say).
  */
@@ -32,7 +35,18 @@ final class DataFolder {
     // The name android/package.py gives the data, found inside the folder too.
     static final String kPackage = "OpenAoK-data";
 
+    // The games, as the launcher hands the chosen one to the game's activity.
+    static final String kKings = "aok";
+    static final String kConquerors = "aoc";
+    static final String kGame = "game";
+    private static final String kConquerorsPackage = "OpenAoC-data";
+
     private DataFolder() {}
+
+    // A game's own folder: its data and the player's files.
+    static File home(String game) {
+        return kConquerors.equals(game) ? new File(shared(), kConquerors) : shared();
+    }
 
     static File shared() {
         return new File(Environment.getExternalStorageDirectory(), kName);
@@ -54,10 +68,11 @@ final class DataFolder {
             == PackageManager.PERMISSION_GRANTED;
     }
 
-    // The data in the shared folder, complete or not, or null.
-    static File sharedData(Context context) {
+    // A game's data in the shared folder, complete or not, or null.
+    static File sharedData(Context context, String game) {
         if (!allowed(context)) return null;
-        for (File root : new File[] {shared(), new File(shared(), kPackage)}) {
+        String made = kConquerors.equals(game) ? kConquerorsPackage : kPackage;
+        for (File root : new File[] {home(game), new File(shared(), made)}) {
             if (new File(root, "manifest.txt").isFile()) return root;
         }
         return null;
@@ -74,8 +89,9 @@ final class DataFolder {
 
     // Tells the engine where its data and the player's files are (src/main.cpp,
     // src/hal/Platform.cpp), before its library runs.
-    static void tellEngine(Context context) {
-        File data = sharedData(context);
+    static void tellEngine(Context context, String game) {
+        File data = sharedData(context, game);
+        File home = home(game);
         try {
             if (data != null && version(new File(data, "version.txt")) == BuildConfig.DATA_VERSION) {
                 new File(data, "build").mkdirs();
@@ -83,9 +99,9 @@ final class DataFolder {
             } else {
                 Os.setenv("OPENAOK_DATA", own(context).getPath(), true);
             }
-            if (allowed(context) && (shared().isDirectory() || shared().mkdirs())) {
-                takeUserFiles(context);
-                Os.setenv("OPENAOK_USER", shared().getPath(), true);
+            if (allowed(context) && (home.isDirectory() || home.mkdirs())) {
+                if (!kConquerors.equals(game)) takeUserFiles(context);
+                Os.setenv("OPENAOK_USER", home.getPath(), true);
             }
         } catch (ErrnoException e) {
             Log.e("OpenAoK", "naming the data folder", e);

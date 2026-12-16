@@ -9,6 +9,7 @@
 #include "core/Command.h"
 #include "core/CommandQueue.h"
 #include "core/ConfigManager.h"
+#include "core/Edition.h"
 #include "core/FixedMath.h"
 #include "core/Rules.h"
 #include "ecs/BuildingGeometry.h"
@@ -190,7 +191,10 @@ bool CheckGarrison() {
         const Core::Fixed32 lent = Core::Fixed32(villagers) * Core::Fixed32(5) / Core::Fixed32(2) / own;
         return std::min((rules->missiles + lent).ToInt(), rules->max_missiles) - 1;
     };
-    if (ok() && (ECS::Missiles::VolleyOf(reg, tc).extra != arrows_for(1) || arrows_for(1) != 1)) {
+    // The Conquerors' Teutons' arrow does more, and one villager is short of
+    // one.
+    const int first_lends = Core::Edition::Conquerors() ? 0 : 1;
+    if (ok() && (ECS::Missiles::VolleyOf(reg, tc).extra != arrows_for(1) || arrows_for(1) != first_lends)) {
         verdict = "one villager inside did not lend one arrow";
     }
 

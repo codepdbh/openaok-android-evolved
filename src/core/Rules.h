@@ -29,6 +29,7 @@ constexpr int Gold = 3;
 constexpr int PopulationHeadroom = 4;
 constexpr int CurrentAge = 6;
 constexpr int CurrentPopulation = 11;
+constexpr int Fish = 17;
 constexpr int TotalUnitsOwned = 19;
 constexpr int FarmFoodAmount = 36;
 constexpr int CivilianPopulation = 37;
@@ -40,6 +41,19 @@ constexpr int CastleAgeTech = 23;
 constexpr int ImperialAgeTech = 24;
 constexpr int FeudalAgeTech = 25;
 constexpr int DarkAgeTech = 58;
+// What a civilisation's opening stockpile has more, or less, than the lobby's.
+constexpr int ExtraFood = 91;
+constexpr int ExtraWood = 92;
+// The seconds a Berserk takes to regain a hit point.
+constexpr int BerserkHealTime = 96;
+// The Conquerors' own, of which The Age of Kings' civ tables hold none.
+constexpr int RelicIncomeRate = 191;        // gold a minute from each relic
+constexpr int Heresy = 192;                 // a unit converted from it dies
+constexpr int Theocracy = 193;              // one monk of a group rests
+constexpr int Crenellations = 194;          // infantry inside shoots
+constexpr int BuilderRate = 195;            // multiplies building; 0 is 1
+constexpr int EnemyVictoryTime = 196;       // tenths of a year on enemy countdowns
+constexpr int CheapSpies = 197;             // Spies and Treason at half price
 } // namespace Res
 
 // The dat resource behind one of the four stockpiles.
@@ -178,6 +192,9 @@ struct Task {
     // (-1: none): a hawk's Fly task flaps in the one and glides in the other.
     int moving_graphic = -1;
     int proceeding_graphic = -1;
+    // The player's resource that multiplies what the task yields, -1 for none:
+    // a Mayan miner gets 1.2 gold out of each piece.
+    int multiplier = -1;
 
     // Whether this task applies to a target of `unit_id` and `cls`.
     bool Targets(int unit_id, int cls) const {

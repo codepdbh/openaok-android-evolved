@@ -4,7 +4,7 @@
 #include <cstring>
 
 #include "core/ConfigManager.h"
-#include "core/GameSetup.h"
+#include "core/Edition.h"
 
 namespace Verify {
 
@@ -12,8 +12,8 @@ namespace Verify {
 // map script in gamedata.drs.
 bool CheckMapScripts() {
     const char* missing = nullptr;
-    for (const char* name : Core::kMapScripts) {
-        if (missing == nullptr && Core::ConfigManager::Get().RmsScriptId(name) == 0) missing = name;
+    for (const Core::Edition::Map& map : Core::Edition::Maps()) {
+        if (missing == nullptr && Core::ConfigManager::Get().RmsScriptId(map.script) == 0) missing = map.script;
     }
     if (missing != nullptr) {
         std::printf("mapscripts=the lobby's \"%s\" finds no map script\n", missing);

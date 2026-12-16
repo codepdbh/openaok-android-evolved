@@ -20,6 +20,7 @@
 #include "../ecs/components/Combat.h"
 #include "../ecs/components/Selectable.h"
 #include "../ecs/components/Health.h"
+#include "../ecs/StartingObjects.h"
 #include <iostream>
 #include <limits>
 #include <random>
@@ -486,16 +487,16 @@ std::vector<std::pair<int, int>> MapGenerator::GenerateFromScript(
     // The tree on each tile, while the ground is laid: a terrain laid over
     // forest takes its trees away.
     std::vector<entt::entity> trees(static_cast<size_t>(total_tiles), entt::entity{entt::null});
-    // The base terrain left between the lands, when it is forest, is planted
-    // like any forest laid later: Black Forest's.
-    if (cfg.GetTerrainArt(base_terrain).tree_unit_id >= 0) {
-        std::vector<std::pair<int, int>> base;
+    // Forest left between the lands, or that a land is made of, is planted like
+    // any laid later: Black Forest's base terrain, the land in Oasis's middle.
+    {
+        std::vector<std::pair<int, int>> forest;
         for (int y = 0; y < height; ++y) {
             for (int x = 0; x < width; ++x) {
-                if (grid.GetTile(x, y).terrain == base_terrain) base.emplace_back(x, y);
+                if (cfg.GetTerrainArt(grid.GetTile(x, y).terrain).tree_unit_id >= 0) forest.emplace_back(x, y);
             }
         }
-        PlantTrees(grid, registry, rng, base, trees);
+        PlantTrees(grid, registry, rng, forest, trees);
     }
 
     // --- Terrain ---------------------------------------------------------
@@ -596,6 +597,19 @@ std::vector<std::pair<int, int>> MapGenerator::GenerateFromScript(
     };
     std::vector<Zone> kept;
     std::vector<uint8_t> occupied(static_cast<size_t>(total_tiles), 0);
+    // The walls a script rings the players with go up later, so their ground
+    // and the tiles beside it are kept clear.
+    for (const auto& wall : ECS::StartingObjects::Read(script).walls) {
+        for (const auto& start : player_starts) {
+            for (const auto& [wx, wy] : ECS::StartingObjects::Ring(wall, start.first, start.second, width, height)) {
+                for (int y = wy - 1; y <= wy + 1; ++y) {
+                    for (int x = wx - 1; x <= wx + 1; ++x) {
+                        if (grid.InBounds(x, y)) occupied[static_cast<size_t>(y * width + x)] = 1;
+                    }
+                }
+            }
+        }
+    }
     if (const RMSSection* objects = script.GetSection("OBJECTS_GENERATION")) {
         for (const RMSCommand& command : objects->commands) {
             if (command.name != "create_object") continue;

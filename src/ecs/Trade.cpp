@@ -63,6 +63,18 @@ const R::Task* TradeTask(const R::UnitRules& rules) {
     return nullptr;
 }
 
+// What a bonus to a trader's work makes of its pay: the work is done on the
+// way, so one that is also faster does as much less of it on each trip. One
+// for a trader with none.
+Core::Fixed32 PayShare(const R::UnitRules& rules, int unit_id) {
+    const R::UnitRules* base = R::Unit(unit_id);
+    if (base == nullptr || base->work_rate.value <= 0 || base->speed.value <= 0 || rules.speed.value <= 0 ||
+        rules.work_rate == base->work_rate) {
+        return Core::Fixed32(1);
+    }
+    return rules.work_rate / base->work_rate * (base->speed / rules.speed);
+}
+
 // A finished, standing building of the kind `site` names.
 bool IsSite(const entt::registry& registry, entt::entity building, int site) {
     if (site < 0 || !registry.valid(building)) return false;
@@ -292,7 +304,8 @@ void Update(entt::registry& registry, const Physics::Grid& grid, int32_t dt_ms) 
                 // Out again -- unless there is nobody left to trade with.
                 if (partner_lost) trader.active = false;
             } else {
-                trader.gold = Pay(registry, grid, trader.home, trader.partner);
+                trader.gold = Pay(registry, grid, trader.home, trader.partner) *
+                              PayShare(*rules, UnitIdOf(registry, unit));
                 trader.loaded = true;
                 Turn(registry, unit, LoadedUnit(*rules, UnitIdOf(registry, unit)));
             }

@@ -16,6 +16,10 @@
     <string name="no_space">El teléfono necesita %1$d MB libres para instalar los datos del juego.</string>
     <string name="unreadable">No se pudo leer la carpeta.</string>
 
+    <string name="which_game">¿A qué quieres jugar?</string>
+    <string name="game_kings">The Age of Kings</string>
+    <string name="game_conquerors">The Conquerors</string>
+
     <string name="idle_villager">Siguiente aldeano ocioso</string>
     <string name="idle_military">Siguiente militar ocioso</string>
     <string name="town_center">Ir al centro urbano</string>

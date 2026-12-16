@@ -4,6 +4,7 @@
 #include "Widgets.h"
 #include "audio/InterfaceSounds.h"
 #include "core/ConfigManager.h"
+#include "core/Edition.h"
 #include "core/Hotkeys.h"
 #include "core/Rules.h"
 #include "core/Strings.h"
@@ -63,8 +64,6 @@ constexpr int kFontPanel = Text::kGeorgia9;
 constexpr int kFontAge = Text::kGeorgia9B_2;
 constexpr int kFontNode = Text::kArialNarrow9;
 constexpr int kFontLegend = Text::kArial9;
-
-constexpr int kCivCount = 13;
 
 // The left panel's controls, per screen size.
 struct Panel {
@@ -187,7 +186,7 @@ void ScrollTo(int x, int y, int w, int h) {
 std::vector<std::string> CivItems(const entt::registry* registry) {
     std::vector<std::string> items;
     const State& s = S();
-    for (int civ = 1; civ <= kCivCount; ++civ) {
+    for (int civ = 1; civ <= Core::Edition::CivCount(); ++civ) {
         std::string name = Get(kCivNames + civ);
         if (registry != nullptr && s.in_game) {
             if (civ == s.player_civ) {
@@ -545,7 +544,7 @@ void OpenPregame(int civ) {
     s = State{};
     s.open = true;
     s.in_game = false;
-    s.shown_civ = std::clamp(civ, 1, kCivCount);
+    s.shown_civ = std::clamp(civ, 1, Core::Edition::CivCount());
     s.civ_items = CivItems(nullptr);
     Rebuild();
 }
@@ -643,7 +642,7 @@ void Draw(SDL_Renderer* r, const entt::registry* registry, int w, int h) {
         s.fresh = false;
         if (registry != nullptr) {
             ReadPlayer(*registry);
-            s.shown_civ = std::clamp(s.player_civ, 1, kCivCount);
+            s.shown_civ = std::clamp(s.player_civ, 1, Core::Edition::CivCount());
         }
         s.civ_items = CivItems(registry);
         Rebuild();

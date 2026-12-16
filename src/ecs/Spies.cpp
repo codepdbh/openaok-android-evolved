@@ -51,7 +51,14 @@ bool InGame(const entt::registry& registry, Core::PlayerId player) {
     return outcome == nullptr || !outcome->Defeated(player);
 }
 
+bool Cheap(const Players::Player& seat) { return Players::Resource(seat, R::Res::CheapSpies).value > 0; }
+
 } // namespace
+
+int TreasonGold(const entt::registry& registry, Core::PlayerId player) {
+    const Players::Player* seat = Players::Find(registry, player);
+    return seat != nullptr && Cheap(*seat) ? kTreasonGold / 2 : kTreasonGold;
+}
 
 void Setup(entt::registry& registry, const Core::GameSetup& setup) {
     if (!setup.regicide && !setup.death_match) return;
@@ -80,6 +87,7 @@ void Update(entt::registry& registry) {
         villagers = std::clamp(villagers, kFewestVillagers, kMostVillagers);
         Core::Fixed32 rate = Players::Resource(*seat, kResearchRate);
         if (rate.value <= 0) rate = Core::Fixed32(1);
+        if (Cheap(*seat)) rate = rate / Core::Fixed32(2);
         for (int id : techs) {
             const R::TechRules* tech = R::Tech(id);
             Players::TechStatus& status = seat->techs[static_cast<size_t>(id)];
@@ -97,7 +105,7 @@ bool CanTreason(const entt::registry& registry, Core::PlayerId player) {
     const auto* setup = registry.ctx().find<Core::GameSetup>();
     const Players::Player* seat = Players::Find(registry, player);
     return setup != nullptr && setup->regicide && seat != nullptr && InGame(registry, player) &&
-           Players::Resource(*seat, R::Res::Gold) >= Core::Fixed32(kTreasonGold);
+           Players::Resource(*seat, R::Res::Gold) >= Core::Fixed32(TreasonGold(registry, player));
 }
 
 bool Treason(entt::registry& registry, entt::entity castle, Core::PlayerId player) {
@@ -112,7 +120,8 @@ bool Treason(entt::registry& registry, entt::entity castle, Core::PlayerId playe
         identity->unit_id != cfg.GetUnitIdByName(setup->regicide_castle)) {
         return false;
     }
-    Players::AddResource(*Players::Find(registry, player), R::Res::Gold, Core::Fixed32(-kTreasonGold));
+    Players::AddResource(*Players::Find(registry, player), R::Res::Gold,
+                         Core::Fixed32(-TreasonGold(registry, player)));
     Events::Emit(registry, {.kind = Events::Kind::Treason, .player = player});
 
     // The side shown: the player and those it regards as allies.

@@ -5,7 +5,9 @@
 // genieutils parses the file; this walks the parsed structures and prints
 // JSON. Built and run by datfile.py.
 //
-// Usage: dump_dat <empires2.dat>
+// Usage: dump_dat <empires2.dat> [conquerors]
+// The Conquerors' dat has the same version string as The Age of Kings' but more
+// terrains in each record, so it is named on the command line.
 #include <genie/dat/DatFile.h>
 
 #include <algorithm>
@@ -209,12 +211,14 @@ void PrintUnitRules(const genie::DatFile& dat, const genie::Unit& unit) {
         // trade cart's trade task names the full cart's walk, 1145, TCARTF),
         // whether the unit looks for another target when this one is gone
         // (every villager job's gather task does), and the two graphics a
-        // hawk's Fly task takes turns in (846 flapping, 1595 gliding).
-        std::printf("[%d, %d, %d, %d, %.3f, %.3f, %d, %d, %d, %d, %d]", static_cast<int>(task.ActionType),
+        // hawk's Fly task takes turns in (846 flapping, 1595 gliding); last,
+        // the player's resource that multiplies the work: what a miner gets out
+        // of each piece of gold, how fast a builder builds.
+        std::printf("[%d, %d, %d, %d, %.3f, %.3f, %d, %d, %d, %d, %d, %d]", static_cast<int>(task.ActionType),
                     task.ClassID, task.UnitID, task.ResourceIn, task.WorkRange,
                     task.WorkValue1, task.ResourceOut, task.CarryingGraphicID,
                     static_cast<int>(task.AutoSearchTargets), task.MovingGraphicID,
-                    task.ProceedingGraphicID);
+                    task.ProceedingGraphicID, task.ResourceMultiplier);
     }
     std::printf("]");
     std::printf("}");
@@ -557,7 +561,8 @@ int main(int argc, char** argv) {
     }
 
     genie::DatFile dat;
-    dat.setGameVersion(genie::GV_AoK);
+    const bool conquerors = argc > 2 && std::string(argv[2]) == "conquerors";
+    dat.setGameVersion(conquerors ? genie::GV_TC : genie::GV_AoK);
     try {
         dat.load(argv[1]);
     } catch (const std::exception& error) {

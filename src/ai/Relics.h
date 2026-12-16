@@ -15,5 +15,7 @@ void Run(Turn& turn);
 // enemy-captured-relics: every relic on the map is held in the Monasteries of
 // the player's enemies.
 bool EnemyCaptured(const Turn& turn);
+// Whether the player holds every relic itself.
+bool HoldsAll(const Turn& turn);
 
 } // namespace AI::Relics

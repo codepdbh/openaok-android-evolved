@@ -9,10 +9,12 @@ import os
 import subprocess
 import sys
 
+import gamedata
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-EMPIRES2_DAT = os.path.join(ROOT, 'original_game_1999', 'GAME', 'DATA', 'EMPIRES2.DAT')
+EMPIRES2_DAT = os.path.join(gamedata.ROOT, 'original_game_1999', 'GAME', 'DATA', 'EMPIRES2.DAT')
 BUILD_DIR = os.path.join(ROOT, 'build', 'data-tools')
 DUMPER = os.path.join(BUILD_DIR, 'dump_dat.exe' if os.name == 'nt' else 'dump_dat')
 
@@ -44,7 +46,7 @@ def load():
     global _cache
     if _cache is None:
         build_dumper()
-        output = subprocess.run([DUMPER, EMPIRES2_DAT], check=True,
+        output = subprocess.run([DUMPER, EMPIRES2_DAT] + (['conquerors'] if gamedata.CONQUERORS else []), check=True,
                                 capture_output=True, encoding='utf-8').stdout
         _cache = json.loads(output)
     return _cache

@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <filesystem>
 
+#include "core/Edition.h"
 #include "core/Rules.h"
 #include "core/Strings.h"
 #include "editor/EditorState.h"
@@ -47,7 +48,11 @@ std::vector<std::string> PlayerNames(bool gaia) {
 
 void MapPanel(State& s, Ui& ui, const At& at) {
     static const auto sizes = Range(10611, 10616);
-    static const auto types = Range(10875, 10889);
+    static const auto types = [] {
+        std::vector<std::string> out;
+        for (const Core::Edition::Map& map : Core::Edition::Maps()) out.push_back(Get(map.name));
+        return out;
+    }();
     // A blank map's ground: the three the list offers.
     static const auto grounds = Strings({10621, 10622, 10624});
     static constexpr int kGroundTerrain[] = {0, 1, 3};   // kPaintTerrains: Grass 1, Dirt 1, Water 1

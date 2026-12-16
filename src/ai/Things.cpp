@@ -53,6 +53,16 @@ Unique UniqueOf(int civ) {
     return table[civ];
 }
 
+int UniqueResearchOf(int civ) {
+    const int elite = UniqueOf(civ).tech;
+    const auto& techs = R::Get().techs;
+    for (int t = 0; t < static_cast<int>(techs.size()); ++t) {
+        const R::TechRules& tech = techs[static_cast<size_t>(t)];
+        if (tech.valid && t != elite && tech.civ == civ && tech.location == kCastle && tech.effect >= 0) return t;
+    }
+    return -1;
+}
+
 Line LineOf(const Lang::Thing& thing, int civ) {
     Line line;
     switch (thing.kind) {
@@ -115,6 +125,8 @@ int Tech(const entt::registry& registry, Core::PlayerId player, const Lang::Thin
         return ECS::Techs::AgeTech(registry, player, thing.tech);
     case Lang::ThingKind::UniqueUnitUpgrade:
         return UniqueOf(civ).tech;
+    case Lang::ThingKind::UniqueResearch:
+        return UniqueResearchOf(civ);
     default:
         return -1;
     }

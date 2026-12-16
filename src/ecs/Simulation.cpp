@@ -8,6 +8,7 @@
 #include "core/Costs.h"
 #include "pathfinding/Pathfinder.h"
 #include "core/ConfigManager.h"
+#include "core/Edition.h"
 #include "core/MapGenerator.h"
 #include "core/RMSParser.h"
 #include "core/Random.h"
@@ -21,6 +22,7 @@
 #include "ecs/Monks.h"
 #include "ecs/Relics.h"
 #include "ecs/Spies.h"
+#include "ecs/StartingObjects.h"
 #include "ecs/Events.h"
 #include "ecs/Chat.h"
 #include "ecs/Diplomacy.h"
@@ -31,6 +33,7 @@
 #include "ecs/Packing.h"
 #include "ecs/Players.h"
 #include "ecs/Production.h"
+#include "ecs/Regeneration.h"
 #include "ecs/Score.h"
 #include "ecs/Techs.h"
 #include "ecs/Trade.h"
@@ -74,18 +77,41 @@ constexpr int kCastleReach = 16;
 const Core::Fixed32 kStartStandoff = Core::Fixed32(3) / Core::Fixed32(2);
 const Core::Fixed32 kStartClearance = Core::Fixed32(55) / Core::Fixed32(100);
 
-// A player's starting units: the Town Center, its villagers and the scout.
+// Starting villagers alternate men and women; each is a separate base unit
+// with its own graphics.
+int StartingVillager(int index) {
+    return Core::ConfigManager::Get().GetUnitIdByName((index % 2 == 0) ? "VMBAS" : "VFBAS");
+}
+
+int StartingVillagers(const entt::registry& registry, Core::PlayerId player) {
+    const Players::Player* seat = Players::Find(registry, player);
+    return seat != nullptr ? Players::Resource(*seat, Core::Rules::Res::StartingVillagers).ToInt() : 3;
+}
+
+// The Conquerors' civilisations that open with more or less food and wood.
+void ChangeOpeningStock(entt::registry& registry, Core::PlayerId player) {
+    Players::Player* seat = Players::Find(registry, player);
+    if (seat == nullptr || !Core::Edition::Conquerors()) return;
+    namespace Res = Core::Rules::Res;
+    for (const auto& [stock, change] : {std::pair{Res::Food, Res::ExtraFood}, std::pair{Res::Wood, Res::ExtraWood}}) {
+        const Core::Fixed32 opens = Players::Resource(*seat, stock) + Players::Resource(*seat, change);
+        Players::SetResource(*seat, stock, opens.value > 0 ? opens : Core::Fixed32(0));
+    }
+}
+
+// A player's starting units: the Town Center, what else the map's script
+// puts up, the villagers and the scout.
 void SpawnStartingUnits(entt::registry& registry, Physics::Grid& grid,
                         const Core::GameSetup& setup, Core::PlayerId player,
-                        int cx, int cy) {
+                        const StartingObjects::Start& start, int cx, int cy) {
     auto& cfg = Core::ConfigManager::Get();
     const entt::entity tc = Buildings::Place(
         registry, grid, cfg.GetUnitIdByName(setup.starting_town_center), player,
         cx, cy, true);
 
-    const Players::Player* seat = Players::Find(registry, player);
-    const int villagers = seat != nullptr
-        ? Players::Resource(*seat, Core::Rules::Res::StartingVillagers).ToInt() : 3;
+    StartingObjects::Place(registry, grid, start, player, cx, cy, setup.seed);
+
+    const int villagers = StartingVillagers(registry, player);
     // Where each stands is asked of the approach planner, from a bearing round
     // the Town Center: a point beside its wall, at whatever sub-tile offset the
     // ground allows, clear of the villagers already placed.
@@ -94,9 +120,6 @@ void SpawnStartingUnits(entt::registry& registry, Physics::Grid& grid,
         registry.get<Components::Identity>(tc).unit_id);
     std::vector<Components::Vector2D> placed;
     for (int i = 0; i < villagers; ++i) {
-        // Starting villagers alternate men and women; each is a separate base
-        // unit with its own graphics.
-        const int unit_id = cfg.GetUnitIdByName((i % 2 == 0) ? "VMBAS" : "VFBAS");
         const int b = i % kStartBearings;
         Pathfinding::ApproachRequest ask;
         ask.target = ground;
@@ -109,13 +132,16 @@ void SpawnStartingUnits(entt::registry& registry, Physics::Grid& grid,
         const auto spot = Pathfinding::FindStandingSpot(grid, ask);
         if (!spot.found) continue;
         placed.push_back(spot.spot);
-        Units::Spawn(registry, unit_id, player, spot.spot);
+        Units::Spawn(registry, StartingVillager(i), player, spot.spot);
     }
 
     if (setup.starting_scout != nullptr) {
         Components::Vector2D at{};
         if (Buildings::Doorstep(registry, grid, tc, at)) {
-            Units::Spawn(registry, cfg.GetUnitIdByName(setup.starting_scout), player, at);
+            const Players::Player* seat = Players::Find(registry, player);
+            const bool eagle = seat != nullptr && Core::Edition::EagleScout(seat->civ);
+            Units::Spawn(registry, cfg.GetUnitIdByName(eagle ? setup.starting_eagle : setup.starting_scout),
+                         player, at);
         }
     }
 
@@ -185,6 +211,7 @@ void Simulation::Init(const Core::GameSetup& game) {
             Techs::Start(registry, static_cast<Core::PlayerId>(seat),
                          own >= 0 ? std::min(own, 3) : setup.starting_age,
                          setup.all_techs);
+            if (setup.scenario.empty()) ChangeOpeningStock(registry, static_cast<Core::PlayerId>(seat));
         }
     }
     // Spies is not to be had in Regicide or Death Match.
@@ -225,6 +252,7 @@ void Simulation::Init(const Core::GameSetup& game) {
     auto& cfg = Core::ConfigManager::Get();
     auto& archives = HAL::GraphicCache::Get();
     std::string script_text;
+    StartingObjects::Start start;
     const uint32_t script_id = cfg.RmsScriptId(setup.map_script);
     if (script_id != 0 && archives.ReadGameDataText(script_id, script_text)) {
         const Core::RMSScript script = Core::RMSParser::Parse(
@@ -235,6 +263,7 @@ void Simulation::Init(const Core::GameSetup& game) {
             setup.map_script, labels);
         player_starts = Core::MapGenerator::GenerateFromScript(
             grid, registry, setup.seed, script, map_cfg);
+        start = StartingObjects::Read(script);
     } else {
         std::cerr << "[Simulation] Map script \"" << setup.map_script
                   << "\" unavailable; using the built-in generator." << std::endl;
@@ -245,16 +274,27 @@ void Simulation::Init(const Core::GameSetup& game) {
     Vision::Setup(registry, grid.GetWidth(), grid.GetHeight(), setup.reveal);
     // Whose gates open for whom: to begin with, each player's team-mates.
     Walls::SetAllies(registry, grid);
+    std::vector<std::pair<int, int>> scattered;
     for (size_t i = 0; i < player_starts.size() && i < seats.size(); ++i) {
-        SpawnStartingUnits(registry, grid, setup, seats[i],
-                           player_starts[i].first, player_starts[i].second);
+        auto& [cx, cy] = player_starts[i];
+        if (!start.nomad) {
+            SpawnStartingUnits(registry, grid, setup, seats[i], start, cx, cy);
+            continue;
+        }
+        // A player with no Town Center starts where its first villager is.
+        std::vector<int> units;
+        const int villagers = StartingVillagers(registry, seats[i]);
+        for (int v = 0; v < villagers; ++v) units.push_back(StartingVillager(v));
+        if (setup.regicide) units.push_back(cfg.GetUnitIdByName(setup.regicide_king));
+        player_starts[i] = StartingObjects::Scatter(registry, grid, start, seats[i], units, cx, cy,
+                                                    setup.seed, scattered);
     }
 
     // Allied Town Centers are visible from the start: each team-mate's start
     // is explored as far as its Town Center sees.
     for (size_t i = 0; i < player_starts.size() && i < seats.size(); ++i) {
         const Core::TeamId team = setup.players[seats[i]].team;
-        if (team == 0) continue;
+        if (team == 0 || start.nomad) continue;
         const auto* tc = Players::UnitOf(registry, seats[i],
                                          cfg.GetUnitIdByName(setup.starting_town_center));
         const int sight = tc != nullptr ? tc->los.ToInt() : 0;
@@ -316,6 +356,7 @@ void Simulation::Update(int32_t dt_ms) {
     { Core::Costs::Scope cost(Core::Costs::Part::Animals); Animals::Update(registry, grid, dt_ms); }
     { Core::Costs::Scope cost(Core::Costs::Part::Combat); Combat::Update(registry, grid, dt_ms); }
     { Core::Costs::Scope cost(Core::Costs::Part::Missiles); Missiles::Update(registry, grid, dt_ms); }
+    { Core::Costs::Scope cost(Core::Costs::Part::Mortality); Regeneration::Update(registry, current_tick, dt_ms); }
     { Core::Costs::Scope cost(Core::Costs::Part::Mortality); Mortality::Update(registry, grid, dt_ms); }
     { Core::Costs::Scope cost(Core::Costs::Part::Buildings); Buildings::Update(registry, grid); }
     { Core::Costs::Scope cost(Core::Costs::Part::Walls); Walls::Update(registry, grid); }

@@ -59,7 +59,7 @@ ICON_SLP = {'unit': 50730, 'building': 50705,
 HUD_SLP_BASE = {'800x600': 51101, '1024x768': 51121, '1280x1024': 51141}
 
 # The playable civilisations, each with panel art (51141..51153 at 1280x1024).
-AOK_CIV_COUNT = 13
+CIV_COUNT = 18 if gamedata.CONQUERORS else 13
 
 # dat resource id -> Core::ResourceType
 RESOURCE_MAP = {0: 0, 1: 1, 2: 3, 3: 2}
@@ -255,7 +255,7 @@ def main():
 
     # Civ order matters: it is what indexes into the panel art.
     civs = [{'id': i + 1, 'name': name}
-            for i, name in enumerate(dat['civs'][:AOK_CIV_COUNT])]
+            for i, name in enumerate(dat['civs'][:CIV_COUNT])]
 
     with open(OUT, 'w', encoding='utf-8', newline='\n') as fh:
         json.dump({'icon_slp': ICON_SLP, 'hud_slp_base': HUD_SLP_BASE,

@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "core/ConfigManager.h"
+#include "core/Edition.h"
 #include "core/GameSetup.h"
 #include "core/Rules.h"
 #include "ecs/Simulation.h"
@@ -30,9 +31,9 @@ bool CheckForests() {
     auto& cfg = Core::ConfigManager::Get();
     std::string verdict = "ok";
     int maps = 0, bare = 0, drowned = 0;
-    for (int m = 0; m < Core::kMapScriptCount && verdict == "ok"; ++m) {
+    for (int m = 0; m < static_cast<int>(Core::Edition::Maps().size()) && verdict == "ok"; ++m) {
         Core::GameSetup setup = Core::DefaultSetup();
-        setup.map_script = Core::kMapScripts[m];
+        setup.map_script = Core::Edition::Maps()[static_cast<size_t>(m)].script;
         ECS::Simulation sim;
         sim.Init(setup);
         auto& reg = sim.GetRegistry();
@@ -55,8 +56,8 @@ bool CheckForests() {
             }
         }
         ++maps;
-        if (bare > 0) verdict = std::string(Core::kMapScripts[m]) + " has forest ground with no tree";
-        else if (drowned > 0) verdict = std::string(Core::kMapScripts[m]) + " has a tree standing where nobody can walk";
+        if (bare > 0) verdict = std::string(Core::Edition::Maps()[static_cast<size_t>(m)].script) + " has forest ground with no tree";
+        else if (drowned > 0) verdict = std::string(Core::Edition::Maps()[static_cast<size_t>(m)].script) + " has a tree standing where nobody can walk";
     }
     std::printf("forests=%s maps=%d bare=%d drowned=%d\n", verdict.c_str(), maps, bare, drowned);
     return verdict == "ok";

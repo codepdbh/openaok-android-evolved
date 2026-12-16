@@ -4,6 +4,7 @@
 #include <cstring>
 #include <string>
 
+#include "core/Edition.h"
 #include "core/GameSetup.h"
 #include "screens/Widgets.h"
 
@@ -39,7 +40,7 @@ bool CheckDropDownRows() {
     population.selected = 2;
     Screens::DropDown maps;
     maps.rect = SDL_Rect{615, 146, 166, 21};
-    for (const char* name : Core::kMapScripts) maps.items.emplace_back(name);
+    for (const Core::Edition::Map& map : Core::Edition::Maps()) maps.items.emplace_back(map.script);
     maps.items.emplace_back("Random");
     const char* verdict = "ok";
     if (!EveryChoiceClickable(population)) {

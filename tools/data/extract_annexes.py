@@ -20,8 +20,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import datfile  # noqa: E402
+import gamedata  # noqa: E402
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = gamedata.ROOT
 UNITS_JSON = os.path.join(ROOT, 'assets', 'extracted_data', 'units.json')
 # Generated; corrections go in annexes.overrides.json, which the engine loads on
 # top of this file.

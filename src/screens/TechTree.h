@@ -17,7 +17,7 @@
 // techages and arrows, in the game's palette.
 namespace Screens::TechTree {
 
-// Before a game, from the setup screen: `civ` as the lobby has it (1-13).
+// Before a game, from the setup screen: `civ` as the lobby has it, from 1.
 void OpenPregame(int civ);
 // In a game: the local player's civ and statuses, read from the registry on
 // the first frame drawn.

@@ -114,7 +114,10 @@ bool CheckCarcassArt() {
             } else {
                 reg.get<C::Resource>(carcass).current_amount = 0;
                 Run(sim, 4 * kTickMs);
-                if (LyingAt(reg, at) != entt::null) verdict = "a sheep eaten up leaves remains";
+                // The Conquerors' sheep leave bones a while; The Age of Kings' do not.
+                const auto* bones = Core::Rules::Unit(sheep->dead_unit);
+                const bool lies = bones != nullptr && ECS::Mortality::DecayMs(*bones) > 0;
+                if ((LyingAt(reg, at) != entt::null) != lies) verdict = "a sheep eaten up does not leave what the dat says";
             }
         }
     }

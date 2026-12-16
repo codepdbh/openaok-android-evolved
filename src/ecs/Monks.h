@@ -35,6 +35,6 @@ bool Heal(entt::registry& registry, entt::entity monk, entt::entity target);
 
 // Once a tick: faith comes back, conversions and heals go on, and an idle
 // monk looks for its own wounded nearby.
-void Update(entt::registry& registry, const Physics::Grid& grid, int32_t dt_ms);
+void Update(entt::registry& registry, Physics::Grid& grid, int32_t dt_ms);
 
 } // namespace ECS::Monks

@@ -26,6 +26,8 @@ struct Unique {
     int tech = -1;
 };
 Unique UniqueOf(int civ);
+// The other technology a civilisation's castle researches alone, or -1.
+int UniqueResearchOf(int civ);
 
 // The line a unit or building word stands for, base first, and the member
 // it names -- -1 for the whole line.

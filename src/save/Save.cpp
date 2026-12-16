@@ -6,6 +6,7 @@
 #include <type_traits>
 
 #include "ai/Brain.h"
+#include "core/Edition.h"
 #include "core/GameSetup.h"
 #include "core/Random.h"
 #include "ecs/Chat.h"
@@ -400,10 +401,16 @@ void GetChat(Reader& r, ECS::Chat::Log& log) {
 // them, which starting the game again rebuilds identically; what is saved is
 // what changes: each brain's random stream, its rules' memory and its
 // executor's, and what they share.
+// The strategic numbers a save holds: those the game's scripts know.
+int StrategicNumbers() {
+    return Core::Edition::Conquerors() ? AI::Lang::kStrategicNumbers : AI::Lang::kKingsStrategicNumbers;
+}
+
 void PutMind(Writer& w, const AI::Mind& m) {
     PutPods(w, m.enabled);
     PutPod(w, m.goals);
-    PutPod(w, m.sn);
+    const int numbers = StrategicNumbers();
+    for (int i = 0; i < numbers; ++i) PutPod(w, m.sn[static_cast<size_t>(i)]);
     PutPod(w, m.timers);
     w.I32(m.random_number);
     PutPod(w, m.escrow_percent);
@@ -425,7 +432,8 @@ void PutMind(Writer& w, const AI::Mind& m) {
 void GetMind(Reader& r, AI::Mind& m) {
     GetPods(r, m.enabled);
     GetPod(r, m.goals);
-    GetPod(r, m.sn);
+    const int numbers = StrategicNumbers();
+    for (int i = 0; i < numbers; ++i) GetPod(r, m.sn[static_cast<size_t>(i)]);
     GetPod(r, m.timers);
     m.random_number = r.I32();
     GetPod(r, m.escrow_percent);

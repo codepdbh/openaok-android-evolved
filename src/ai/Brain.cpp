@@ -41,6 +41,8 @@ constexpr const char* kFiles[] = {
     "petersen gather",         "petersen dip feeder",      "petersen groups",
     "petersen dip insult",     "petersen dip bully",       "petersen warboat island",
     "petersen rush",           "randomgame",               "petersen constants",
+    // The Conquerors'.
+    "wonder rush",             "wonder kill",
 };
 constexpr uint32_t kFirstFile = 60001;
 
@@ -65,14 +67,6 @@ void ScalePopulation(const Core::GameSetup& setup, Script::Environment& env) {
 std::string Lower(const std::string& s) {
     std::string out = s;
     for (char& c : out) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    return out;
-}
-
-std::string Plain(const std::string& s) {
-    std::string out;
-    for (char c : s) {
-        if (std::isalpha(static_cast<unsigned char>(c))) out.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(c))));
-    }
     return out;
 }
 
@@ -171,10 +165,9 @@ std::vector<std::string> Symbols(const Core::GameSetup& setup, Core::PlayerId se
                                         "DIFFICULTY-EASY", "DIFFICULTY-EASIEST"};
     out.emplace_back(kDifficulty[std::clamp(setup.difficulty, 0, 4)]);
     // The map, by its script's name: "Black Forest" is BLACK-FOREST-MAP.
-    const std::string map = Plain(setup.map_script);
     for (int i = 0; i < Lang::kMapTypes; ++i) {
         const std::string type(Lang::MapTypeName(i));
-        if (Plain(type) != map) continue;
+        if (!Lang::IsMapType(i, setup.map_script)) continue;
         std::string symbol;
         for (char c : type) symbol.push_back(static_cast<char>(std::toupper(static_cast<unsigned char>(c))));
         out.push_back(symbol + "-MAP");

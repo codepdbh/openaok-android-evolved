@@ -329,7 +329,9 @@ bool Farmland(const entt::registry& registry, Core::PlayerId owner,
     for (int i = 0; i < rules.storage_count; ++i) {
         const R::Storage& store = rules.storage[i];
         if (store.mode != R::StorageMode::Gatherable) continue;
-        const Core::ResourceType kind = R::StockpileOf(store.resource);
+        // The Conquerors' fish trap holds fish, as a shoal does: food once landed.
+        const Core::ResourceType kind =
+            store.resource == R::Res::Fish ? Core::ResourceType::Food : R::StockpileOf(store.resource);
         if (kind == Core::ResourceType::COUNT) continue;
         int amount = store.amount.ToInt();
         if (rules.cls == kFarmClass) {

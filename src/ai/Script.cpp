@@ -162,12 +162,13 @@ struct Compiler {
                 const ThingKind kind = Things()[thing].kind;
                 const bool fits =
                     type == Param::Unit
-                        ? (kind == ThingKind::Unit || kind == ThingKind::UniqueUnit ||
+                        // The Conquerors' scripts count bombard towers as units.
+                        ? (kind == ThingKind::Unit || (kind == ThingKind::Building && !in_action) || kind == ThingKind::UniqueUnit ||
                            kind == ThingKind::EliteUniqueUnit || kind == ThingKind::UniqueUnitLine)
                     : type == Param::Building
                         ? kind == ThingKind::Building
                         : (kind == ThingKind::Research || kind == ThingKind::Age ||
-                           kind == ThingKind::UniqueUnitUpgrade);
+                           kind == ThingKind::UniqueUnitUpgrade || kind == ThingKind::UniqueResearch);
                 if (fits) {
                     out = thing;
                     return true;

@@ -600,7 +600,7 @@ public:
         // civilisation's set is found.
         if (civ_architecture.find(0) == civ_architecture.end()) {
             const std::string name = GetGraphicName(GetUnitGraphicById(GetUnitIdByName("SMIL"), "idle_graphic0").graphic_id);
-            if (!name.empty() && std::string("EFMW").find(name.back()) != std::string::npos) {
+            if (!name.empty() && std::string("EFMWX").find(name.back()) != std::string::npos) {
                 civ_architecture[0] = std::string(1, name.back());
             }
         }
@@ -873,6 +873,20 @@ public:
         case TerrainType::Stone1:       return "Stone1";
         case TerrainType::Stone2:       return "Stone2";
         case TerrainType::Ice:          return "Ice";
+        case TerrainType::Jungle:         return "Jungle";
+        case TerrainType::Bamboo:         return "Bamboo";
+        case TerrainType::PineForest:     return "PineForest";
+        case TerrainType::OakForest:      return "OakForest";
+        case TerrainType::SnowForest:     return "SnowForest";
+        case TerrainType::Snow:           return "Snow";
+        case TerrainType::DirtSnow:       return "DirtSnow";
+        case TerrainType::GrassSnow:      return "GrassSnow";
+        case TerrainType::Ice2:           return "Ice2";
+        case TerrainType::SnowFoundation: return "SnowFoundation";
+        case TerrainType::IceBeach:       return "IceBeach";
+        case TerrainType::SnowRoad1:      return "SnowRoad1";
+        case TerrainType::SnowRoad2:      return "SnowRoad2";
+        case TerrainType::HillRoad:       return "HillRoad";
         default:                        return "";
         }
     }
@@ -993,13 +1007,16 @@ public:
     uint32_t ResearchIconSlp() const { return icon_slp_research; }
 
     // The panel art for a civilisation: one full-screen set per civ, in the
-    // dat's civ order.
+    // dat's civ order: the first fourteen one after another.
+    static constexpr int kHudRun = 14;
     uint32_t HudSlpForCiv(int civ_id) const {
         if (hud_slp_base == 0 || civ_id < 1 ||
             civ_id > static_cast<int>(civ_names.size())) {
             return hud_slp_base;
         }
-        return hud_slp_base + static_cast<uint32_t>(civ_id - 1);
+        // The Conquerors' last four stand two further on.
+        const int skipped = civ_id > kHudRun ? 2 : 0;
+        return hud_slp_base + static_cast<uint32_t>(civ_id - 1 + skipped);
     }
 
     const std::string& GetCivName(int civ_id) const {

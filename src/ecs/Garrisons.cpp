@@ -84,6 +84,8 @@ constexpr int kArcherClass = 0;
 constexpr int kVillagerClass = 4;
 constexpr int kCavalryArcherClass = 36;
 constexpr int kHandCannoneerClass = 44;
+// With Crenellations, infantry as well, each as a villager does.
+constexpr int kInfantryClass = 6;
 // A villager's damage a second, as its arrows are reckoned, whatever its
 // attack.
 const Core::Fixed32 kVillagerFirepower = Core::Fixed32(5) / Core::Fixed32(2);
@@ -629,11 +631,17 @@ Core::Fixed32 LentMissiles(const entt::registry& registry, entt::entity building
     if (garrison == nullptr || garrison->inside.empty()) return Core::Fixed32(0);
     const Core::Fixed32 own = Firepower(registry, building);
     if (own.value <= 0) return Core::Fixed32(0);
+    const Players::Player* seat = Players::Find(registry, OwnerOf(registry, building));
+    const bool crenellations = seat != nullptr && Players::Resource(*seat, R::Res::Crenellations).value > 0;
     Core::Fixed32 total(0);
     for (entt::entity unit : garrison->inside) {
         if (!registry.valid(unit)) continue;
         const R::UnitRules* rules = RulesOf(registry, unit);
         if (rules == nullptr) continue;
+        if (crenellations && rules->cls == kInfantryClass) {
+            total = total + kVillagerFirepower / own;
+            continue;
+        }
         // A swordsman, a monk or a knight inside adds nothing.
         if (rules->cls != kArcherClass && rules->cls != kVillagerClass &&
             rules->cls != kCavalryArcherClass && rules->cls != kHandCannoneerClass) {

@@ -17,7 +17,10 @@ Output:
       {"<string_id>": "<text>"}
 
 Usage:
-    python3 tools/data/extract_language.py [path/to/LANGUAGE.DLL]
+    python3 tools/data/extract_language.py [path/to/LANGUAGE.DLL ...]
+
+Of several, each one's strings take the place of those before it, as an
+expansion's do.
 """
 import json
 import os
@@ -138,11 +141,11 @@ def extract(path):
 
 
 def main():
-    path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_DLL
-    if not os.path.exists(path):
-        sys.exit('no such file: %s' % path)
-
-    strings = extract(path)
+    strings = {}
+    for path in sys.argv[1:] or [DEFAULT_DLL]:
+        if not os.path.exists(path):
+            sys.exit('no such file: %s' % path)
+        strings.update(extract(path))
     with open(OUT, 'w', encoding='utf-8', newline='\n') as fh:
         json.dump({str(k): v for k, v in sorted(strings.items())}, fh,
                   ensure_ascii=False, separators=(',', ':'), sort_keys=True)

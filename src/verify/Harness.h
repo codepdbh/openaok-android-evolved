@@ -571,4 +571,10 @@ bool CheckWaypoints();
 // a point. Prints "editor=".
 bool CheckEditor();
 
+// What The Conquerors changes at the start and after, with its data: each
+// civilisation's opening stock and scout, Arena's and Fortress's walls closed
+// but for their gates, Nomad's scattered villagers able to build a Town
+// Center, and Berserks healing. Prints "conquerors=".
+bool CheckConquerors();
+
 } // namespace Verify

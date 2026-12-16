@@ -39,6 +39,7 @@ __pycache__/
 /docs/.vitepress/dist/
 
 # OpenAoK Android Evolved: game data, local copies and build output
+/aoe/
 /game/
 /Profile/
 /SaveGame/
