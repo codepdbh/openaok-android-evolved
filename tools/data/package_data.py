@@ -4,7 +4,7 @@ Switch's SD card, an Android phone.
 A folder of it holds what the engine reads, in the layout of the source tree:
 assets/ (prepared from the CD by prepare_data.py), the CD's fonts, movies,
 music, campaigns and bonus scenario under original_game_1999/, Arial under
-fonts/, the game's icon (icon.png), an empty build/ to run in, version.txt (the data's version, which the
+fonts/, the game's icon (icon.png) and its menu's picture (art.png), an empty build/ to run in, version.txt (the data's version, which the
 game checks against its own) and manifest.txt (every file's CRC-32, size and
 path, which the game checks on its first start).
 
@@ -17,6 +17,7 @@ import struct
 import subprocess
 import sys
 import zlib
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -24,6 +25,9 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import prepare_data  # noqa: E402
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'evolved'))
+import add_language  # noqa: E402
+import data_folder  # noqa: E402
+import game_art  # noqa: E402
 import game_icon  # noqa: E402
 
 # What the engine reads, from where the source tree keeps it.
@@ -156,6 +160,24 @@ class Packer:
             fh.write('%d\n' % prepare_data.STAMP_VERSION)
         self.add_icon(game)
         self.write_manifest(game)
+        self.add_picture(game)
+        self.keep_languages(game)
+
+    def add_picture(self, game):
+        """The picture of the game's main menu, art.png, from its archive."""
+        try:
+            game_art.add_art(game)
+        except (OSError, ValueError, struct.error) as error:
+            print('warning: no picture of the menu: %s' % error)
+
+    def keep_languages(self, game):
+        """The data's own language (language.txt), and those added to it before
+        (tools/evolved/add_language.py), in the manifest."""
+        dll = os.path.join(ROOT, 'original_game_1999', 'GAME', 'LANGUAGE.DLL')
+        if os.path.isfile(dll):
+            add_language.mark_language(Path(game), dll)
+        added = [p.relative_to(game).as_posix() for p in Path(game, 'languages').rglob('*') if p.is_file()]
+        data_folder.update_manifest(game, added)
 
     def add_icon(self, game):
         """The game's own icon, icon.png, from its executable on the CD."""

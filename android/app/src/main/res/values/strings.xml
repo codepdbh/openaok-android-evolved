@@ -22,7 +22,29 @@
     <string name="state_incomplete">the copy in %1$s is incomplete</string>
     <string name="state_version">its data is version %1$d and version %2$d is needed</string>
     <string name="guide_file">README.txt</string>
-    <string name="guide">WHAT TO COPY AND WHERE\n\n1. On a computer, prepare the data from your own copy of the game (the steps are in the project\'s README). The installed game or the CD, copied as they are, will not work.\n\n2. Copy to the phone\'s storage:\n\nThe Age of Kings\n- Everything inside %1$s\n- Into the folder %2$s\n\nThe Conquerors\n- Everything inside %3$s\n- Into the folder %4$s\n\n3. Open the app. The first time, it checks every file.\n\nHOW IT SHOULD LOOK\n\naokandroidevolved\n- assets, build, fonts, original_game_1999\n- manifest.txt, version.txt, icon.png\n- aoc\n    - assets, build, fonts, original_game_1999\n    - manifest.txt, version.txt, icon.png, edition.txt\n\nGOOD TO KNOW\n\n- Each game works without the other. With both, the app asks which one to play.\n- Do not mix their files: those of The Conquerors always go inside aoc.\n- Saved games are kept in SaveGame and in aoc/SaveGame. Do not delete those folders when you update the data.\n- Without icon.png a game still works, but is shown without its icon.</string>
+    <string name="guide">WHAT TO COPY AND WHERE\n\n1. On a computer, prepare the data from your own copy of the game (the steps are in the project\'s README). The installed game or the CD, copied as they are, will not work.\n\n2. Copy to the phone\'s storage:\n\nThe Age of Kings\n- Everything inside %1$s\n- Into the folder %2$s\n\nThe Conquerors\n- Everything inside %3$s\n- Into the folder %4$s\n\n3. Open the app. The first time, it checks every file.\n\nHOW IT SHOULD LOOK\n\naokandroidevolved\n- assets, build, fonts, original_game_1999\n- manifest.txt, version.txt, icon.png, art.png\n- aoc\n    - assets, build, fonts, original_game_1999\n    - manifest.txt, version.txt, icon.png, art.png, edition.txt\n\nGOOD TO KNOW\n\n- Each game works without the other. With both, the app asks which one to play.\n- Do not mix their files: those of The Conquerors always go inside aoc.\n- Saved games are kept in SaveGame and in aoc/SaveGame. Do not delete those folders when you update the data.\n- For more languages, add them on the computer with tools/evolved/add_language.py. They go in each game\'s languages folder.\n- Without icon.png or art.png a game still works, but is shown without its icon or picture.</string>
+    <string name="language">Language: %1$s</string>
+    <string name="language_title">Language of the app and the games</string>
+
+    <string name="language_only">%1$s (%2$s only)</string>
+    <string name="language_app">the app</string>
+    <string name="language_add">Add a language</string>
+    <string name="language_how">The app is in Spanish and English. The games play in the languages their data has.\n\nTo add another to the games you need a copy of the game in that language. On the computer, run:\n\npython tools/evolved/add_language.py FOLDER\n\nand copy the data to the phone again. That copy\'s language.dll and language_x1.dll are enough. With the whole game, the voices are added too.</string>
+    <string name="state_ready_line">Ready to play</string>
+    <string name="last_saved">Last saved: %1$s</string>
+    <string name="report">Report a problem</string>
+    <string name="report_title">Short title</string>
+    <string name="report_said">What happened and what you were doing</string>
+    <string name="report_open">Open on GitHub</string>
+    <string name="report_untitled">Problem on Android</string>
+    <string name="report_share">Share the log</string>
+    <string name="report_unsaved">The log could not be saved on the phone.</string>
+    <string name="report_attach">The whole log is in the phone\'s Downloads: attach %1$s here</string>
+    <string name="report_no_browser">There is no browser to open GitHub with. The report is in the phone\'s Downloads.</string>
+    <string name="report_note">“Open on GitHub” leaves the report written, with the phone\'s model, the app\'s version, how the data stands and the end of the log. The whole log is saved in Downloads, to attach. Reports are public: read it before you send it. You need a GitHub account.\n\n“Share the log” sends it through another app, such as WhatsApp or mail.</string>
+    <string name="report_failure">Last time, the game closed because of an error. Do you want to report it?</string>
+    <string name="report_no">Not now</string>
+
     <string name="which_game">Which game do you want to play?</string>
     <string name="game_kings">The Age of Kings</string>
     <string name="game_conquerors">The Conquerors</string>

@@ -14,6 +14,8 @@ import struct
 import sys
 import zlib
 
+from data_folder import update_manifest
+
 RT_ICON, RT_GROUP_ICON = 3, 14
 NAME = "icon.png"
 PNG = b"\x89PNG\r\n\x1a\n"
@@ -122,12 +124,8 @@ def icon_png(path):
 
 def add_icon(path, folder):
     """Puts the icon in a folder of prepared data, and in its manifest."""
-    image, manifest = icon_png(path), Path(folder) / "manifest.txt"
-    lines = [line for line in manifest.read_text(encoding="utf-8").splitlines() if not line.endswith(f" {NAME}")]
-    lines.append(f"{zlib.crc32(image):08x} {len(image)} {NAME}")
-    lines.sort(key=lambda line: line.split(" ", 2)[2])
-    (Path(folder) / NAME).write_bytes(image)
-    manifest.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    (Path(folder) / NAME).write_bytes(icon_png(path))
+    update_manifest(folder, [NAME])
 
 
 if __name__ == "__main__":

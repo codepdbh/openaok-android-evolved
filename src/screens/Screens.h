@@ -100,6 +100,14 @@ std::string CampaignsDir();
 // Where players keep computer player personalities of their own, beside
 // them: a name.ai with its name.per script.
 std::string AiDir();
+// The History screen's topics, in order: a title and the path of its text, the
+// path empty for a gap between two groups.
+struct HistoryTopic {
+    std::string title;
+    std::string file;
+};
+std::vector<HistoryTopic> HistoryTopics();
+
 // The files in `dir` with one of `exts`, sorted.
 std::vector<std::string> FilesIn(const std::string& dir, const std::vector<std::string>& exts);
 

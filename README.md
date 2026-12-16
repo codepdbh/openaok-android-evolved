@@ -39,7 +39,8 @@ El código para Windows, macOS, Linux, iOS, Switch y web se conserva del origina
 - **Botones configurables:** elige cuáles ver, con modo zurdo y alto contraste.
 - **Datos en una carpeta visible:** el juego lee `aokandroidevolved` en la memoria interna, y ahí guarda también tus partidas.
 - **Conversión de datos v3 a v4:** aprovecha datos ya preparados si te faltan archivos del CD.
-- **App en español e inglés.** El idioma del juego depende de tu copia.
+- **Selector de idioma:** la app está en español e inglés. Los juegos, en los idiomas que [añadas a tus datos](#otros-idiomas).
+- **Informes de problemas:** la app guarda el registro de la partida, deja escrito un issue de GitHub o lo comparte como archivo.
 
 ### Estado
 
@@ -78,7 +79,7 @@ La preparación desde el CD necesita además las herramientas que indica la [gu�
 python tools/evolved/prepare_conquerors.py
 ```
 
-Este paso toma las fuentes de los datos del paso 1. También añade a cada juego su icono original (`icon.png`), sacado de tus ejecutables.
+Este paso toma las fuentes de los datos del paso 1. También añade a cada juego su icono original (`icon.png`) y la imagen de su menú (`art.png`), sacados de tu copia.
 
 **3. Compila, instala y copia los datos** con el teléfono conectado. Copia los juegos que tengas preparados:
 
@@ -102,15 +103,25 @@ Debe quedar así:
 ```text
 aokandroidevolved/
 ├── assets/  build/  fonts/  original_game_1999/
-├── manifest.txt  version.txt  icon.png
+├── manifest.txt  version.txt  icon.png  art.png
 └── aoc/
     ├── assets/  build/  fonts/  original_game_1999/
-    └── manifest.txt  version.txt  icon.png  edition.txt
+    └── manifest.txt  version.txt  icon.png  art.png  edition.txt
 ```
 
 - Cada juego funciona sin el otro. No mezcles sus archivos.
 - Las partidas se guardan en `SaveGame` y en `aoc/SaveGame`. No borres esas carpetas al actualizar los datos.
 - La app te pedirá permiso para leer la carpeta y dejará en ella un `LEEME.txt` con estas instrucciones.
+
+#### Otros idiomas
+
+Los textos y las voces son archivos del juego, así que cada idioma sale de una copia en ese idioma. Con los datos ya preparados, ejecuta:
+
+```sh
+python tools/evolved/add_language.py CARPETA
+```
+
+`CARPETA` es el juego instalado en ese idioma. Para los textos basta con sus archivos `language.dll`, `language_x1.dll` y `language_x1_p1.dll`. Copia después los datos al teléfono otra vez y elige el idioma en la app.
 
 Más información en la [guía del juego en Android](docs/evolved/GAME_PORT.md).
 
@@ -127,7 +138,7 @@ Más información en la [guía del juego en Android](docs/evolved/GAME_PORT.md).
 
 ### Colaborar
 
-Lo más útil ahora es probarlo en otros teléfonos. Abre un [issue](https://github.com/codepdbh/openaok-android-evolved/issues) con el modelo, la versión de Android y lo que ocurrió. Nunca subas archivos del juego.
+Lo más útil ahora es probarlo en otros teléfonos. Si algo falla, pulsa **Informar de un problema** en la app: abre un [issue](https://github.com/codepdbh/openaok-android-evolved/issues) ya escrito, con el modelo, la versión y el registro. Adjunta el archivo que deja en Descargas. Nunca subas archivos del juego.
 
 ### Créditos y licencia
 
@@ -155,7 +166,8 @@ The Windows, macOS, Linux, iOS, Switch and web code is kept from the original, b
 - **Configurable buttons:** choose which ones to show, with left-handed and high-contrast modes.
 - **Data in a folder you can reach:** the game reads `aokandroidevolved` on the phone's storage and keeps your saved games there too.
 - **Data conversion from v3 to v4:** reuses data you already prepared if some CD files are missing.
-- **App in Spanish and English.** The game's own language depends on your copy.
+- **Language choice:** the app is in Spanish and English; the games, in the languages you [add to your data](#other-languages).
+- **Problem reports:** the app keeps the game's log, and writes a GitHub issue with it or shares it as a file.
 
 ### Status
 
@@ -194,7 +206,7 @@ Preparing from the CD also needs the tools listed in the [Android guide](android
 python tools/evolved/prepare_conquerors.py
 ```
 
-This step takes the fonts from step 1's data. It also gives each game its original icon (`icon.png`), taken from your executables.
+This step takes the fonts from step 1's data. It also gives each game its original icon (`icon.png`) and the picture of its menu (`art.png`), taken from your copy.
 
 **3. Build, install and copy the data** with the phone connected. It copies whichever games you have prepared:
 
@@ -218,15 +230,25 @@ It should look like this:
 ```text
 aokandroidevolved/
 ├── assets/  build/  fonts/  original_game_1999/
-├── manifest.txt  version.txt  icon.png
+├── manifest.txt  version.txt  icon.png  art.png
 └── aoc/
     ├── assets/  build/  fonts/  original_game_1999/
-    └── manifest.txt  version.txt  icon.png  edition.txt
+    └── manifest.txt  version.txt  icon.png  art.png  edition.txt
 ```
 
 - Each game works without the other. Do not mix their files.
 - Saved games are kept in `SaveGame` and `aoc/SaveGame`. Do not delete those folders when you update the data.
 - The app will ask for permission to read the folder, and leaves a `README.txt` in it with these instructions.
+
+#### Other languages
+
+The texts and voices are files of the game, so each language comes from a copy in that language. Once the data is ready, run:
+
+```sh
+python tools/evolved/add_language.py FOLDER
+```
+
+`FOLDER` is the game installed in that language. For the texts, its `language.dll`, `language_x1.dll` and `language_x1_p1.dll` are enough. Then copy the data to the phone again and choose the language in the app.
 
 There is more in the [Android game guide](docs/evolved/GAME_PORT.md) (in Spanish).
 
@@ -243,7 +265,7 @@ There is more in the [Android game guide](docs/evolved/GAME_PORT.md) (in Spanish
 
 ### Contributing
 
-Testing on other phones is the most useful help right now. Open an [issue](https://github.com/codepdbh/openaok-android-evolved/issues) with the model, the Android version and what happened. Never upload game files.
+Testing on other phones is the most useful help right now. If something fails, tap **Report a problem** in the app: it opens an [issue](https://github.com/codepdbh/openaok-android-evolved/issues) already written, with the model, the version and the log. Attach the file it leaves in Downloads. Never upload game files.
 
 ### Credits and license
 

@@ -340,6 +340,16 @@ const std::string& TechLabel(int tech_id) {
     return g_tables.tech_text[tech_id].label;
 }
 
+void NameUnit(int unit_id, const std::string& label) {
+    if (unit_id < 0 || unit_id >= static_cast<int>(g_tables.unit_text.size())) return;
+    g_tables.unit_text[unit_id].label = label;
+}
+
+void NameTech(int tech_id, const std::string& label) {
+    if (tech_id < 0 || tech_id >= static_cast<int>(g_tables.tech_text.size())) return;
+    g_tables.tech_text[tech_id].label = label;
+}
+
 int ClassValue(const ClassAmount* list, int count, int cls, int fallback) {
     for (int i = 0; i < count; ++i) {
         if (list[i].cls == cls) return list[i].amount;

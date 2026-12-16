@@ -737,6 +737,18 @@ public:
         return it == labels.end() ? kNone : it->second;
     }
 
+    // The same words in another language (core/Language).
+    void NameUnit(int unit_id, const std::string& name, const std::string& help) {
+        auto it = unit_interface.find(unit_id);
+        if (it == unit_interface.end()) return;
+        it->second.name = name;
+        it->second.help = help;
+    }
+    void SetLabel(const std::string& key, const std::string& text) { labels[key] = text; }
+    void NameResource(int resource, const std::string& name) {
+        if (resource >= 0 && resource < static_cast<int>(ResourceType::COUNT)) resource_names[resource] = name;
+    }
+
     // Terrain art and the names the random map scripts use for it. Produced by
     // tools/data/extract_terrain_data.py.
     struct TerrainInfo {

@@ -1,6 +1,7 @@
 #include "Slides.h"
 
 #include "hal/Audio.h"
+#include "core/Language.h"
 #include "hal/GraphicCache.h"
 #include "hal/SlpFile.h"
 #include "hal/stb/stb_image.h"
@@ -92,11 +93,15 @@ std::string FindIn(const std::vector<std::string>& dirs, const std::string& name
     return {};
 }
 std::string Media(const std::string& name) {
+    const std::string own = Core::Language::File("media/" + Lower(name));
+    if (!own.empty()) return own;
     return FindIn({"../assets/original/Campaign/media/", "../original_game_1999/GAME/CAMPAIGN/MEDIA/"},
                   name);
 }
 // A script's sound: "campaign\c1s1.mp3" of the game's sound folder.
 std::string Narration(const std::string& name) {
+    const std::string own = Core::Language::File("campaign/" + Lower(name));
+    if (!own.empty()) return own;
     return FindIn({"../assets/original/Sound/campaign/", "../original_game_1999/GAME/SOUND/CAMPAIGN/"},
                   name);
 }

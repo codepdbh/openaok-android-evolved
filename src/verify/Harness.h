@@ -582,4 +582,11 @@ bool CheckConquerors();
 // "conquerorscampaigns=".
 bool CheckConquerorsCampaigns();
 
+// The History screen's topics, each with its text. Prints "history=".
+bool CheckHistory();
+
+// Another language laid over the data's: its names, its words and its files,
+// with every figure as it was. Prints "language=".
+bool CheckLanguage();
+
 } // namespace Verify

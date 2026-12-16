@@ -148,6 +148,8 @@ WALKERS="$(echo "$OUTPUT" | grep '^walkers=')"
 POPULATION="$(echo "$OUTPUT" | grep '^population=')"
 STRESS="$(echo "$OUTPUT" | grep '^stress=')"
 CONQUERORS="$(echo "$OUTPUT" | grep '^conquerors=')"
+HISTORY="$(echo "$OUTPUT" | grep '^history=')"
+LANGUAGE_PACK="$(echo "$OUTPUT" | grep '^language=')"
 CONQUERORS_CAMPAIGNS="$(echo "$OUTPUT" | grep '^conquerorscampaigns=')"
 LANDING="$(echo "$OUTPUT" | grep '^landing=')"
 MARKET="$(echo "$OUTPUT" | grep '^market=')"
@@ -1242,6 +1244,27 @@ if [ "$EDITOR" = "editor=ok" ]; then
 else
     echo "SCENARIO WRITER FAILED" >&2
     echo "  $EDITOR" >&2
+    STATUS=1
+fi
+
+# The History screen's topics.
+case "$HISTORY" in
+"history=ok"*)
+    echo "history OK"
+    ;;
+*)
+    echo "HISTORY FAILED" >&2
+    echo "  $HISTORY" >&2
+    STATUS=1
+    ;;
+esac
+
+# Another language over the data's own.
+if [ "$LANGUAGE_PACK" = "language=ok" ]; then
+    echo "language OK"
+else
+    echo "LANGUAGE FAILED" >&2
+    echo "  $LANGUAGE_PACK" >&2
     STATUS=1
 fi
 

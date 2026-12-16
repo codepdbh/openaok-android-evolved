@@ -15,6 +15,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -41,6 +42,17 @@ final class DataFolder {
     static final String kConquerors = "aoc";
     static final String kGame = "game";
     static final String kConquerorsPackage = "OpenAoC-data";
+
+    // The settings the launcher keeps, and in them the language chosen for the
+    // games and the app (AppLanguage): a code, or nothing for the one each game's
+    // data is in, and the phone's.
+    static final String kSettings = "data";
+    static final String kLanguage = "language";
+
+    // What the engine printed in the last game and the one before (Report).
+    static final String kLogs = "logs";
+    static final String kLog = "game.log";
+    static final String kLogBefore = "game-before.log";
 
     private DataFolder() {}
 
@@ -128,6 +140,11 @@ final class DataFolder {
             if (allowed(context) && (home.isDirectory() || home.mkdirs())) {
                 if (!kConquerors.equals(game)) takeUserFiles(context);
                 Os.setenv("OPENAOK_USER", home.getPath(), true);
+                final File logs = new File(shared(), kLogs);
+                logs.mkdirs();
+                final File log = new File(logs, kLog);
+                log.renameTo(new File(logs, kLogBefore));
+                Os.setenv("OPENAOK_LOG", log.getPath(), true);
             }
         } catch (ErrnoException e) {
             Log.e("OpenAoK", "naming the data folder", e);
@@ -159,8 +176,40 @@ final class DataFolder {
         }
     }
 
-    static String[] arguments(Context context) {
+    // The languages added to a game's data, by code (tools/evolved/add_language.py).
+    static List<String> languages(Context context, String game) {
         List<String> out = new ArrayList<>();
+        File data = sharedData(context, game);
+        File[] inside = data == null ? null : new File(data, "languages").listFiles();
+        if (inside == null) return out;
+        for (File folder : inside) {
+            if (new File(folder, "strings.json").isFile() && new File(folder, "labels.json").isFile()) {
+                out.add(folder.getName());
+            }
+        }
+        Collections.sort(out);
+        return out;
+    }
+
+    // The language a game's data itself is in, by code; empty when it does not say.
+    static String ownLanguage(Context context, String game) {
+        File data = sharedData(context, game);
+        if (data == null) return "";
+        try {
+            return new String(Files.readAllBytes(new File(data, "language.txt").toPath()),
+                              StandardCharsets.UTF_8).trim();
+        } catch (IOException e) {
+            return "";
+        }
+    }
+
+    static String[] arguments(Context context, String game) {
+        List<String> out = new ArrayList<>();
+        String language = context.getSharedPreferences(kSettings, Context.MODE_PRIVATE).getString(kLanguage, "");
+        if (languages(context, game).contains(language)) {
+            out.add("--language");
+            out.add(language);
+        }
         File file = new File(shared(), "arguments.txt");
         if (allowed(context) && file.isFile()) {
             try {

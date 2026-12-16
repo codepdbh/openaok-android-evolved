@@ -9,6 +9,7 @@
 #include "audio/Music.h"
 #include "core/ConfigManager.h"
 #include "core/Edition.h"
+#include "core/Language.h"
 #include "core/Profile.h"
 #include "core/Strings.h"
 #include "hal/Audio.h"
@@ -505,8 +506,7 @@ void OptionsEvent(const SDL_Event& e) {
 
 // ---------------------------------------------------------------------------
 // The history: the book of 50161, its topics down the left page and the one
-// chosen on the right, from the CD's History text files, which list their
-// own topics in history.txt.
+// chosen on the right, from the History text files that LANGUAGE.DLL names.
 
 // A piece of a line of the chosen topic, in one font, `x` pixels in.
 struct HistoryRun {
@@ -555,6 +555,11 @@ std::string ReadFile(const std::string& path) {
     return out;
 }
 
+// LANGUAGE.DLL's topics: one past how many there are, their titles and, in
+// step, their files. A title of spaces alone, or none, is a gap in the list.
+constexpr int kHistoryCount = 20310;
+constexpr int kHistoryTitles = 20311;
+constexpr int kHistoryFiles = 20411;
 constexpr const char* kHistoryDir = "../assets/original/History/";
 // The right page's text: its width, where it starts, and how many lines show.
 constexpr int kHistoryTextW = 400;
@@ -576,6 +581,12 @@ std::string FileInAnyCase(const std::string& dir, const std::string& name) {
         if (Lower(entry.path().filename().string()) == want) return entry.path().string();
     }
     return dir + name;
+}
+
+// A file of the History screen, in the language played in.
+std::string HistoryFile(const std::string& name) {
+    const std::string own = Core::Language::File("history/" + Lower(name));
+    return own.empty() ? FileInAnyCase(kHistoryDir, name) : own;
 }
 
 // Lays a topic's text out on the right page: paragraphs on their own lines,
@@ -639,38 +650,16 @@ void LoadHistoryTopic(HistoryScreen& h) {
     h.lines.clear();
     h.text_scroll = 0;
     if (h.selected < 0 || h.selected >= static_cast<int>(h.files.size())) return;
-    LayOutHistory(ReadFile(FileInAnyCase(kHistoryDir, h.files[h.selected])), h.lines);
+    LayOutHistory(ReadFile(h.files[h.selected]), h.lines);
 }
 
 void OpenHistory() {
     HistoryScreen& h = HistoryState();
     h.titles.clear();
     h.files.clear();
-    // history.txt: an RC string table -- 20311 on the titles, 20411 on the
-    // files, in step.
-    std::istringstream in(ReadFile(FileInAnyCase(kHistoryDir, "history.txt")));
-    std::string line;
-    std::vector<std::pair<int, std::string>> titles, files;
-    while (std::getline(in, line)) {
-        std::istringstream row(line);
-        int id = 0;
-        if (!(row >> id)) continue;
-        const size_t q1 = line.find('"');
-        const size_t q2 = q1 == std::string::npos ? q1 : line.find('"', q1 + 1);
-        if (q2 == std::string::npos) continue;
-        const std::string value = line.substr(q1 + 1, q2 - q1 - 1);
-        if (id >= 20311 && id < 20400) titles.emplace_back(id - 20311, value);
-        if (id >= 20411 && id < 20500) files.emplace_back(id - 20411, value);
-    }
-    for (const auto& t : titles) {
-        for (const auto& f : files) {
-            if (f.first == t.first) {
-                h.titles.push_back(t.second);
-                std::string file = f.second;
-                if (file.find('.') == std::string::npos) file += ".txt";
-                h.files.push_back(file);
-            }
-        }
+    for (const HistoryTopic& topic : HistoryTopics()) {
+        h.titles.push_back(topic.title);
+        h.files.push_back(topic.file);
     }
     h.selected = 0;
     h.scroll = 0;
@@ -741,7 +730,7 @@ void HistoryEvent(const SDL_Event& e) {
         if (Hit(h.back.rect, e.button.x, e.button.y)) { Click(); Open(Id::MainMenu); return; }
         if (Hit(kHistoryList, e.button.x, e.button.y)) {
             const int index = h.scroll + (e.button.y - kHistoryList.y) / kHistoryRowH;
-            if (index >= 0 && index < static_cast<int>(h.titles.size())) {
+            if (index >= 0 && index < static_cast<int>(h.titles.size()) && !h.files[index].empty()) {
                 h.selected = index;
                 LoadHistoryTopic(h);
                 Click();
@@ -778,6 +767,19 @@ FileList& Files() {
 }
 
 } // namespace
+
+std::vector<HistoryTopic> HistoryTopics() {
+    std::vector<HistoryTopic> out;
+    const int count = std::atoi(Core::Strings::Get(kHistoryCount).c_str()) - 1;
+    for (int i = 0; i < count; ++i) {
+        const std::string& file = Core::Strings::Get(kHistoryFiles + i);
+        const bool gap = file.find_first_not_of(' ') == std::string::npos;
+        out.push_back({Core::Strings::Get(kHistoryTitles + i), gap ? std::string{} : HistoryFile(file)});
+    }
+    // The last of them may be a gap with nothing after it.
+    while (!out.empty() && out.back().file.empty()) out.pop_back();
+    return out;
+}
 
 std::vector<std::string> FilesIn(const std::string& dir, const std::vector<std::string>& exts) {
     std::vector<std::string> out;

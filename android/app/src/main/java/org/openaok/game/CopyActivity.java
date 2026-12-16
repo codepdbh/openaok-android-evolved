@@ -3,30 +3,28 @@ package org.openaok.game;
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.ApplicationExitInfo;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.res.ColorStateList;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.graphics.Color;
-import android.graphics.drawable.BitmapDrawable;
-import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.RippleDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.DocumentsContract;
 import android.provider.Settings;
+import android.text.InputType;
 import android.util.Log;
-import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
-import android.widget.Button;
-import android.widget.ImageView;
+import android.view.inputmethod.EditorInfo;
+import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.io.BufferedReader;
@@ -39,12 +37,15 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TreeSet;
 import java.util.zip.CRC32;
 
 /**
@@ -63,12 +64,14 @@ import java.util.zip.CRC32;
  * storage; it replaces the whole of the data before it, so one made without
  * sound or movies frees the space they took.
  *
- * With the data of both The Age of Kings and The Conquerors there, the player
- * is asked which to play, each shown with its own icon (the data's icon.png);
- * with one of them, it starts, unless the other's is there but not whole. What
- * to copy and where is told here (the guide) and in a text file in the folder.
+ * Once a game's data is there the player is asked which to play, each shown with
+ * the picture of its menu and its own icon (the data's art.png and icon.png).
+ * What to copy and where is told here (the guide) and in a text file in the
+ * folder. The language of the games and of the app is chosen here too
+ * (AppLanguage), and a problem reported (Report).
  */
 public class CopyActivity extends Activity {
+    private static final String[] kGames = {DataFolder.kKings, DataFolder.kConquerors};
     private static final int kChooseFolder = 1;
     private static final int kAskStorage = 2;
     // What the data is in, beside its manifest and version: all that a new
@@ -77,24 +80,26 @@ public class CopyActivity extends Activity {
     // Room left free beside the data.
     private static final long kSpare = 64L << 20;
 
-    private LinearLayout layout;
-    private TextView status;
-    private ProgressBar bar;
-    private Button allow;
-    private Button choose;
-    private Button play;
-    private Button help;
-    private LinearLayout kings;
-    private LinearLayout conquerors;
+    private LauncherView view;
+    private TextView allow;
+    private TextView choose;
+    private TextView play;
+    private TextView language;
     private boolean working;
     // The game being prepared or played (DataFolder).
     private String game = DataFolder.kKings;
+
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(AppLanguage.in(base));
+    }
 
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         build();
+        if (saved == null) askOfFailure();
     }
 
     // Also on coming back from the settings, or from copying the folder.
@@ -105,7 +110,7 @@ public class CopyActivity extends Activity {
     }
 
     private SharedPreferences settings() {
-        return getSharedPreferences("data", MODE_PRIVATE);
+        return getSharedPreferences(DataFolder.kSettings, MODE_PRIVATE);
     }
 
     private int ownVersion() {
@@ -124,18 +129,8 @@ public class CopyActivity extends Activity {
             return;
         }
         DataFolder.writeGuide(this);
-        final boolean first = ready(DataFolder.kKings);
-        final boolean second = ready(DataFolder.kConquerors);
-        final boolean broken = !first && DataFolder.sharedData(this, DataFolder.kKings) != null
-            || !second && DataFolder.sharedData(this, DataFolder.kConquerors) != null;
-        if (first && second) {
+        if (ready(DataFolder.kKings) || ready(DataFolder.kConquerors)) {
             offer(getString(R.string.which_game));
-        } else if (first || second) {
-            if (broken) {
-                offer(states());
-                return;
-            }
-            begin(first ? DataFolder.kKings : DataFolder.kConquerors);
         } else if (own) {
             start(this::moveOwn);
         } else {
@@ -166,69 +161,191 @@ public class CopyActivity extends Activity {
         return getString(R.string.state_ready);
     }
 
-    // The games that can be played, under `text`.
+    // The games, under `text`.
     private void offer(String text) {
-        show(text, false, false);
-        choose.setVisibility(View.GONE);
-        if (ready(DataFolder.kKings)) offer(kings, DataFolder.kKings);
-        if (ready(DataFolder.kConquerors)) offer(conquerors, DataFolder.kConquerors);
+        language.setText(getString(R.string.language, languageName(chosenLanguage())));
+        view.games(text);
+        offer(view.kings, DataFolder.kKings, R.string.game_kings);
+        offer(view.conquerors, DataFolder.kConquerors, R.string.game_conquerors);
     }
 
-    // A game's card, with the icon its data holds, if it has one.
-    private void offer(LinearLayout card, String which) {
-        final ImageView icon = (ImageView) card.getChildAt(0);
-        final Bitmap image = BitmapFactory.decodeFile(
-            new File(DataFolder.sharedData(this, which), "icon.png").getPath());
-        if (image != null) {
-            // An icon of a few dozen pixels, kept sharp as it grows.
-            final BitmapDrawable drawable = new BitmapDrawable(getResources(), image);
-            drawable.setFilterBitmap(false);
-            icon.setImageDrawable(drawable);
+    // A game's card: to play it, or to read what its data lacks.
+    private void offer(LauncherView.Card card, String which, int name) {
+        final boolean ready = ready(which);
+        final File data = DataFolder.sharedData(this, which);
+        card.show(getString(name), ready ? lastSaved(which) : state(which), picture(data, "art.png"),
+                  picture(data, "icon.png"), ready);
+        card.setOnClickListener(v -> {
+            if (ready) begin(which);
+            else guide();
+        });
+    }
+
+    private static Bitmap picture(File data, String name) {
+        return data == null ? null : BitmapFactory.decodeFile(new File(data, name).getPath());
+    }
+
+    // When the game was last saved, or that it is ready.
+    private String lastSaved(String which) {
+        final File[] saves = new File(DataFolder.home(which), "SaveGame").listFiles(
+            file -> file.getName().toLowerCase(Locale.ROOT).endsWith(".gam"));
+        long last = 0;
+        for (File save : saves == null ? new File[0] : saves) last = Math.max(last, save.lastModified());
+        if (last == 0) return getString(R.string.state_ready_line);
+        return getString(R.string.last_saved, DateFormat.getDateTimeInstance(
+            DateFormat.MEDIUM, DateFormat.SHORT, getResources().getConfiguration().getLocales().get(0))
+            .format(new Date(last)));
+    }
+
+    // The languages to choose from: the data's own, those added to either game
+    // that is ready, and those the app is written in.
+    private List<String> languages() {
+        final TreeSet<String> all = new TreeSet<>(Arrays.asList(AppLanguage.kWritten));
+        for (String which : kGames) {
+            if (!ready(which)) continue;
+            all.addAll(DataFolder.languages(this, which));
+            all.add(DataFolder.ownLanguage(this, which));
         }
-        icon.setVisibility(image != null ? View.VISIBLE : View.GONE);
-        card.setVisibility(View.VISIBLE);
+        all.remove("");
+        return new ArrayList<>(all);
+    }
+
+    // The one chosen, or else the games' own.
+    private String chosenLanguage() {
+        String chosen = AppLanguage.chosen(this);
+        for (String which : kGames) {
+            if (chosen.isEmpty() && ready(which)) chosen = DataFolder.ownLanguage(this, which);
+        }
+        return chosen.isEmpty() ? getResources().getConfiguration().getLocales().get(0).getLanguage() : chosen;
+    }
+
+    private boolean speaks(String which, String code) {
+        return DataFolder.ownLanguage(this, which).equals(code) || DataFolder.languages(this, which).contains(code);
+    }
+
+    private String languageName(String code) {
+        final Locale own = Locale.forLanguageTag(code);
+        final String name = own.getDisplayLanguage(own);   // each in its own words
+        return name.isEmpty() ? code : name.substring(0, 1).toUpperCase(own) + name.substring(1);
+    }
+
+    // A language as the list shows it, with what of it there is.
+    private String languageLine(String code) {
+        String only = getString(R.string.language_app);
+        int games = 0, with = 0;
+        for (String which : kGames) {
+            if (!ready(which)) continue;
+            ++games;
+            if (!speaks(which, code)) continue;
+            ++with;
+            only = getString(which.equals(DataFolder.kKings) ? R.string.game_kings : R.string.game_conquerors);
+        }
+        return with == games && games > 0 ? languageName(code)
+                                          : getString(R.string.language_only, languageName(code), only);
+    }
+
+    private AlertDialog.Builder dialog(int title) {
+        return new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(title);
+    }
+
+    private void chooseLanguage() {
+        final List<String> codes = languages();
+        final String[] names = new String[codes.size()];
+        for (int i = 0; i < names.length; ++i) names[i] = languageLine(codes.get(i));
+        dialog(R.string.language_title)
+            .setSingleChoiceItems(names, codes.indexOf(chosenLanguage()), (shown, at) -> {
+                shown.dismiss();
+                // Kept before the screen is made again in it.
+                settings().edit().putString(DataFolder.kLanguage, codes.get(at)).commit();
+                recreate();
+            })
+            .setNeutralButton(R.string.language_add, (shown, at) ->
+                dialog(R.string.language_add).setMessage(R.string.language_how)
+                    .setPositiveButton(android.R.string.ok, null).show())
+            .setNegativeButton(android.R.string.cancel, null)
+            .show();
+    }
+
+    // Offers to report it when the app last ended in a failure, once.
+    private void askOfFailure() {
+        final ApplicationExitInfo end = Report.failure(this);
+        if (end == null || Build.VERSION.SDK_INT < 30
+            || end.getTimestamp() <= settings().getLong("failure_asked", 0)) return;
+        settings().edit().putLong("failure_asked", end.getTimestamp()).apply();
+        dialog(R.string.report).setMessage(R.string.report_failure)
+            .setPositiveButton(R.string.report, (shown, at) -> report())
+            .setNegativeButton(R.string.report_no, null).show();
+    }
+
+    private void tell(int words) {
+        dialog(R.string.report).setMessage(words).setPositiveButton(android.R.string.ok, null).show();
+    }
+
+    private void openIssue(Uri issue) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, issue));
+        } catch (ActivityNotFoundException e) {
+            tell(R.string.report_no_browser);
+        }
+    }
+
+    // A problem put in the player's words: opened on GitHub with the log and
+    // the rest, or shared as a file.
+    private void report() {
+        // The dialog's own look, not the launcher's.
+        final Context look = dialog(R.string.report).getContext();
+        final EditText title = new EditText(look);
+        title.setHint(R.string.report_title);
+        title.setSingleLine(true);
+        final EditText said = new EditText(look);
+        said.setHint(R.string.report_said);
+        said.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        for (EditText field : new EditText[] {title, said}) {
+            field.setImeOptions(EditorInfo.IME_FLAG_NO_EXTRACT_UI);   // the form stays in sight
+        }
+        final TextView note = new TextView(look);
+        note.setText(R.string.report_note);
+        final LinearLayout form = new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        final int side = Math.round(22 * getResources().getDisplayMetrics().density);
+        form.setPadding(side, side / 3, side, 0);
+        form.addView(title);
+        form.addView(said);
+        form.addView(note);
+        final ScrollView scroll = new ScrollView(this);
+        scroll.addView(form);
+        final String data = "- Data: " + states().replace("\n", "; ") + "\n- Language: " + chosenLanguage() + "\n";
+        dialog(R.string.report).setView(scroll)
+            .setPositiveButton(R.string.report_open, (shown, at) -> {
+                final String words = said.getText().toString().trim();
+                final String name = title.getText().toString().trim();
+                openIssue(Report.write(this, name.isEmpty() ? getString(R.string.report_untitled) : name, words, data,
+                                       Report.save(this, words, data)));
+            })
+            .setNeutralButton(R.string.report_share, (shown, at) -> {
+                final String words = title.getText().toString().trim() + "\n" + said.getText().toString().trim();
+                final Report.Saved saved = Report.save(this, words.trim(), data);
+                if (saved == null) {
+                    tell(R.string.report_unsaved);
+                    return;
+                }
+                final Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain")
+                    .putExtra(Intent.EXTRA_STREAM, saved.uri).putExtra(Intent.EXTRA_SUBJECT, saved.name)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                send.setClipData(ClipData.newRawUri(saved.name, saved.uri));
+                startActivity(Intent.createChooser(send, getString(R.string.report_share)));
+            })
+            .setNegativeButton(android.R.string.cancel, null).show();
     }
 
     // What to copy and where, over how the data stands now.
     private void guide() {
         final String text = DataFolder.guide(this);
-        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle(R.string.how_to_copy)
+        dialog(R.string.how_to_copy)
             .setMessage(DataFolder.allowed(this) ? states() + "\n\n" + text : text)
             .setPositiveButton(android.R.string.ok, null)
             .show();
-    }
-
-    private int dp(float value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
-    }
-
-    // A game to choose: its icon over its name.
-    private LinearLayout card(int name, String which) {
-        final LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setGravity(Gravity.CENTER);
-        card.setPadding(dp(20), dp(16), dp(20), dp(14));
-        final GradientDrawable plate = new GradientDrawable();
-        plate.setColor(Color.rgb(33, 26, 18));
-        plate.setStroke(dp(1), Color.rgb(182, 154, 98));
-        plate.setCornerRadius(dp(10));
-        card.setBackground(new RippleDrawable(ColorStateList.valueOf(0x66FFD673), plate, null));
-        final ImageView icon = new ImageView(this);
-        icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        card.addView(icon, new LinearLayout.LayoutParams(dp(96), dp(96)));
-        final TextView words = new TextView(this);
-        words.setText(name);
-        words.setTextColor(Color.rgb(230, 200, 120));
-        words.setTextSize(18);
-        words.setGravity(Gravity.CENTER);
-        words.setPadding(0, dp(10), 0, 0);
-        card.addView(words);
-        card.setContentDescription(getString(name));
-        card.setFocusable(true);
-        card.setVisibility(View.GONE);
-        card.setOnClickListener(v -> begin(which));
-        return card;
     }
 
     // Plays a game whose data is there, once that has been checked.
@@ -254,73 +371,30 @@ public class CopyActivity extends Activity {
     }
 
     private void build() {
-        layout = new LinearLayout(this);
-        layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setGravity(Gravity.CENTER);
-        layout.setBackgroundColor(Color.BLACK);
-        layout.setPadding(96, 0, 96, 0);
-        status = new TextView(this);
-        status.setTextColor(Color.rgb(230, 200, 120));
-        status.setTextSize(18);
-        status.setGravity(Gravity.CENTER);
-        bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        bar.setMax(1000);
-        bar.setVisibility(View.GONE);
-        allow = new Button(this);
-        allow.setText(R.string.allow_storage);
-        allow.setOnClickListener(v -> ask());
-        choose = new Button(this);
-        choose.setText(R.string.choose_folder);
-        choose.setOnClickListener(v -> {
-            Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
-            startActivityForResult(pick, kChooseFolder);
-        });
-        play = new Button(this);
-        play.setText(R.string.play_anyway);
-        play.setOnClickListener(v -> {
+        view = new LauncherView(this, Report.version());
+        allow = view.addAction(R.string.allow_storage, v -> ask());
+        choose = view.addAction(R.string.choose_folder, v ->
+            startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), kChooseFolder));
+        play = view.addAction(R.string.play_anyway, v -> {
             settings().edit().putBoolean("own_copy", true).apply();
             play();
         });
-        help = new Button(this);
-        help.setText(R.string.how_to_copy);
-        help.setOnClickListener(v -> guide());
-        kings = card(R.string.game_kings, DataFolder.kKings);
-        conquerors = card(R.string.game_conquerors, DataFolder.kConquerors);
-        LinearLayout games = new LinearLayout(this);
-        games.setGravity(Gravity.CENTER);
-        for (LinearLayout card : new LinearLayout[] {kings, conquerors}) {
-            LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(
-                dp(220), LinearLayout.LayoutParams.WRAP_CONTENT);
-            place.setMargins(dp(12), dp(20), dp(12), dp(16));
-            games.addView(card, place);
-        }
-        layout.addView(status);
-        layout.addView(bar, new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        layout.addView(games);
-        LinearLayout buttons = new LinearLayout(this);
-        buttons.setGravity(Gravity.CENTER);
-        buttons.addView(allow);
-        buttons.addView(choose);
-        buttons.addView(play);
-        buttons.addView(help);
-        layout.addView(buttons);
-        setContentView(layout);
-        layout.setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+        language = view.addTool(v -> chooseLanguage());
+        language.setText(getString(R.string.language, languageName(chosenLanguage())));
+        view.addTool(v -> guide()).setText(R.string.how_to_copy);
+        view.addTool(v -> report()).setText(R.string.report);
+        setContentView(view);
+        view.setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
             | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
     }
 
     // The words, and the buttons beneath them; `ask` offers the way to the
     // shared folder, `playable` to play with the app's own copy.
     private void show(String text, boolean ask, boolean playable) {
-        status.setText(text);
-        bar.setVisibility(View.GONE);
+        view.words(text);
         allow.setVisibility(ask ? View.VISIBLE : View.GONE);
         choose.setVisibility(playable ? View.GONE : View.VISIBLE);
         play.setVisibility(playable ? View.VISIBLE : View.GONE);
-        help.setVisibility(View.VISIBLE);
-        kings.setVisibility(View.GONE);
-        conquerors.setVisibility(View.GONE);
     }
 
     @Override
@@ -354,15 +428,7 @@ public class CopyActivity extends Activity {
     // Works on a thread of its own, then plays, or says what went wrong.
     private void start(Work work) {
         working = true;
-        allow.setVisibility(View.GONE);
-        choose.setVisibility(View.GONE);
-        play.setVisibility(View.GONE);
-        help.setVisibility(View.GONE);
-        kings.setVisibility(View.GONE);
-        conquerors.setVisibility(View.GONE);
-        bar.setVisibility(View.VISIBLE);
-        bar.setProgress(0);
-        status.setText(R.string.reading);
+        view.progress(getString(R.string.reading), 0);
         new Thread(() -> {
             try {
                 work.run();
@@ -536,8 +602,7 @@ public class CopyActivity extends Activity {
             shown = permille;
             final long mb = done >> 20, all = total >> 20;
             runOnUiThread(() -> {
-                bar.setProgress(permille);
-                status.setText(getString(words, mb, all));
+                view.progress(getString(words, mb, all), permille);
             });
         }
     }

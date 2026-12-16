@@ -9,6 +9,13 @@ plugins {
 def repoRoot = file("$rootDir/..")
 def dataVersion = (new File(repoRoot, 'tools/data/prepare_data.py').text =~ /(?m)^STAMP_VERSION = (\d+)/)[0][1]
 
+def commit = ''
+try {
+    commit = providers.exec { commandLine 'git', '-C', repoRoot.path, 'rev-parse', '--short', 'HEAD' }.standardOutput.asText.get().trim()
+} catch (Exception ignored) {
+    logger.warn('No git here: the app will not name the commit it was built from.')
+}
+
 // Signed with the release key when one is given -- GitHub's build passes it in
 // OPENAOK_KEYSTORE and its passwords; a machine of one's own can name it in
 // ~/.gradle/gradle.properties as openaok.keystore and so on -- and otherwise
@@ -29,6 +36,8 @@ android {
         versionCode((int) (System.currentTimeMillis() / 60000L))
         versionName(System.getenv('OPENAOK_VERSION') ?: 'dev')
         buildConfigField 'int', 'DATA_VERSION', dataVersion
+        // The source it was built from, for a player's report.
+        buildConfigField 'String', 'COMMIT', "\"$commit\""
         externalNativeBuild {
             cmake {
                 arguments '-DANDROID_STL=c++_static'

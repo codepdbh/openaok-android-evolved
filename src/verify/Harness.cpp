@@ -160,6 +160,8 @@ int Run(int ticks) {
     if (runs("editor")) ok &= CheckEditor();
     if (runs("conquerors")) ok &= CheckConquerors();
     if (runs("conquerorscampaigns")) ok &= CheckConquerorsCampaigns();
+    if (runs("history")) ok &= CheckHistory();
+    if (runs("language")) ok &= CheckLanguage();
     return ok ? 0 : 3;
 }
 

@@ -22,7 +22,29 @@
     <string name="state_incomplete">la copia en %1$s está incompleta</string>
     <string name="state_version">sus datos son de la versión %1$d y hace falta la %2$d</string>
     <string name="guide_file">LEEME.txt</string>
-    <string name="guide">QUÉ COPIAR Y DÓNDE\n\n1. En el ordenador, prepara los datos con tu propia copia del juego (los pasos están en el README del proyecto). El juego instalado o el CD, copiados tal cual, no sirven.\n\n2. Copia en la memoria interna del teléfono:\n\nThe Age of Kings\n- Todo lo que hay dentro de %1$s\n- En la carpeta %2$s\n\nThe Conquerors\n- Todo lo que hay dentro de %3$s\n- En la carpeta %4$s\n\n3. Abre la app. La primera vez comprueba todos los archivos.\n\nASÍ DEBE QUEDAR\n\naokandroidevolved\n- assets, build, fonts, original_game_1999\n- manifest.txt, version.txt, icon.png\n- aoc\n    - assets, build, fonts, original_game_1999\n    - manifest.txt, version.txt, icon.png, edition.txt\n\nTEN EN CUENTA\n\n- Cada juego funciona sin el otro. Con los dos, la app pregunta a cuál jugar.\n- No mezcles sus archivos: los de The Conquerors van siempre dentro de aoc.\n- Las partidas se guardan en SaveGame y en aoc/SaveGame. No borres esas carpetas al actualizar los datos.\n- Si falta icon.png, el juego funciona, pero se muestra sin su icono.</string>
+    <string name="guide">QUÉ COPIAR Y DÓNDE\n\n1. En el ordenador, prepara los datos con tu propia copia del juego (los pasos están en el README del proyecto). El juego instalado o el CD, copiados tal cual, no sirven.\n\n2. Copia en la memoria interna del teléfono:\n\nThe Age of Kings\n- Todo lo que hay dentro de %1$s\n- En la carpeta %2$s\n\nThe Conquerors\n- Todo lo que hay dentro de %3$s\n- En la carpeta %4$s\n\n3. Abre la app. La primera vez comprueba todos los archivos.\n\nASÍ DEBE QUEDAR\n\naokandroidevolved\n- assets, build, fonts, original_game_1999\n- manifest.txt, version.txt, icon.png, art.png\n- aoc\n    - assets, build, fonts, original_game_1999\n    - manifest.txt, version.txt, icon.png, art.png, edition.txt\n\nTEN EN CUENTA\n\n- Cada juego funciona sin el otro. Con los dos, la app pregunta a cuál jugar.\n- No mezcles sus archivos: los de The Conquerors van siempre dentro de aoc.\n- Las partidas se guardan en SaveGame y en aoc/SaveGame. No borres esas carpetas al actualizar los datos.\n- Para tener más idiomas, añádelos en el ordenador con tools/evolved/add_language.py. Quedan en la carpeta languages de cada juego.\n- Si faltan icon.png o art.png, el juego funciona, pero se muestra sin su icono o su imagen.</string>
+    <string name="language">Idioma: %1$s</string>
+    <string name="language_title">Idioma de la app y de los juegos</string>
+
+    <string name="language_only">%1$s (solo %2$s)</string>
+    <string name="language_app">la app</string>
+    <string name="language_add">Añadir un idioma</string>
+    <string name="language_how">La app está en español e inglés. Los juegos salen en los idiomas que tengan sus datos.\n\nPara añadir otro a los juegos necesitas una copia del juego en ese idioma. En el ordenador, ejecuta:\n\npython tools/evolved/add_language.py CARPETA\n\ny copia los datos al teléfono otra vez. Basta con los archivos language.dll y language_x1.dll de esa copia. Con el juego completo se añaden también las voces.</string>
+    <string name="state_ready_line">Lista para jugar</string>
+    <string name="last_saved">Última partida guardada: %1$s</string>
+    <string name="report">Informar de un problema</string>
+    <string name="report_title">Título breve</string>
+    <string name="report_said">Qué pasó y qué estabas haciendo</string>
+    <string name="report_open">Abrir en GitHub</string>
+    <string name="report_untitled">Problema en Android</string>
+    <string name="report_share">Compartir registro</string>
+    <string name="report_unsaved">No se pudo guardar el registro en el teléfono.</string>
+    <string name="report_attach">El registro completo está en las Descargas del teléfono: arrastra o adjunta aquí %1$s</string>
+    <string name="report_no_browser">No hay ningún navegador para abrir GitHub. El informe está en las Descargas del teléfono.</string>
+    <string name="report_note">«Abrir en GitHub» deja el informe escrito con el modelo del teléfono, la versión de la app, el estado de los datos y el final del registro. El registro completo se guarda en Descargas, para adjuntarlo. Los informes son públicos: revísalo antes de enviarlo. Necesitas una cuenta de GitHub.\n\n«Compartir registro» lo envía por otra app, como WhatsApp o el correo.</string>
+    <string name="report_failure">La última vez, el juego se cerró por un error. ¿Quieres informar de ello?</string>
+    <string name="report_no">Ahora no</string>
+
     <string name="which_game">¿A qué quieres jugar?</string>
     <string name="game_kings">The Age of Kings</string>
     <string name="game_conquerors">The Conquerors</string>

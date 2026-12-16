@@ -29,13 +29,18 @@ public class GameActivity extends SDLActivity implements InputManager.InputDevic
     private TouchControls controls;
 
     @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(AppLanguage.in(base));
+    }
+
+    @Override
     protected String[] getLibraries() {
         return new String[] { "SDL2", "main" };
     }
 
     @Override
     protected String[] getArguments() {
-        return DataFolder.arguments(this);
+        return DataFolder.arguments(this, getIntent().getStringExtra(DataFolder.kGame));
     }
 
     @Override

@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "core/Edition.h"
+#include "core/Language.h"
 #include "hal/Audio.h"
 #include "hal/Avi.h"
 #include "hal/Indeo5.h"
@@ -67,6 +68,7 @@ std::string Find(const std::string& name) {
     std::transform(upper.begin(), upper.end(), upper.begin(),
                    [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
     const std::string candidates[] = {
+        Core::Language::File("avi/" + name + ".avi"),
         "../assets/original/avi/" + name + ".avi",
         "../assets/original/AVI/" + upper + ".AVI",
         "../original_game_1999/GAME/AVI/" + upper + ".AVI",

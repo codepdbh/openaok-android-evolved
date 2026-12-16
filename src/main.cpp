@@ -19,6 +19,7 @@
 #include "ecs/components/Worker.h"
 #include "core/Command.h"
 #include "core/CommandQueue.h"
+#include "core/Language.h"
 #include "verify/AIGame.h"
 #include "verify/Harness.h"
 
@@ -180,6 +181,8 @@ struct Launch {
     // Straight into a game, without the menus: --game, or any flag that only
     // makes sense in one.
     bool direct = false;
+    // --language CODE: in another language the data has (core/Language).
+    std::string language;
     // --widescreen: this run's frame as wide as the screen, whatever the
     // profile says (Profile::Options::widescreen).
     bool widescreen = false;
@@ -259,6 +262,8 @@ void ParseFlags(int argc, char* argv[], Launch& launch) {
         } else if (arg == "--name" && i + 1 < argc) {
             // What the interface calls the player at this machine.
             Core::Profile::Current().name = argv[++i];
+        } else if (arg == "--language" && i + 1 < argc) {
+            launch.language = argv[++i];
         } else if (arg == "--widescreen") {
             launch.widescreen = true;
         } else if (arg == "--frame-width" && i + 1 < argc) {
@@ -1797,7 +1802,8 @@ GameEnd RunEditor(HAL::Window& window, Rendering::Renderer& renderer, const Laun
 
 #ifdef __ANDROID__
 // A phone's app has no terminal: what the engine prints is sent to the system
-// log instead, a line at a time, where `adb logcat -s OpenAoK` shows it.
+// log instead, a line at a time, where `adb logcat -s OpenAoK` shows it, and to
+// the file OPENAOK_LOG names, which the launcher sends with a report.
 void PrintToLog() {
     int ends[2];
     if (pipe(ends) != 0) return;
@@ -1805,7 +1811,11 @@ void PrintToLog() {
     setvbuf(stderr, nullptr, _IONBF, 0);
     dup2(ends[1], STDOUT_FILENO);
     dup2(ends[1], STDERR_FILENO);
-    std::thread([fd = ends[0]] {
+    const char* path = std::getenv("OPENAOK_LOG");
+    std::FILE* file = path != nullptr ? std::fopen(path, "w") : nullptr;
+    std::thread([fd = ends[0], file] {
+        constexpr size_t kLongest = 4u << 20;   // bytes: a game left on all day
+        size_t written = 0;
         std::string line;
         char chunk[512];
         ssize_t got = 0;
@@ -1813,6 +1823,15 @@ void PrintToLog() {
             for (ssize_t i = 0; i < got; ++i) {
                 if (chunk[i] != '\n') { line += chunk[i]; continue; }
                 __android_log_write(ANDROID_LOG_INFO, "OpenAoK", line.c_str());
+                if (file != nullptr && written < kLongest && line.rfind("[Perf]", 0) != 0) {
+                    char at[16];
+                    const std::time_t now = std::time(nullptr);
+                    std::tm when{};
+                    std::strftime(at, sizeof at, "%H:%M:%S ", localtime_r(&now, &when));
+                    written += line.size() + 10;
+                    std::fprintf(file, "%s%s\n", at, line.c_str());
+                    std::fflush(file);   // kept whatever ends the game
+                }
                 line.clear();
             }
         }
@@ -1885,6 +1904,9 @@ int main(int argc, char* argv[]) {
     launch.window.fullscreen = true;
     ParseFlags(argc, argv, launch);
     g_script.clicks = launch.clicks;
+    if (!launch.language.empty() && !Core::Language::Use(launch.language)) {
+        std::cerr << "[App] --language " << launch.language << ": not in the data" << std::endl;
+    }
 
     // A network game from the command line: the lobby first, until everyone
     // is seated.

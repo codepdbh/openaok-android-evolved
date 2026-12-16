@@ -479,6 +479,9 @@ const Effect* EffectById(int effect_id);
 const CivRules* Civ(int civ_id);
 const std::string& UnitLabel(int unit_id);
 const std::string& TechLabel(int tech_id);
+// What the interface prints for them, put in another language (core/Language).
+void NameUnit(int unit_id, const std::string& label);
+void NameTech(int tech_id, const std::string& label);
 
 // The amount of one class in an attack or armour list, or `fallback` if the
 // list has no entry for it.

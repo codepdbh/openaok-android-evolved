@@ -22,6 +22,12 @@ The Conquerors is prepared from an installed copy instead, by
 `tools/evolved/prepare_conquerors.py`, into a folder of its own laid out the
 same way. Its `edition.txt` says which game it is (`Core::Edition`).
 
+Other languages go in `languages/CODE/` beside `assets/`, made by
+`tools/evolved/add_language.py` from a copy of the game in that language: its
+strings, the names the tables hold as text, and the spoken and written files
+that differ. `--language CODE` plays in one (`Core::Language`). They hold no
+figure of the game.
+
 | Path | Holds | Needed |
 |---|---|---|
 | `GAME/EMPIRES2.CAB` | The installed game: the DRS archives, campaigns, scenarios, sounds, taunts, the History screen's texts | yes |

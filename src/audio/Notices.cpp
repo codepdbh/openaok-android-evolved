@@ -8,6 +8,7 @@
 #include "audio/InterfaceSounds.h"
 #include "audio/SoundTable.h"
 #include "core/ConfigManager.h"
+#include "core/Language.h"
 #include "core/Profile.h"
 #include "ecs/Diplomacy.h"
 #include "ecs/Players.h"
@@ -50,15 +51,12 @@ void PlayScenarioSound(const std::string& name) {
     std::string file = name;
     std::transform(file.begin(), file.end(), file.begin(),
                    [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-    HAL::Audio::PlayNarration(g_scenario_sounds + file + ".mp3");
+    const std::string own = Core::Language::File("scenario/" + file + ".mp3");
+    HAL::Audio::PlayNarration(own.empty() ? g_scenario_sounds + file + ".mp3" : own);
 }
 
-} // namespace
-
-void SetTauntFolder(const std::string& folder) {
-    g_scenario_sounds =
-        (std::filesystem::path(folder).parent_path() / "Sound" / "scenario").string() + "/";
-    for (auto& path : g_taunts) path.clear();
+// The taunts in a folder, each over any of its number before.
+void AddTaunts(const std::string& folder) {
     std::error_code error;
     for (const auto& entry : std::filesystem::directory_iterator(folder, error)) {
         const std::string name = entry.path().filename().string();
@@ -69,6 +67,17 @@ void SetTauntFolder(const std::string& folder) {
         const int number = (name[0] - '0') * 10 + (name[1] - '0');
         if (number >= 1 && number <= ECS::Chat::kTaunts) g_taunts[number] = entry.path().string();
     }
+}
+
+} // namespace
+
+void SetTauntFolder(const std::string& folder) {
+    g_scenario_sounds =
+        (std::filesystem::path(folder).parent_path() / "Sound" / "scenario").string() + "/";
+    for (auto& path : g_taunts) path.clear();
+    AddTaunts(folder);
+    const std::string own = Core::Language::File("taunt");
+    if (!own.empty()) AddTaunts(own);
 }
 
 void Reset() {

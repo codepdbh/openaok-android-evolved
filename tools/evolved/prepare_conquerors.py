@@ -10,10 +10,12 @@ joined into one of each, and the tables tools/data extracts from them.
 
 The fonts are not part of an installed game: they come from the first game's
 data (--fonts, build/OpenAoK-data by default). That data is given its game's
-icon here when it has none; nothing else of it changes.
+icon, the picture of its menu and the name of its language here when it has
+none; nothing else of it changes. Languages added before (add_language.py) are kept.
 """
 
 import argparse
+import json
 import os
 from pathlib import Path
 import shutil
@@ -22,6 +24,9 @@ import subprocess
 import sys
 import zlib
 
+from add_language import mark_language
+from data_folder import update_manifest
+from game_art import NAME as ART, add_art
 from game_icon import add_icon
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -224,6 +229,38 @@ def add_icons(game, kings, out):
             print(f"  warning: no icon for {folder.name}: {error}")
 
 
+def add_pictures(kings, out):
+    """The picture of each game's main menu, for the same question."""
+    for folder in (out, kings):
+        if not (folder / "manifest.txt").is_file() or (folder / ART).is_file():
+            continue
+        try:
+            add_art(folder)
+        except (OSError, ValueError, struct.error) as error:
+            print(f"  warning: no picture for {folder.name}: {error}")
+
+
+def mark_languages(game, kings, out):
+    """The language each game's data is in. The first game's is taken to be the
+    installed one's only when their text is the same."""
+    dll = need(game, "language.dll")
+    mark_language(out, dll)
+    if not (kings / "manifest.txt").is_file() or (kings / "language.txt").is_file():
+        return
+    ours, theirs = ((folder / "assets/extracted_data/strings.json").read_text(encoding="utf-8")
+                    for folder in (out, kings))
+    ours, theirs = json.loads(ours), json.loads(theirs)
+    same = sum(ours.get(key) == text for key, text in theirs.items())
+    if same > len(theirs) * 0.9:
+        mark_language(kings, dll)
+
+
+def keep_languages(old, out):
+    if (old / "languages").is_dir():
+        shutil.copytree(old / "languages", out / "languages")
+        update_manifest(out, [p.relative_to(out).as_posix() for p in (out / "languages").rglob("*") if p.is_file()])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--game", type=Path, default=ROOT / "aoe")
@@ -238,6 +275,9 @@ if __name__ == "__main__":
     extract(options.game, partial)
     count = finish(options.fonts, partial)
     add_icons(options.game, options.fonts, partial)
+    add_pictures(options.fonts, partial)
+    mark_languages(options.game, options.fonts, partial)
+    keep_languages(target, partial)
     shutil.rmtree(target, ignore_errors=True)
     partial.rename(target)
     print(f"{target}: {count} files")
