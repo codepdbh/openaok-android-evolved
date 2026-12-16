@@ -74,6 +74,8 @@ State g;
 std::atomic<bool> g_mouse{true};
 // The order button is on: a tap on the map is a right click, not a left.
 std::atomic<bool> g_orders{false};
+// How far the left buttons reach in, in the window's pixels.
+std::atomic<int> g_covered_left{0};
 
 // Written by the game's thread, read by the system's, which shows and hides
 // the on-screen buttons by it. The match is live while its last frame is
@@ -408,6 +410,15 @@ bool Handle(const SDL_Event& event) {
     return true;
 }
 
+int CoveredLeft() {
+    const int covered = g_covered_left;
+    const Window* window = MainWindow();
+    if (covered <= 0 || window == nullptr) return 0;
+    int x = 0, y = 0;
+    window->ToGame(covered, 0, x, y);
+    return std::max(0, x);
+}
+
 } // namespace HAL::Touch
 
 #ifdef __ANDROID__
@@ -429,5 +440,10 @@ extern "C" JNIEXPORT jint JNICALL Java_org_openaok_game_TouchControls_nativeStat
 extern "C" JNIEXPORT void JNICALL Java_org_openaok_game_TouchControls_nativeOrders(
     JNIEnv*, jclass, jboolean on) {
     HAL::Touch::g_orders = on == JNI_TRUE;
+}
+
+extern "C" JNIEXPORT void JNICALL Java_org_openaok_game_TouchControls_nativeCoveredLeft(
+    JNIEnv*, jclass, jint pixels) {
+    HAL::Touch::g_covered_left = pixels;
 }
 #endif

@@ -493,6 +493,11 @@ PaletteColor GraphicCache::GetPlayerColor(int player) const {
     return palette[idx];
 }
 
+PaletteColor GraphicCache::GetRampColor(int colour) const {
+    if (colour < 0 || colour >= static_cast<int>(player_ramps.size())) return PaletteColor{255, 255, 255};
+    return GetPaletteColor(static_cast<size_t>(player_ramps[static_cast<size_t>(colour)]) + 4);
+}
+
 PaletteColor GraphicCache::GetPaletteColor(size_t index) const {
     if (palette.empty()) return PaletteColor{255, 255, 255};
     return palette[index % palette.size()];

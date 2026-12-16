@@ -45,6 +45,7 @@ import java.util.Set;
 final class TouchControls extends FrameLayout {
     private static native int nativeState();
     private static native void nativeOrders(boolean on);
+    private static native void nativeCoveredLeft(int pixels);
 
     // nativeState's bits.
     private static final int kInMatch = 1;
@@ -112,6 +113,7 @@ final class TouchControls extends FrameLayout {
     private boolean editing;
     private int insetLeft;
     private int insetRight;
+    private int coveredLeft;   // how far the left buttons reach in, pixels
 
     TouchControls(Context context) {
         super(context);
@@ -144,6 +146,7 @@ final class TouchControls extends FrameLayout {
             } catch (UnsatisfiedLinkError e) {
                 return;   // The engine's library did not load; SDLActivity says so itself.
             }
+            nativeCoveredLeft(coveredLeft);
             final boolean match = (state & kInMatch) != 0 && !editing;
             if (!match && getVisibility() == VISIBLE) {
                 // A latched Shift would follow the player into a menu.
@@ -347,6 +350,7 @@ final class TouchControls extends FrameLayout {
         final int top = top(height), bottom = bottom(height);
         final int rows = Math.max(1, (bottom - top + gap) / (size + gap));
         int left = 0, right = 0;
+        coveredLeft = 0;
         for (View button : buttons) {
             final boolean onRight = ((Action) button.getTag()).right != mirrored();
             final int at = onRight ? right++ : left++;
@@ -354,6 +358,7 @@ final class TouchControls extends FrameLayout {
             final int in = margin + (at / rows) * (size + gap);
             final int x = onRight ? width - insetRight - in - size : insetLeft + in;
             button.layout(x, y, x + size, y + size);
+            if (!onRight) coveredLeft = Math.max(coveredLeft, x + size);
         }
         // Alone, over the middle of the panel's edge, while there is something
         // to call off.

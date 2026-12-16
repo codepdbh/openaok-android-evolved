@@ -25,6 +25,11 @@ void Reset();
 // A line to show, in `colour` -- a player's own for what that player says.
 void Post(const std::string& text, SDL_Color colour = SDL_Color{255, 255, 255, 255});
 
+// The colour a scenario's line asks for with the word it starts with
+// ("<PURPLE>Bleda: ..."), which is taken off the text; `otherwise` for a line
+// without one.
+SDL_Color TakeColour(std::string& text, SDL_Color otherwise);
+
 // What a player says, "Name: words", in that player's colour.
 void Chat(const entt::registry& registry, Core::PlayerId from, const std::string& words);
 

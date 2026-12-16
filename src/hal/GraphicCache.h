@@ -200,6 +200,9 @@ public:
     // colour before it washes out.
     PaletteColor GetPlayerColor(int player) const;
 
+    // The same shade of a colour itself, 0-7 in the dat's order, whoever wears it.
+    PaletteColor GetRampColor(int colour) const;
+
     // One entry of the game's 256-colour palette. The dat stores minimap
     // colours as indexes into it rather than as RGB.
     PaletteColor GetPaletteColor(size_t index) const;

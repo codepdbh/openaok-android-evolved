@@ -23,7 +23,7 @@
 
 Fork de [OpenAoK](https://github.com/Zaydme/openaok), el motor libre escrito desde cero por Zaydme y sus colaboradores. Parte de la versión 0.7.1.
 
-> **No incluye archivos del juego.** Necesitas tu propia copia legal de *The Age of Kings* (1999).
+> **No incluye archivos del juego.** Necesitas tu propia copia legal de *The Age of Kings* (1999) y, si quieres la expansión, de *The Conquerors* (2000).
 
 ### Prioridad: Android
 
@@ -33,6 +33,7 @@ El código para Windows, macOS, Linux, iOS, Switch y web se conserva del origina
 
 ### Qué añade
 
+- **Dos juegos en una app:** *The Age of Kings* y *The Conquerors*. Si están los datos de los dos, la app pregunta a cuál quieres jugar.
 - **Botones en partida:** aldeano y militar ociosos, centro urbano, última alerta, grupos y cancelar.
 - **Órdenes con un toque:** un botón que, activado, permite dar órdenes tocando el mapa, sin mantener pulsado.
 - **Botones configurables:** elige cuáles ver, con modo zurdo y alto contraste.
@@ -44,8 +45,9 @@ El código para Windows, macOS, Linux, iOS, Switch y web se conserva del origina
 
 | | |
 |---|---|
-| ✅ Funciona | Instalación, menús y partida en mapa aleatorio, en un Galaxy S25 Ultra. |
-| 🧪 Falta probar | Cada botón por separado, campañas, guardado, multijugador, rendimiento y otros teléfonos. |
+| ✅ Funciona | Instalación, menús y partida en mapa aleatorio, en un Galaxy S25 Ultra y un Redmi Note 8 (a 60 fps al empezar la partida). |
+| 🚧 *The Conquerors* | En marcha: civilizaciones, mapas, jugadores del ordenador y campañas. En el Redmi se han probado una partida nueva, el primer escenario de Atila y el autoguardado. |
+| 🧪 Falta probar | Cada botón por separado, campañas completas, partidas largas, multijugador y otros teléfonos. |
 | 🔜 Pendiente | Usar en el juego los perfiles del [editor de controles](docs/evolved/ANDROID_BUILD.md). |
 
 Detalle en los [resultados de verificación](docs/evolved/BASELINE_TEST_RESULTS.md).
@@ -69,6 +71,14 @@ python tools/evolved/migrate_game_data.py
 ```
 
 La preparación desde el CD necesita además las herramientas que indica la [guía de Android](android/README.md).
+
+Para *The Conquerors*, copia en `aoe/` el juego instalado con la expansión y, con los datos anteriores ya preparados, ejecuta:
+
+```sh
+python tools/evolved/prepare_conquerors.py
+```
+
+Copia después el contenido de `build/OpenAoC-data` en `aokandroidevolved/aoc`, en la memoria interna del teléfono.
 
 **2. Compila, instala y copia los datos** con el teléfono conectado:
 
@@ -107,7 +117,7 @@ El motor es obra de [Zaydme y sus colaboradores](https://github.com/Zaydme/opena
 
 A fork of [OpenAoK](https://github.com/Zaydme/openaok), the open-source engine written from scratch by Zaydme and contributors. It is based on version 0.7.1.
 
-> **No game files are included.** You need your own legal copy of *The Age of Kings* (1999).
+> **No game files are included.** You need your own legal copy of *The Age of Kings* (1999) and, for the expansion, of *The Conquerors* (2000).
 
 ### Priority: Android
 
@@ -117,6 +127,7 @@ The Windows, macOS, Linux, iOS, Switch and web code is kept from the original, b
 
 ### What it adds
 
+- **Two games in one app:** *The Age of Kings* and *The Conquerors*. With the data of both in place, the app asks which one to play.
 - **In-game buttons:** idle villager and military, town center, last alert, groups and cancel.
 - **One-tap orders:** a button that, while on, lets you give orders by tapping the map, with no need to hold.
 - **Configurable buttons:** choose which ones to show, with left-handed and high-contrast modes.
@@ -128,8 +139,9 @@ The Windows, macOS, Linux, iOS, Switch and web code is kept from the original, b
 
 | | |
 |---|---|
-| ✅ Works | Installation, menus and a random map game, on a Galaxy S25 Ultra. |
-| 🧪 Not tested yet | Each button on its own, campaigns, saving, multiplayer, performance and other phones. |
+| ✅ Works | Installation, menus and a random map game, on a Galaxy S25 Ultra and a Redmi Note 8 (60 fps at the start of a game). |
+| 🚧 *The Conquerors* | Under way: civilizations, maps, computer players and campaigns. Tried on the Redmi: a new game, Attila's first scenario and the autosave. |
+| 🧪 Not tested yet | Each button on its own, whole campaigns, long games, multiplayer and other phones. |
 | 🔜 To do | Use the [controls editor](docs/evolved/ANDROID_BUILD.md)'s profiles in the game. |
 
 See the [test results](docs/evolved/BASELINE_TEST_RESULTS.md) for details (in Spanish).
@@ -153,6 +165,14 @@ python tools/evolved/migrate_game_data.py
 ```
 
 Preparing from the CD also needs the tools listed in the [Android guide](android/README.md).
+
+For *The Conquerors*, copy the installed game with the expansion into `aoe/` and, once the data above is ready, run:
+
+```sh
+python tools/evolved/prepare_conquerors.py
+```
+
+Then copy what is inside `build/OpenAoC-data` into `aokandroidevolved/aoc` on the phone's storage.
 
 **2. Build, install and copy the data** with the phone connected:
 

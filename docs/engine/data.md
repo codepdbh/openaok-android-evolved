@@ -15,8 +15,12 @@ relies on. For copying the CD in the first place, see
 
 The engine needs the files of the original Age of Kings CD (version 1.0),
 copied into `original_game_1999/` at the top of the repository: the whole CD,
-or a mounted image of it. The Conquerors expansion and the HD and Definitive
-editions use different data and are not supported.
+or a mounted image of it. The HD and Definitive editions use different data and
+are not supported.
+
+The Conquerors is prepared from an installed copy instead, by
+`tools/evolved/prepare_conquerors.py`, into a folder of its own laid out the
+same way. Its `edition.txt` says which game it is (`Core::Edition`).
 
 | Path | Holds | Needed |
 |---|---|---|

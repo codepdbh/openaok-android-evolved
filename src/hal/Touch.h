@@ -52,4 +52,8 @@ void SetMatch(bool own_selected, OnInterface on_interface);
 // edge.
 bool MouseAttached();
 
+// How far the on-screen buttons reach in from the left, in the frame's pixels;
+// 0 where there are none.
+int CoveredLeft();
+
 } // namespace HAL::Touch

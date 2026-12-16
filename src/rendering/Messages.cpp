@@ -17,6 +17,7 @@
 #include "ecs/components/Building.h"
 #include "ecs/components/Identity.h"
 #include "hal/GraphicCache.h"
+#include "hal/Touch.h"
 #include "rendering/Text.h"
 #include "rendering/UIRenderer.h"
 
@@ -80,6 +81,18 @@ constexpr int kStanceNeutral = 3025;
 constexpr int kStanceAlly = 3026;
 constexpr int kStanceEnemy = 3027;
 
+// The words a scenario's line may start with, and the colour each names in
+// the dat's order; -1 is white.
+struct ColourWord {
+    std::string_view word;
+    int colour;
+};
+constexpr ColourWord kColourWords[] = {
+    {"<BLUE>", 0}, {"<RED>", 1}, {"<GREEN>", 2}, {"<YELLOW>", 3}, {"<AQUA>", 4},
+    {"<PURPLE>", 5}, {"<GREY>", 6}, {"<ORANGE>", 7}, {"<WHITE>", -1},
+};
+constexpr SDL_Color kWhite{255, 255, 255, 255};
+
 struct Line {
     std::string text;
     SDL_Color colour;
@@ -88,6 +101,7 @@ struct Line {
 
 struct Instruction {
     std::string text;
+    SDL_Color colour = kWhite;
     uint32_t until = 0;       // SDL ticks; 0 while it stays until cleared
     bool shown = false;
 };
@@ -262,6 +276,17 @@ void Post(const std::string& text, SDL_Color colour) {
     s.review = 0;
 }
 
+SDL_Color TakeColour(std::string& text, SDL_Color otherwise) {
+    for (const ColourWord& c : kColourWords) {
+        if (text.compare(0, c.word.size(), c.word) != 0) continue;
+        text.erase(0, c.word.size());
+        if (c.colour < 0) return kWhite;
+        const HAL::PaletteColor rgb = HAL::GraphicCache::Get().GetRampColor(c.colour);
+        return SDL_Color{rgb.r, rgb.g, rgb.b, 255};
+    }
+    return otherwise;
+}
+
 void Chat(const entt::registry& registry, Core::PlayerId from, const std::string& words) {
     Post(UIRenderer::PlayerName(registry, from) + ": " + words, ColourOf(from));
 }
@@ -299,6 +324,7 @@ void Update(const entt::registry& registry, Core::PlayerId viewer) {
             case ECS::Triggers::Show::Instructions: {
                 Instruction& i = s.panels[panel];
                 i.text = line.text;
+                i.colour = TakeColour(i.text, kWhite);
                 i.shown = true;
                 i.until = line.seconds > 0 ? SDL_GetTicks() + static_cast<uint32_t>(line.seconds) * 1000u : 0;
                 break;
@@ -307,8 +333,11 @@ void Update(const entt::registry& registry, Core::PlayerId viewer) {
                 s.panels[panel] = Instruction{};
                 break;
             case ECS::Triggers::Show::Chat:
-                if (line.player == 0) Post(line.text);
-                else if (line.player == viewer) Post(line.text, ColourOf(line.player));
+                if (line.player == 0 || line.player == viewer) {
+                    std::string text = line.text;
+                    const SDL_Color colour = TakeColour(text, line.player == 0 ? kWhite : ColourOf(line.player));
+                    Post(text, colour);
+                }
                 break;
             // Use Advanced Buttons: the advanced commands turned on.
             case ECS::Triggers::Show::AdvancedButtons:
@@ -352,6 +381,8 @@ void Draw(SDL_Renderer* renderer, int win_w, int win_h, int below) {
     // layout's distances grown with them.
     const int percent = UIRenderer::TextPercent();
     auto sized = [percent](int pixels) { return (pixels * percent + 50) / 100; };
+    // Clear of the on-screen buttons down the left, where there are any.
+    const int left = sized(kLeft) + HAL::Touch::CoveredLeft();
     const int instruction_font = Text::Scaled(Text::kGeorgia10B, percent);
     const int line_font = Text::Scaled(Text::kGeorgia9B, percent);
     // The scenario's instructions, each panel's lines from its top, white
@@ -364,20 +395,19 @@ void Draw(SDL_Renderer* renderer, int win_w, int win_h, int below) {
             continue;
         }
         std::vector<std::string_view> lines;
-        Text::Wrap(instruction_font, i.text, std::min(sized(kPanelW), view.w - 2 * sized(kLeft)), lines);
+        Text::Wrap(instruction_font, i.text, std::min(sized(kPanelW), view.w - left - sized(kLeft)), lines);
         const int lh = Text::Height(instruction_font);
         const int top = view.y + sized(kPanelTop + k * kPanelPitch);
         for (size_t n = 0; n < lines.size() && static_cast<int>(n + 1) * lh <= sized(kPanelH) + lh / 2; ++n) {
-            Text::DrawOutlined(renderer, instruction_font, view.x + sized(kLeft),
+            Text::DrawOutlined(renderer, instruction_font, view.x + left,
                                top + sized(kTextInset) + static_cast<int>(n) * lh, lines[n],
-                               SDL_Color{255, 255, 255, 255}, outline);
+                               i.colour, outline);
         }
     }
     const bool reviewing = s.review > 0 && now - s.review_at < kShowMs;
     if (!reviewing) s.review = 0;
     const int top = view.y + sized(kFirstTop + kTextInset + (s.single_player ? kSinglePlayerDrop : 0));
     const int pitch = sized(kPitch);
-    const int left = sized(kLeft);
     // The newest line in the last panel and the ones before it above, as
     // many as fit; reviewing, from the line the keys have stepped back to.
     const int newest = static_cast<int>(s.lines.size()) - 1 - (reviewing ? s.review : 0);

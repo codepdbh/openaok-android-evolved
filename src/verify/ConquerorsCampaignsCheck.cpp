@@ -18,6 +18,7 @@
 #include "ecs/components/Health.h"
 #include "ecs/components/Owner.h"
 #include "physics/Grid.h"
+#include "rendering/Messages.h"
 #include "scenario/Campaign.h"
 #include "scenario/Scenario.h"
 
@@ -141,6 +142,19 @@ std::string Effects() {
     return {};
 }
 
+// The colour a scenario's line starts by naming is taken off it, and a word
+// that names none stays.
+std::string Colours() {
+    const SDL_Color own{1, 2, 3, 255};
+    std::string plain = "Bleda: hello", purple = "<PURPLE>" + plain, white = "<WHITE>" + plain, team = "<Team>" + plain;
+    if (Rendering::Messages::TakeColour(plain, own).r != own.r) return "an unmarked line lost its colour";
+    Rendering::Messages::TakeColour(purple, own);
+    if (purple != plain) return "a line's colour word is written out";
+    if (Rendering::Messages::TakeColour(white, own).r != 255 || white != plain) return "a white line is not white";
+    Rendering::Messages::TakeColour(team, own);
+    return team == plain ? "a word that is no colour was taken off" : "";
+}
+
 } // namespace
 
 // The Conquerors' four campaigns: each file there, numbered and named, and
@@ -181,6 +195,7 @@ bool CheckConquerorsCampaigns() {
         const std::string wrong = Effects();
         Core::CommandQueue::Get().PopAllCommands();
         if (verdict == "ok" && !wrong.empty()) verdict = wrong;
+        if (verdict == "ok" && !Colours().empty()) verdict = Colours();
         if (!wrong.empty()) std::fprintf(stderr, "effects: %s\n", wrong.c_str());
     }
     std::printf("conquerorscampaigns=%s scenarios=%d\n", verdict.c_str(), played);
