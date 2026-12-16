@@ -5,6 +5,7 @@
 #include "hal/SlpFile.h"
 #include "hal/stb/stb_image.h"
 #include "rendering/Text.h"
+#include "scenario/Campaign.h"
 
 #include <algorithm>
 #include <cctype>
@@ -475,9 +476,11 @@ void Compose(State& s, SDL_Renderer* r) {
 
 bool LoadShow(State& s, const Show& show) {
     const bool custom = show.campaign == 0;
+    const bool extra = show.campaign > Scenario::kConquerorsCampaigns;
+    const std::string number = std::to_string(show.campaign - (extra ? Scenario::kConquerorsCampaigns : 0));
     Look look;
     const std::string sin = custom ? show.name + ".sin"
-                                   : "backgrd" + std::to_string(show.campaign) + ".sin";
+                                   : (extra ? "xackgrd" : "backgrd") + number + ".sin";
     if (!ReadSin(Media(sin), look)) return false;
     // The palette: the .sin's own file, or the interface archive's.
     if (look.palette_id != 0) {
@@ -490,7 +493,7 @@ bool LoadShow(State& s, const Show& show) {
     if (!LoadSlp(Media(look.background), art)) return false;
     s.bak.assign(static_cast<size_t>(kW) * kH, 0);
     Stamp(art, 0, 0, 0, s.bak);
-    const std::string bln = custom ? show.name + ".bln" : "cam" + std::to_string(show.campaign) + ".bln";
+    const std::string bln = custom ? show.name + ".bln" : (extra ? "xcam" : "cam") + number + ".bln";
     if (!ReadBlend(Media(bln), s.blend)) return false;
     if (!LoadSlp(Media(show.name + ".slp"), s.slides)) return false;
     s.fade = custom ? 500 : 400;
@@ -512,7 +515,9 @@ SDL_Renderer* g_renderer = nullptr;
 
 Show OfScenario(int campaign, int scenario, bool beginning) {
     char name[32];
-    std::snprintf(name, sizeof(name), beginning ? "c%ds%d_beg" : "c%ds%d_end", campaign, scenario);
+    const bool extra = campaign > Scenario::kConquerorsCampaigns;
+    std::snprintf(name, sizeof(name), "%c%ds%d_%s", extra ? 'x' : 'c',
+                  extra ? campaign - Scenario::kConquerorsCampaigns : campaign, scenario, beginning ? "beg" : "end");
     return Show{name, campaign};
 }
 

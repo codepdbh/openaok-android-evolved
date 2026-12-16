@@ -8,6 +8,7 @@
 #include "audio/InterfaceSounds.h"
 #include "audio/Music.h"
 #include "core/ConfigManager.h"
+#include "core/Edition.h"
 #include "core/Profile.h"
 #include "core/Strings.h"
 #include "hal/Audio.h"
@@ -24,6 +25,7 @@
 #include <ctime>
 #include <filesystem>
 #include <fstream>
+#include <span>
 #include <sstream>
 #include <vector>
 
@@ -56,7 +58,8 @@ void Click() { HAL::Audio::Play(Audio::InterfaceSound::kButton2, 1.0f, 0.0f); }
 void Ask(Request::Kind kind) { S().request.kind = kind; }
 
 // ---------------------------------------------------------------------------
-// The main menu: the town of interfac.drs 50231, each sign a menu item. The
+// The main menu: the town of interfac.drs 50231 (The Conquerors' 50189, by
+// night in the snow, its frames the same), each sign a menu item. The
 // item lights when the mouse is over it -- the art's own lit frame -- and its
 // help appears on the parchment at the bottom right; Single Player opens its
 // own menu over the shop on the right.
@@ -64,8 +67,9 @@ void Ask(Request::Kind kind) { S().request.kind = kind; }
 struct MainItem {
     int label;          // LANGUAGE.DLL
     int help;
-    int frame;          // its first frame in 50231: the sign, lit, pressed, open
+    int frame;          // its first frame in the art: the sign, lit, pressed, open
     SDL_Point at;       // where the lit frames go, on the art
+    SDL_Point x1_at;    // and on The Conquerors'
     SDL_Point label_at; // the label's centre and its cell's top
 };
 
@@ -75,36 +79,56 @@ enum MainChoice : int {
 };
 
 constexpr MainItem kMainItems[kMainChoices] = {
-    {9500, 31000, 10, {306, 7}, {371, 22}},
-    {9501, 31001, 14, {258, 214}, {311, 224}},
-    {9502, 31002, 18, {268, 364}, {305, 373}},
-    {9503, 31003, 22, {0, 4}, {63, 17}},
-    {9504, 31004, 26, {194, 271}, {232, 279}},
-    {9505, 31005, 30, {100, 161}, {158, 172}},
-    {9506, 31006, 34, {97, 344}, {150, 353}},
-    {9509, 31009, 46, {0, 533}, {80, 563}},
+    {9500, 31000, 10, {306, 7}, {309, 12}, {371, 22}},
+    {9501, 31001, 14, {258, 214}, {263, 217}, {311, 224}},
+    {9502, 31002, 18, {268, 364}, {271, 367}, {305, 373}},
+    {9503, 31003, 22, {0, 4}, {0, 6}, {63, 17}},
+    {9504, 31004, 26, {194, 271}, {197, 273}, {232, 279}},
+    {9505, 31005, 30, {100, 161}, {103, 164}, {158, 172}},
+    {9506, 31006, 34, {97, 344}, {101, 347}, {150, 353}},
+    {9509, 31009, 46, {0, 533}, {5, 535}, {80, 563}},
 };
 
-constexpr uint32_t kTownArt = 50231;
-constexpr uint32_t kTownPalette = 50521;
+const HAL::GraphicAtlas* TownAtlas() {
+    return Core::Edition::Conquerors() ? HAL::GraphicCache::Get().GetInterfaceAtlas(50189, 50589)
+                                       : HAL::GraphicCache::Get().GetInterfaceAtlas(50231, 50521);
+}
+const SDL_Point& SignPlace(const MainItem& item) {
+    return Core::Edition::Conquerors() ? item.x1_at : item.at;
+}
 
-// The Single Player menu, top to bottom: label, help and y.
+// The Single Player menu, top to bottom: label, help, y and what it opens.
+enum class Choice { None, Conquerors, Campaigns, RandomMap, Regicide, DeathMatch, CustomCampaign, CustomScenario, Saved };
 struct SubItem {
     int label;
     int help;
     int y;
+    Choice choice = Choice::None;
 };
-constexpr SubItem kSingleItems[] = {
-    {9224, 31030, 88},    // Campaigns
-    {9226, 31031, 153},   // Random Map
-    {9228, 31032, 203},   // Regicide
-    {9227, 31033, 253},   // Death Match
-    {9229, 31034, 318},   // Custom Campaign
-    {9230, 31035, 368},   // Custom Scenario
-    {9223, 31036, 433},   // Saved Game
+constexpr SubItem kKingsItems[] = {
+    {9224, 31030, 88, Choice::Campaigns},
+    {9226, 31031, 153, Choice::RandomMap},
+    {9228, 31032, 203, Choice::Regicide},
+    {9227, 31033, 253, Choice::DeathMatch},
+    {9229, 31034, 318, Choice::CustomCampaign},
+    {9230, 31035, 368, Choice::CustomScenario},
+    {9223, 31036, 433, Choice::Saved},
+};
+constexpr SubItem kConquerorsItems[] = {
+    {9222, 31037, 78, Choice::Conquerors},
+    {9224, 31030, 126, Choice::Campaigns},
+    {9226, 31031, 182, Choice::RandomMap},
+    {9228, 31032, 230, Choice::Regicide},
+    {9227, 31033, 278, Choice::DeathMatch},
+    {9229, 31034, 334, Choice::CustomCampaign},
+    {9230, 31035, 382, Choice::CustomScenario},
+    {9223, 31036, 438, Choice::Saved},
 };
 constexpr int kSubX = 476;
 constexpr int kSubW = 260;
+// The Conquerors' longer names want wider buttons, about the same middle.
+constexpr int kConquerorsSubX = 454;
+constexpr int kConquerorsSubW = 304;
 constexpr int kSubH = 40;
 
 // The Map Editor's menu, on the same plank: Create Scenario, Edit
@@ -133,33 +157,38 @@ MainMenu& Menu() {
 
 // Whether the point is on a sign: on its lit frame's own pixels.
 int SignAt(int x, int y) {
-    const HAL::GraphicAtlas* atlas =
-        HAL::GraphicCache::Get().GetInterfaceAtlas(kTownArt, kTownPalette);
+    const HAL::GraphicAtlas* atlas = TownAtlas();
     if (atlas == nullptr) return -1;
     for (int i = 0; i < kMainChoices; ++i) {
         const MainItem& item = kMainItems[i];
         const int frame = item.frame + 1;
         if (frame >= static_cast<int>(atlas->frames.size())) continue;
         const HAL::GraphicFrame& f = atlas->frames[frame];
-        const int fx = x - (item.at.x - f.hotspot_x);
-        const int fy = y - (item.at.y - f.hotspot_y);
+        const int fx = x - (SignPlace(item).x - f.hotspot_x);
+        const int fy = y - (SignPlace(item).y - f.hotspot_y);
         if (atlas->Covers(frame, fx, fy)) return i;
     }
     return -1;
 }
 
+// The open menu's items.
+std::span<const SubItem> SubItems() {
+    if (Menu().editor_open) return kEditorItems;
+    if (Core::Edition::Conquerors()) return kConquerorsItems;
+    return kKingsItems;
+}
+
 SDL_Rect SubRect(int i) {
-    if (Menu().editor_open) return SDL_Rect{kSubX, kEditorItems[i].y, kSubW, kSubH};
-    return SDL_Rect{kSubX, kSingleItems[i].y, kSubW, kSubH};
+    if (Core::Edition::Conquerors()) return SDL_Rect{kConquerorsSubX, SubItems()[i].y, kConquerorsSubW, kSubH};
+    return SDL_Rect{kSubX, SubItems()[i].y, kSubW, kSubH};
 }
 
 bool SubEnabled(int i) {
     const MainMenu& menu = Menu();
-    if (menu.editor_open) return true;
-    switch (i) {
-    case 4: return menu.has_campaigns;
-    case 5: return menu.has_scenarios;
-    case 6: return menu.has_saves;
+    switch (SubItems()[i].choice) {
+    case Choice::CustomCampaign: return menu.has_campaigns;
+    case Choice::CustomScenario: return menu.has_scenarios;
+    case Choice::Saved: return menu.has_saves;
     default: return true;
     }
 }
@@ -167,9 +196,7 @@ bool SubEnabled(int i) {
 int SubAt(int x, int y) {
     const MainMenu& menu = Menu();
     if (!menu.single_open && !menu.editor_open) return -1;
-    const int n = menu.editor_open ? static_cast<int>(std::size(kEditorItems))
-                                   : static_cast<int>(std::size(kSingleItems));
-    for (int i = 0; i < n; ++i) {
+    for (int i = 0; i < static_cast<int>(SubItems().size()); ++i) {
         if (Hit(SubRect(i), x, y)) return i;
     }
     return -1;
@@ -195,11 +222,10 @@ void DrawMainMenu(SDL_Renderer* r) {
         else if (i == kMultiplayer && Multiplayer::MenuOpen()) frame = item.frame + 3;
         else if (i == kEditor && menu.editor_open) frame = item.frame + 3;
         if (frame >= 0) {
-            const HAL::GraphicAtlas* atlas =
-                HAL::GraphicCache::Get().GetInterfaceAtlas(kTownArt, kTownPalette);
+            const HAL::GraphicAtlas* atlas = TownAtlas();
             if (atlas != nullptr && frame < static_cast<int>(atlas->frames.size())) {
                 const HAL::GraphicFrame& f = atlas->frames[frame];
-                const SDL_Rect dst = {item.at.x - f.hotspot_x, item.at.y - f.hotspot_y,
+                const SDL_Rect dst = {SignPlace(item).x - f.hotspot_x, SignPlace(item).y - f.hotspot_y,
                                       f.rect.w, f.rect.h};
                 SDL_RenderCopy(r, atlas->base, &f.rect, &dst);
             }
@@ -212,7 +238,7 @@ void DrawMainMenu(SDL_Renderer* r) {
     int help = -1;
     if (over >= 0) help = kMainItems[over].help;
     const int sub = SubAt(S().mx, S().my);
-    if (sub >= 0) help = menu.editor_open ? kEditorItems[sub].help : kSingleItems[sub].help;
+    if (sub >= 0) help = SubItems()[sub].help;
     if (const int mp = Multiplayer::HelpAt(Pointer{S().mx, S().my, S().held}); mp >= 0) help = mp;
     if (help >= 0) {
         DrawWrapped(r, Text::kGeorgia9B, 395, 505, 372, Get(help), theme.text,
@@ -234,8 +260,8 @@ void DrawMainMenu(SDL_Renderer* r) {
                  Align::Centre);
         DrawText(r, Text::kGeorgia9B, 607, 32, Core::Profile::Current().name, theme.text,
                  theme.text_shadow, Align::Centre);
-        for (int i = 0; i < static_cast<int>(std::size(kSingleItems)); ++i) {
-            Button button{SubRect(i), Get(kSingleItems[i].label), Text::kBlackletter14,
+        for (int i = 0; i < static_cast<int>(SubItems().size()); ++i) {
+            Button button{SubRect(i), Get(SubItems()[i].label), Text::kBlackletter14,
                           SubEnabled(i)};
             State state = StateOf(button, S().mx, S().my, S().held && menu.sub_pressed == i);
             DrawButton(r, theme, button, state);
@@ -296,14 +322,15 @@ void MainMenuEvent(const SDL_Event& e) {
             else Open(Id::CampaignEditor);
         } else if (sub >= 0 && sub == menu.sub_pressed && SubEnabled(sub)) {
             Click();
-            switch (sub) {
-            case 0: Open(Id::Campaigns); break;
-            case 1: Setup::OpenSingle(0); break;
-            case 2: Setup::OpenSingle(1); break;
-            case 3: Setup::OpenSingle(2); break;
-            case 4: Open(Id::CustomCampaigns); break;
-            case 5: Open(Id::ScenarioSelect); break;
-            case 6: OpenFileList(Id::SavedGames); break;
+            switch (SubItems()[sub].choice) {
+            case Choice::Conquerors: OpenCampaigns(true); break;
+            case Choice::Campaigns: OpenCampaigns(false); break;
+            case Choice::RandomMap: Setup::OpenSingle(0); break;
+            case Choice::Regicide: Setup::OpenSingle(1); break;
+            case Choice::DeathMatch: Setup::OpenSingle(2); break;
+            case Choice::CustomCampaign: Open(Id::CustomCampaigns); break;
+            case Choice::CustomScenario: Open(Id::ScenarioSelect); break;
+            case Choice::Saved: OpenFileList(Id::SavedGames); break;
             default: break;
             }
         }
@@ -883,7 +910,7 @@ void DrawCredits(SDL_Renderer* r) {
 } // namespace
 
 void Init() {
-    Menu().theme = MakeTheme(Sin::kMainMenu, kMenuWidth, kMenuHeight);
+    Menu().theme = MakeTheme(Sin::MainMenu(), kMenuWidth, kMenuHeight);
     Campaigns::Init();
     Setup::Init();
     Multiplayer::Init();
@@ -1008,6 +1035,11 @@ void SetLoadingProgress(int percent) { S().loading = percent; }
 
 void OpenSavedGames() {
     OpenFileList(Id::SavedGames);
+}
+
+void OpenCampaigns(bool conquerors) {
+    Campaigns::ChooseBook(conquerors);
+    Open(Id::Campaigns);
 }
 
 void OpenCampaignMap(int number, bool from_main_menu) {

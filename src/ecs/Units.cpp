@@ -10,6 +10,7 @@
 #include "ecs/Combat.h"
 #include "ecs/Players.h"
 #include "ecs/Score.h"
+#include "ecs/components/Altered.h"
 #include "ecs/components/Animation.h"
 #include "ecs/components/Combat.h"
 #include "ecs/components/Monk.h"
@@ -133,7 +134,9 @@ void Become(entt::registry& registry, entt::entity unit, int unit_id) {
         anim->needs_apply = true;
     }
     if (auto* health = registry.try_get<Components::Health>(unit)) {
-        const int max_hp = rules->hp > 0 ? rules->hp : kFallbackHitPoints;
+        const auto* altered = registry.try_get<Components::Altered>(unit);
+        const int max_hp = std::max(1, (rules->hp > 0 ? rules->hp : kFallbackHitPoints) +
+                                           (altered != nullptr ? altered->hit_points : 0));
         const int was = std::max(1, health->max_hp);
         health->current_hp = std::max(1, health->current_hp * max_hp / was);
         health->max_hp = max_hp;

@@ -11,7 +11,9 @@
 // and its file name (257, "Joan_scn1.scn"). The scenarios are ordinary
 // scenario files (scenario/Scenario.h), in the order they are played. The
 // game's five: cam1 Joan of Arc, cam2 Saladin, cam3 Genghis Khan, cam4
-// Barbarossa, cam8 William Wallace (the learning campaign).
+// Barbarossa, cam8 William Wallace (the learning campaign). The Conquerors
+// adds four, .cpx files of the same shape: xcam1 Attila the Hun, xcam2 El Cid,
+// xcam3 Montezuma, xcam4 the Battles of the Conquerors.
 namespace Scenario {
 
 struct CampaignEntry {
@@ -53,9 +55,11 @@ bool ReadCampaignScenario(const std::string& path, int entry, std::vector<uint8_
 // cam8 at 35138 "1: William Wallace:Learning Campaign"):
 //   list         the campaign list's line, numbered in the menu's order
 //   scenario(i)  list + 1 + i: "1. An Unlikely Messiah"
-//   name         list + 1 + the scenario count: "Joan of Arc"
+//   name         list + 1 + the scenario count: "Joan of Arc"; The
+//                Conquerors' list + 17: "Attila the Hun"
 //   description  list + 1000: the campaign screen's text
-// All -1 for a campaign not named "camN".
+// The Conquerors' follow from 35228, as campaigns 11 to 14 of the same blocks.
+// All -1 for a campaign of neither.
 struct CampaignStrings {
     int list = -1;
     int name = -1;
@@ -63,8 +67,9 @@ struct CampaignStrings {
     int first_scenario = -1;
 };
 CampaignStrings StringsOf(const Campaign& campaign);
-// A game campaign's number -- 1 to 8 from "cam1" to "cam8" -- or 0 for any
-// other.
+// A game campaign's number -- 1 to 8 from "cam1" to "cam8", 11 to 14 from
+// "xcam1" to "xcam4" -- or 0 for any other.
+constexpr int kConquerorsCampaigns = 10;   // past this, The Conquerors'
 int CampaignNumber(const Campaign& campaign);
 // The string naming the campaign's `entry`th scenario, or -1.
 int ScenarioString(const Campaign& campaign, int entry);

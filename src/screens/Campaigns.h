@@ -39,6 +39,8 @@ using Screens::Pointer;
 void Init();
 
 // Each readies its screen; Screens::Open shows it.
+// Which book the Campaigns screen shows: The Conquerors' or The Age of Kings'.
+void ChooseBook(bool conquerors);
 void PrepareBook();
 void PrepareMap(int number, bool from_main_menu);
 void PrepareSelect();

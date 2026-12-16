@@ -234,7 +234,9 @@ const Word kCivs[] = {
 
 // Hardest 0 .. easiest 4: the lobby's order, hardest first (LANGUAGE.DLL
 // 11216-11220).
-const Word kDifficulties[] = {{"hardest", 0}, {"hard", 1}, {"moderate", 2}, {"easy", 3},
+// Montezuma's fourth scenario asks for "medium", a map size's word of the same
+// number as moderate.
+const Word kDifficulties[] = {{"hardest", 0}, {"hard", 1}, {"moderate", 2}, {"medium", 2}, {"easy", 3},
                               {"easiest", 4}};
 
 const std::string_view kMapTypeNames[kMapTypes] = {
@@ -368,7 +370,7 @@ const SNEntry kStrategic[] = {
     {"sn-maximum-fish-boat-drop-distance", -1}, {"sn-maximum-gold-drop-distance", -1},
     {"sn-maximum-stone-drop-distance", -1},
     {"sn-garrison-rams", 0}, {"sn-gather-idle-soldiers-at-center", 0},
-    {"sn-special-attack-type3", 0},
+    {"sn-special-attack-type3", 0}, {"sn-do-not-transport-from-same-zone", 0},
 };
 static_assert(sizeof(kStrategic) / sizeof(kStrategic[0]) == static_cast<size_t>(SN::COUNT));
 

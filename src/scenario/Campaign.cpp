@@ -22,6 +22,7 @@ constexpr size_t kEntryBytes = 4 + 4 + kEntryNameBytes + kEntryFileBytes;
 constexpr int kCampaignStrings = 34928;
 constexpr int kCampaignStride = 30;
 constexpr int kDescriptionOffset = 1000;
+constexpr int kConquerorsNameOffset = 17;
 
 uint32_t U32(const std::vector<uint8_t>& b, size_t at) {
     return static_cast<uint32_t>(b[at]) | (static_cast<uint32_t>(b[at + 1]) << 8) |
@@ -73,10 +74,14 @@ bool Parse(const std::vector<uint8_t>& bytes, Campaign& out, std::string* error)
     return true;
 }
 
-// The campaign's number, from the names "cam1" .. "cam8"; 0 for any other.
+// The campaign's number, from the names "cam1" .. "cam8" and "xcam1" ..
+// "xcam4"; 0 for any other.
 int Number(const Campaign& campaign) {
     std::string n = campaign.name;
     std::transform(n.begin(), n.end(), n.begin(), [](unsigned char c) { return std::tolower(c); });
+    if (n.size() == 5 && n.compare(0, 4, "xcam") == 0 && n[4] >= '1' && n[4] <= '4') {
+        return kConquerorsCampaigns + n[4] - '0';
+    }
     if (n.size() != 4 || n.compare(0, 3, "cam") != 0 || n[3] < '1' || n[3] > '9') return 0;
     return n[3] - '0';
 }
@@ -170,7 +175,8 @@ CampaignStrings StringsOf(const Campaign& campaign) {
     if (n == 0) return s;
     s.list = kCampaignStrings + kCampaignStride * (n - 1);
     s.first_scenario = s.list + 1;
-    s.name = s.list + 1 + static_cast<int>(campaign.scenarios.size());
+    s.name = n > kConquerorsCampaigns ? s.list + kConquerorsNameOffset
+                                      : s.list + 1 + static_cast<int>(campaign.scenarios.size());
     s.description = s.list + kDescriptionOffset;
     return s;
 }

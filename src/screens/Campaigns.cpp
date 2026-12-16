@@ -79,6 +79,12 @@ struct Slot {
 };
 
 constexpr uint32_t kBookLayout = 50344;
+// The Conquerors' book and maps: 53020, and 53020 + N for campaign 10 + N.
+constexpr uint32_t kConquerorsLayout = 53020;
+
+bool OfConquerors(int number) { return number > Scenario::kConquerorsCampaigns; }
+// A campaign's number among its own game's: xcam1 is 1.
+int OwnNumber(int number) { return OfConquerors(number) ? number - Scenario::kConquerorsCampaigns : number; }
 
 std::vector<Slot> ReadLayout(uint32_t id) {
     std::vector<Slot> slots;
@@ -106,7 +112,8 @@ std::vector<Slot> ReadLayout(uint32_t id) {
 }
 
 std::string CampaignPath(int number) {
-    return std::string(kCampaignDir) + "cam" + std::to_string(number) + ".cpn";
+    return std::string(kCampaignDir) + (OfConquerors(number) ? "xcam" : "cam") + std::to_string(OwnNumber(number)) +
+           (OfConquerors(number) ? ".cpx" : ".cpn");
 }
 
 std::string Player() { return Core::Profile::Current().name; }
@@ -142,7 +149,7 @@ Origin g_origin;
 // it -- its line below (LANGUAGE.DLL 34928 + 30(N - 1), font 11), and the
 // description of the one the mouse is over (that + 1000) in the box at the
 // lower left: 452x190 at (34, 354), the art shaded 47% behind the text, a
-// two-line sunken border.
+// two-line sunken border. The Conquerors' book is its own (xcam.sin, 53015).
 
 constexpr SDL_Rect kBookTitle = {25, 12, 750, 37};
 constexpr SDL_Rect kBookBox = {34, 354, 452, 190};
@@ -151,6 +158,7 @@ constexpr int kSlots = 8;
 
 struct Book {
     Theme theme;
+    bool conquerors = false;   // which game's campaigns
     std::vector<Slot> slots;
     bool present[kSlots + 1] = {};
     int pressed = 0;
@@ -171,6 +179,8 @@ int BookSlotAt(const Book& b, int x, int y) {
 }
 
 int ListString(int number) { return 34928 + 30 * (number - 1); }
+// The campaign in a slot of the book.
+int InSlot(const Book& b, int slot) { return slot + (b.conquerors ? Scenario::kConquerorsCampaigns : 0); }
 
 void DrawBook(SDL_Renderer* r, const Pointer& p) {
     Book& b = TheBook();
@@ -183,13 +193,13 @@ void DrawBook(SDL_Renderer* r, const Pointer& p) {
         const Slot& s = b.slots[static_cast<size_t>(n - 1)];
         if (!b.present[n] || s.button.x < 0) continue;
         DrawFrame(r, theme, (n == over ? 2 : 1) + 4 * (n - 1), s.button.x, s.button.y);
-        DrawPanelText(r, Text::GameFont(11), s.label, Get(ListString(n)), Align::Left, Down::Top,
+        DrawPanelText(r, Text::GameFont(11), s.label, Get(ListString(InSlot(b, n))), Align::Left, Down::Top,
                       false, SinInk(theme));
     }
     DrawShaded(r, theme, kBookBox);
     DrawSunken2(r, theme, kBookBox);
     if (over > 0) {
-        DrawPanelText(r, Text::GameFont(11), kBookBox, Get(ListString(over) + 1000), Align::Left,
+        DrawPanelText(r, Text::GameFont(11), kBookBox, Get(ListString(InSlot(b, over)) + 1000), Align::Left,
                       Down::Top, true, SinInk(theme), 0, 2);
     }
     DrawFocused(r, theme, b.back, p);
@@ -205,7 +215,7 @@ void BookEvent(const SDL_Event& e, const Pointer& p, Request& request) {
         const int slot = BookSlotAt(b, e.button.x, e.button.y);
         if (slot > 0 && slot == b.pressed) {
             Click();
-            OpenCampaignMap(slot, false);
+            OpenCampaignMap(InSlot(b, slot), false);
         } else if (Hit(b.back.rect, e.button.x, e.button.y)) {
             Click();
             Open(Id::MainMenu);
@@ -227,7 +237,7 @@ void BookEvent(const SDL_Event& e, const Pointer& p, Request& request) {
 // scenarios keep frame 2 + 4i, its faded one. A name is the scenario's line
 // of LANGUAGE.DLL, font 11, centred and wrapped in its box: black on Saladin's,
 // Barbarossa's and Wallace's maps, the parchment's colour on a black shadow
-// on the darker maps of Joan of Arc and Genghis Khan.
+// on the darker maps of Joan of Arc and Genghis Khan and on The Conquerors'.
 //
 // The title is the campaign's name (font 1, across the top), Wallace's in
 // black with "Learning Campaign" under it and the note at the lower left;
@@ -238,6 +248,10 @@ void BookEvent(const SDL_Event& e, const Pointer& p, Request& request) {
 constexpr int kLearning = 8;
 // cam<N>.sin: 50250 + N.
 constexpr uint32_t kMapSinBase = 50250;
+// xcam<N>.sin: 53120 + N.
+constexpr uint32_t kConquerorsMapSinBase = 53120;
+// The Battles of the Conquerors, each on its own: all are open from the start.
+constexpr int kBattles = 14;
 constexpr SDL_Rect kMapTitle = {25, 12, 750, 37};
 constexpr SDL_Rect kWallaceTitle = {25, 4, 750, 200};
 constexpr SDL_Rect kWallaceSubtitle = {245, 33, 300, 200};
@@ -274,7 +288,7 @@ int MapSlotAt(const Map& m, int x, int y) {
 }
 
 Ink LabelInk(int number) {
-    if (number == 1 || number == 3) return Ink{1, {0, 0, 0, 255}, {227, 212, 182, 255}};
+    if (number == 1 || number == 3 || OfConquerors(number)) return Ink{1, {0, 0, 0, 255}, {227, 212, 182, 255}};
     return kBlackInk;
 }
 
@@ -964,8 +978,6 @@ void AftermathEvent(const SDL_Event& e, const Pointer& p, Request& request) {
 } // namespace
 
 void Init() {
-    TheBook().theme = MakeTheme(Sin::kCampaigns, kMenuWidth, kMenuHeight);
-    TheBook().slots = ReadLayout(kBookLayout);
     TheSelect().theme = MakeTheme(Sin::kParchment2, kMenuWidth, kMenuHeight);
     TheMission().theme = MakeTheme(Sin::kLoading, kMenuWidth, kMenuHeight);
     TheAftermath().theme = MakeTheme(Sin::kParchment2, kMenuWidth, kMenuHeight);
@@ -973,11 +985,15 @@ void Init() {
     TheEditor().dialog = MakeTheme(Sin::kParchmentDialog, kMenuWidth, kMenuHeight, true);
 }
 
+void ChooseBook(bool conquerors) { TheBook().conquerors = conquerors; }
+
 void PrepareBook() {
     Book& b = TheBook();
+    b.theme = MakeTheme(b.conquerors ? Sin::kConquerorsCampaigns : Sin::kCampaigns, kMenuWidth, kMenuHeight);
+    b.slots = ReadLayout(b.conquerors ? kConquerorsLayout : kBookLayout);
     for (int n = 1; n <= kSlots; ++n) {
         std::error_code ec;
-        b.present[n] = std::filesystem::exists(CampaignPath(n), ec);
+        b.present[n] = std::filesystem::exists(CampaignPath(InSlot(b, n)), ec);
     }
     b.pressed = 0;
     b.back = Button{kBackButton, Get(11241), Text::GameFont(0)};
@@ -988,13 +1004,16 @@ void PrepareMap(int number, bool from_main_menu) {
     Map& m = TheMap();
     m.number = number;
     m.from_main_menu = from_main_menu;
-    m.theme = MakeTheme(kMapSinBase + static_cast<uint32_t>(number), kMenuWidth, kMenuHeight);
-    m.slots = ReadLayout(kBookLayout + static_cast<uint32_t>(number));
+    const uint32_t own = static_cast<uint32_t>(OwnNumber(number));
+    ChooseBook(OfConquerors(number));
+    m.theme = MakeTheme((OfConquerors(number) ? kConquerorsMapSinBase : kMapSinBase) + own, kMenuWidth, kMenuHeight);
+    m.slots = ReadLayout((OfConquerors(number) ? kConquerorsLayout : kBookLayout) + own);
     m.loaded = Scenario::LoadCampaign(CampaignPath(number), m.campaign);
     const int count = m.loaded ? static_cast<int>(m.campaign.scenarios.size()) : 0;
     const Scenario::Progress::Book book = Scenario::Progress::Load();
     m.shown = number == kLearning
         ? std::min(count, kLearningScenarios)
+        : number == kBattles ? count
         : std::min(count, Scenario::Progress::Unlocked(book, Player(), m.campaign.name));
     m.won.assign(static_cast<size_t>(count), false);
     for (int i = 0; i < count; ++i) {
@@ -1024,8 +1043,8 @@ void PrepareSelect() {
 
 std::vector<std::string> CustomCampaigns() {
     std::vector<std::string> out;
-    std::vector<std::string> found = FilesIn(kCampaignDir, {".cpn"});
-    const auto own = FilesIn(CampaignsDir(), {".cpn"});
+    std::vector<std::string> found = FilesIn(kCampaignDir, {".cpn", ".cpx"});
+    const auto own = FilesIn(CampaignsDir(), {".cpn", ".cpx"});
     found.insert(found.end(), own.begin(), own.end());
     for (const std::string& path : found) {
         Scenario::Campaign campaign;

@@ -58,6 +58,7 @@
 #include "ecs/components/Trader.h"
 #include "ecs/components/Transform.h"
 #include "ecs/components/Waypoints.h"
+#include "ecs/components/Altered.h"
 #include "ecs/components/Worker.h"
 #include "net/Wire.h"
 
@@ -630,6 +631,8 @@ bool Write(const ECS::Simulation& sim, std::vector<uint8_t>& out) {
     entt::snapshot snapshot{registry};
     snapshot.get<entt::entity>(archive);
     EachComponent([&]<typename T>(const char*) { snapshot.get<T>(archive); });
+    // The Conquerors' alone: The Age of Kings has no effect that alters a unit.
+    if (Core::Edition::Conquerors()) snapshot.get<C::Altered>(archive);
 
     // The context.
     const auto& ctx = registry.ctx();
@@ -746,6 +749,7 @@ bool Read(ECS::Simulation& sim, const std::vector<uint8_t>& in, std::string* err
     entt::snapshot_loader loader{registry};
     loader.get<entt::entity>(archive);
     EachComponent([&]<typename T>(const char*) { loader.get<T>(archive); });
+    if (Core::Edition::Conquerors()) loader.get<C::Altered>(archive);
 
     // The context: what Init built is the starting point; each entry is then
     // overwritten from the save.
@@ -876,6 +880,7 @@ bool ReadBytes(const std::string& path, std::vector<uint8_t>& out) {
 std::vector<std::string> Uncovered(const entt::registry& registry) {
     std::vector<entt::id_type> known;
     known.push_back(entt::type_hash<entt::entity>::value());
+    known.push_back(entt::type_hash<C::Altered>::value());
     EachComponent([&]<typename T>(const char*) { known.push_back(entt::type_hash<T>::value()); });
     std::vector<std::string> missing;
     for (auto [id, storage] : registry.storage()) {

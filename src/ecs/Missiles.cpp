@@ -84,6 +84,12 @@ void LooseOne(entt::registry& registry, entt::entity shooter, entt::entity targe
     flight.on_target = on_target;
     std::copy(std::begin(rules.attacks), std::end(rules.attacks), std::begin(flight.attacks));
     flight.attack_count = rules.attack_count;
+    if (const int added = Combat::AddedAttack(registry, shooter); added != 0) {
+        const int shown = Combat::ShownClass(flight.attacks, flight.attack_count);
+        for (int i = 0; i < flight.attack_count; ++i) {
+            if (flight.attacks[i].cls == shown) flight.attacks[i].amount = static_cast<int16_t>(flight.attacks[i].amount + added);
+        }
+    }
     flight.blast_width = rules.blast_width;
     flight.blast_level = rules.blast_level;
 
@@ -275,6 +281,7 @@ void Update(entt::registry& registry, Physics::Grid& grid, int32_t dt_ms) {
                 shooter_alive ? Combat::FightingRules(registry, flight.shooter) : nullptr;
             const R::ClassAmount* attacks = now != nullptr ? now->attacks : flight.attacks;
             const int attack_count = now != nullptr ? now->attack_count : flight.attack_count;
+            const int added = now != nullptr ? Combat::AddedAttack(registry, flight.shooter) : 0;
             for (const auto& [victim, stray] : victims) {
                 const R::UnitRules* defender = Combat::DefendingRules(registry, victim);
                 if (defender == nullptr) continue;
@@ -282,7 +289,7 @@ void Update(entt::registry& registry, Physics::Grid& grid, int32_t dt_ms) {
                 const int shooter_level = shooter_alive
                     ? Combat::LevelOf(registry, grid, flight.shooter) : victim_level;
                 hits.push_back({victim,
-                                Combat::Blow(Combat::Damage(attacks, attack_count, *defender),
+                                Combat::Blow(Combat::Damage(attacks, attack_count, *defender, added),
                                              shooter_level, victim_level, stray),
                                 flight.shooter, flight.owner});
             }

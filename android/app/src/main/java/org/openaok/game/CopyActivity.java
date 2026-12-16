@@ -317,8 +317,14 @@ public class CopyActivity extends Activity {
             this.tree = tree;
             String root = DocumentsContract.getTreeDocumentId(tree);
             final Map<String, Entry> top = children(tree, root);
-            final Entry inside = top.get(DataFolder.kPackage);
-            if (!top.containsKey("manifest.txt") && inside != null && inside.folder) root = inside.id;
+            if (!top.containsKey("manifest.txt")) {
+                for (String made : new String[] {DataFolder.kPackage, DataFolder.kConquerorsPackage}) {
+                    final Entry inside = top.get(made);
+                    if (inside == null || !inside.folder) continue;
+                    root = inside.id;
+                    break;
+                }
+            }
             walk(tree, root, "", files);
         }
 

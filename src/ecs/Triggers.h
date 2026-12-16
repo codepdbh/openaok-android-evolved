@@ -157,6 +157,9 @@ bool GateLocked(const entt::registry& registry, entt::entity gate);
 entt::entity EntityOf(const entt::registry& registry, int32_t id);
 
 // The scenario the world was built from; null for a random map game.
+// The name a Change Object Name effect gave the thing, or empty.
+std::string NameGiven(const entt::registry& registry, entt::entity entity);
+
 const Scenario::File* ScenarioOf(const entt::registry& registry);
 const State* Read(const entt::registry& registry);
 const Display* ReadDisplay(const entt::registry& registry);

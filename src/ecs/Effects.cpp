@@ -6,6 +6,7 @@
 #include "core/ConfigManager.h"
 #include "ecs/Buildings.h"
 #include "ecs/Players.h"
+#include "ecs/components/Altered.h"
 #include "ecs/components/Animation.h"
 #include "ecs/components/Building.h"
 #include "ecs/components/Health.h"
@@ -155,8 +156,9 @@ void RefreshVitals(entt::registry& registry, entt::entity entity, int old_max,
     if (auto* health = registry.try_get<Components::Health>(entity)) {
         if (now.hp != old_max) {
             const int raised = health->current_hp + (now.hp - old_max);
-            health->max_hp = now.hp;
-            health->current_hp = std::clamp(raised, health->current_hp > 0 ? 1 : 0, now.hp);
+            const auto* altered = registry.try_get<Components::Altered>(entity);
+            health->max_hp = std::max(1, now.hp + (altered != nullptr ? altered->hit_points : 0));
+            health->current_hp = std::clamp(raised, health->current_hp > 0 ? 1 : 0, health->max_hp);
         }
     }
     if (auto* sight = registry.try_get<Components::Sight>(entity)) {

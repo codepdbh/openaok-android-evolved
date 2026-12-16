@@ -280,7 +280,7 @@ void ParseFlags(int argc, char* argv[], Launch& launch) {
             }
         } else if (arg == "--menu" && i + 1 < argc) {
             // A menu screen to show: main, single, setup, options, history,
-            // multiplayer, scenarios, loading, campaigns, learn (William
+            // multiplayer, scenarios, loading, campaigns, conquerors, learn (William
             // Wallace's map, as Learn to Play opens it), campaign1 ..
             // campaign8 (a campaign's map, as the Campaigns screen opens it).
             launch.menu = argv[++i];
@@ -2006,7 +2006,8 @@ int main(int argc, char* argv[]) {
             }
             else if (m == "scenarios") Screens::Open(Screens::Id::ScenarioSelect);
             else if (m == "learn") Screens::OpenCampaignMap(8, true);
-            else if (m.rfind("campaign", 0) == 0 && m.size() == 9) Screens::OpenCampaignMap(m[8] - '0', false);
+            else if (m == "conquerors") Screens::OpenCampaigns(true);
+            else if (m.rfind("campaign", 0) == 0 && m.size() <= 10) Screens::OpenCampaignMap(std::atoi(m.c_str() + 8), false);
             else Screens::Open(Screens::Id::MainMenu);
             if (m == "single" || m == "setup" || m == "regicide" || m == "deathmatch") {
                 SDL_Event press{};

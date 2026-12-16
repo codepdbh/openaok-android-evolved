@@ -22,6 +22,8 @@
 #include "ecs/components/Garrison.h"
 #include "ecs/components/Building.h"
 #include "ecs/components/Doppelganger.h"
+#include "ecs/Combat.h"
+#include "ecs/Triggers.h"
 #include "ecs/components/Combat.h"
 #include "ecs/components/Health.h"
 #include "ecs/components/Transform.h"
@@ -2354,7 +2356,9 @@ void DrawUnitPanel(SDL_Renderer* sdl_r, ECS::Simulation& sim, int win_w, int win
         unit_id >= 0 && unit_id < static_cast<int>(base_units.size()) ? &base_units[unit_id]
                                                                       : nullptr;
 
-    const std::string& name = cfg.GetUnitName(unit_id);
+    // A scenario may have named it.
+    const std::string given = ECS::Triggers::NameGiven(registry, selected);
+    const std::string& name = given.empty() ? cfg.GetUnitName(unit_id) : given;
     if (!name.empty()) {
         Text::Draw(sdl_r, Text::kGeorgia9B, layout.name.x, layout.name.y, name, kBlack);
     }
@@ -2385,8 +2389,9 @@ void DrawUnitPanel(SDL_Renderer* sdl_r, ECS::Simulation& sim, int win_w, int win
         }
         // Attack and armour, as base and what technologies add. A tree has no
         // hit points and shows none of this.
-        const int attack = rules ? DisplayedAttack(*rules) : ui->attack;
-        const int base_attack = base ? DisplayedAttack(*base) : attack;
+        const int own_attack = rules ? DisplayedAttack(*rules) : ui->attack;
+        const int base_attack = base ? DisplayedAttack(*base) : own_attack;
+        const int attack = own_attack + ECS::Combat::AddedAttack(registry, selected);
         if (attack > 0) StatLine(sdl_r, layout, row++, kStatAttack, WithBonus(base_attack, attack));
         const int melee = rules ? MeleeArmour(*rules) : ui->melee_armour;
         const int pierce = rules ? PierceArmour(*rules) : ui->pierce_armour;

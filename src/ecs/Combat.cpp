@@ -21,6 +21,7 @@
 #include "ecs/Search.h"
 #include "ecs/VillagerJobs.h"
 #include "ecs/Turning.h"
+#include "ecs/components/Altered.h"
 #include "ecs/components/Animation.h"
 #include "ecs/components/Building.h"
 #include "ecs/components/Combat.h"
@@ -796,7 +797,7 @@ void MeleeBlast(const entt::registry& registry, const Physics::Grid& grid, entt:
         const R::UnitRules* defender = DefendingRules(registry, other);
         if (defender == nullptr) continue;
         blows.push_back({other,
-                         Blow(Damage(rules.attacks, rules.attack_count, *defender),
+                         Blow(Damage(rules.attacks, rules.attack_count, *defender, AddedAttack(registry, self)),
                               LevelOf(registry, grid, self), LevelOf(registry, grid, other),
                               false),
                          self});
@@ -846,12 +847,23 @@ const R::UnitRules* DefendingRules(const entt::registry& registry, entt::entity 
     return Players::RulesFor(registry, entity, identity->unit_id);
 }
 
-int Damage(const R::ClassAmount* attacks, int attack_count, const R::UnitRules& defender) {
+int ShownClass(const R::ClassAmount* attacks, int attack_count) {
+    constexpr int kPierce = 3, kMelee = 4;
+    return R::ClassValue(attacks, attack_count, kMelee, 0) > 0 ? kMelee : kPierce;
+}
+
+int AddedAttack(const entt::registry& registry, entt::entity entity) {
+    const auto* altered = registry.valid(entity) ? registry.try_get<Components::Altered>(entity) : nullptr;
+    return altered != nullptr ? altered->attack : 0;
+}
+
+int Damage(const R::ClassAmount* attacks, int attack_count, const R::UnitRules& defender, int added) {
+    const int shown = added != 0 ? ShownClass(attacks, attack_count) : -1;
     int total = 0;
     for (int i = 0; i < attack_count; ++i) {
         const int armour = R::ClassValue(defender.armours, defender.armour_count,
                                          attacks[i].cls, defender.base_armour);
-        total += std::max(0, attacks[i].amount - armour);
+        total += std::max(0, attacks[i].amount + (attacks[i].cls == shown ? added : 0) - armour);
     }
     return std::max(1, total);
 }
@@ -1259,7 +1271,8 @@ void Update(entt::registry& registry, Physics::Grid& grid, int32_t dt_ms) {
                     volleys.emplace_back(self, combat.target);
                 } else if (const R::UnitRules* defender = DefendingRules(registry, combat.target)) {
                     blows.push_back({combat.target,
-                                     Blow(Damage(rules->attacks, rules->attack_count, *defender),
+                                     Blow(Damage(rules->attacks, rules->attack_count, *defender,
+                                                 AddedAttack(registry, self)),
                                           LevelOf(registry, grid, self),
                                           LevelOf(registry, grid, combat.target), false),
                                      self});

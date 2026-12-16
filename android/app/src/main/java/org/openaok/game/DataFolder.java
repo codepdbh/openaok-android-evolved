@@ -32,14 +32,14 @@ import java.util.Locale;
  */
 final class DataFolder {
     static final String kName = "aokandroidevolved";
-    // The name android/package.py gives the data, found inside the folder too.
+    // The names android/package.py gives the data, found inside the folder too.
     static final String kPackage = "OpenAoK-data";
 
     // The games, as the launcher hands the chosen one to the game's activity.
     static final String kKings = "aok";
     static final String kConquerors = "aoc";
     static final String kGame = "game";
-    private static final String kConquerorsPackage = "OpenAoC-data";
+    static final String kConquerorsPackage = "OpenAoC-data";
 
     private DataFolder() {}
 

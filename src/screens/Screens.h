@@ -106,8 +106,10 @@ std::vector<std::string> FilesIn(const std::string& dir, const std::vector<std::
 // The saved games list, as the main menu's Saved Game button opens it.
 void OpenSavedGames();
 
-// A campaign's map: `number` is its file's (cam1 Joan of Arc ... cam8
-// William Wallace). From the main menu's Learn to Play its way back is the
+// The Campaigns screen: The Conquerors' own campaigns, or The Age of Kings'.
+void OpenCampaigns(bool conquerors);
+
+// A campaign's map: `number` is its own (Scenario::CampaignNumber). From the main menu's Learn to Play its way back is the
 // main menu; from the Campaigns screen, the Campaigns screen.
 void OpenCampaignMap(int number, bool from_main_menu);
 

@@ -185,6 +185,7 @@ enum class SN : uint16_t {
     MaximumGoldDropDistance, MaximumStoneDropDistance,
     // The Conquerors'.
     GarrisonRams, GatherIdleSoldiersAtCenter, SpecialAttackType3,
+    DoNotTransportFromSameZone,
     COUNT
 };
 constexpr int kStrategicNumbers = static_cast<int>(SN::COUNT);

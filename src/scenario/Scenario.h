@@ -135,6 +135,13 @@ constexpr int DisplayInstructions = 20;
 constexpr int ClearInstructions = 21;
 constexpr int FreezeUnit = 22;
 constexpr int UseAdvancedButtons = 23;
+// The Conquerors'.
+constexpr int DamageObject = 24;
+constexpr int PlaceFoundation = 25;
+constexpr int ChangeObjectName = 26;
+constexpr int ChangeObjectHitPoints = 27;
+constexpr int ChangeObjectAttack = 28;
+constexpr int StopUnit = 29;
 } // namespace EffectType
 
 // The name the scenario editor gives a condition or effect type, for logs.

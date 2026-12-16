@@ -212,8 +212,8 @@ void Layout(Menu& m) {
 
 void Init() {
     Menu& m = M();
-    m.town = MakeTheme(Sin::kMainMenu, kMenuWidth, kMenuHeight);
-    m.dialog_theme = MakeTheme(Sin::kMainDialog, kMenuWidth, kMenuHeight, true);
+    m.town = MakeTheme(Sin::MainMenu(), kMenuWidth, kMenuHeight);
+    m.dialog_theme = MakeTheme(Sin::MainDialog(), kMenuWidth, kMenuHeight, true);
     m.wait_theme = MakeTheme(Sin::kParchment3, kMenuWidth, kMenuHeight);
     std::ifstream in("../assets/extracted_data/connections.json");
     const std::string json((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());

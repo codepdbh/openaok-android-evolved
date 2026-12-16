@@ -148,6 +148,7 @@ WALKERS="$(echo "$OUTPUT" | grep '^walkers=')"
 POPULATION="$(echo "$OUTPUT" | grep '^population=')"
 STRESS="$(echo "$OUTPUT" | grep '^stress=')"
 CONQUERORS="$(echo "$OUTPUT" | grep '^conquerors=')"
+CONQUERORS_CAMPAIGNS="$(echo "$OUTPUT" | grep '^conquerorscampaigns=')"
 LANDING="$(echo "$OUTPUT" | grep '^landing=')"
 MARKET="$(echo "$OUTPUT" | grep '^market=')"
 TRADE="$(echo "$OUTPUT" | grep '^trade=')"
@@ -1243,6 +1244,18 @@ else
     echo "  $EDITOR" >&2
     STATUS=1
 fi
+
+# The Conquerors' campaigns, when the data is that game's.
+case "$CONQUERORS_CAMPAIGNS" in
+"conquerorscampaigns=ok"*)
+    echo "conquerors campaigns OK"
+    ;;
+*)
+    echo "CONQUERORS CAMPAIGNS FAILED" >&2
+    echo "  $CONQUERORS_CAMPAIGNS" >&2
+    STATUS=1
+    ;;
+esac
 
 # The Conquerors' starts and Berserks, when the data is that game's.
 if [ "$CONQUERORS" = "conquerors=ok" ]; then

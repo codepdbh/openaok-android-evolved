@@ -642,7 +642,9 @@ const char* EffectName(int type) {
         "Send Tribute", "Unlock Gate", "Lock Gate", "Activate Trigger", "Deactivate Trigger",
         "AI Script Goal", "Create Object", "Task Object", "Declare Victory", "Kill Object",
         "Remove Object", "Change View", "Unload", "Change Ownership", "Patrol",
-        "Display Instructions", "Clear Instructions", "Freeze Unit", "Use Advanced Buttons"};
+        "Display Instructions", "Clear Instructions", "Freeze Unit", "Use Advanced Buttons",
+        "Damage Object", "Place Foundation", "Change Object Name", "Change Object HP",
+        "Change Object Attack", "Stop Unit"};
     return type >= 0 && type < static_cast<int>(sizeof(kNames) / sizeof(kNames[0])) ? kNames[type]
                                                                                     : "Unknown";
 }

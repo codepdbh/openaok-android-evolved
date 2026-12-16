@@ -7,6 +7,7 @@
 #include "core/GameSetup.h"
 #include "core/Rules.h"
 #include "ecs/Allegiance.h"
+#include "core/Edition.h"
 #include "ecs/Buildings.h"
 #include "ecs/Combat.h"
 #include "ecs/Diplomacy.h"
@@ -21,6 +22,7 @@
 #include "ecs/Victory.h"
 #include "ecs/Walls.h"
 #include "ecs/Vision.h"
+#include "ecs/components/Altered.h"
 #include "ecs/components/Building.h"
 #include "ecs/components/Combat.h"
 #include "ecs/components/Garrison.h"
@@ -43,6 +45,8 @@ namespace CT = Scenario::ConditionType;
 namespace ET = Scenario::EffectType;
 
 constexpr int kUnsupportedEffect = 1000;
+// How near a thing is brought to another, from box to box, in tiles.
+const Core::Fixed32 kBrought(1);
 constexpr int kBits = 256;
 
 } // namespace
@@ -50,6 +54,7 @@ constexpr int kBits = 256;
 bool ConditionSupported(int type) {
     switch (type) {
     case CT::BringObjectToArea:
+    case CT::BringObjectToObject:
     case CT::OwnObjects:
     case CT::OwnFewerObjects:
     case CT::ObjectsInArea:
@@ -93,7 +98,14 @@ bool EffectSupported(int type) {
     case ET::Patrol:
     case ET::DisplayInstructions:
     case ET::ClearInstructions:
+    case ET::FreezeUnit:
     case ET::UseAdvancedButtons:
+    case ET::DamageObject:
+    case ET::PlaceFoundation:
+    case ET::ChangeObjectName:
+    case ET::ChangeObjectHitPoints:
+    case ET::ChangeObjectAttack:
+    case ET::StopUnit:
         return true;
     default:
         return false;
@@ -204,6 +216,12 @@ bool Holds(const entt::registry& registry, const State& state, const Run& run,
         const entt::entity e = Named(registry, state, c.unit);
         return Present(registry, e) && InArea(registry, e, c.area);
     }
+    case CT::BringObjectToObject: {
+        const entt::entity e = Named(registry, state, c.unit);
+        const entt::entity to = Named(registry, state, c.next_unit);
+        return Present(registry, e) && Present(registry, to) && registry.all_of<C::Transform>(e) &&
+               registry.all_of<C::Transform>(to) && Combat::Gap(registry, e, to) <= kBrought;
+    }
     case CT::OwnObjects:
         return Seat(c.player) &&
                CountOwned(registry, c.player, c.object, c.group, c.kind, c.area.Set() ? &c.area : nullptr) >=
@@ -295,7 +313,8 @@ bool Orderable(const entt::registry& registry, entt::entity e) {
 }
 
 // The things an effect acts on: the units it names, those of them its source
-// player owns (any owner when it names no player); or else the source
+// player owns (any owner when it names no player, and always in The
+// Conquerors, whose effects name a player they do not mean); or else the source
 // player's things in its area, through its filters -- only units, for an
 // effect that gives orders.
 std::vector<entt::entity> Affected(const entt::registry& registry, const State& state,
@@ -305,7 +324,7 @@ std::vector<entt::entity> Affected(const entt::registry& registry, const State& 
         for (int32_t id : e.units) {
             const entt::entity unit = Named(registry, state, id);
             if (!Present(registry, unit)) continue;
-            if (e.player >= 0 && OwnerOf(registry, unit) != e.player) continue;
+            if (e.player >= 0 && OwnerOf(registry, unit) != e.player && !Core::Edition::Conquerors()) continue;
             if (orders && !Orderable(registry, unit)) continue;
             out.push_back(unit);
         }
@@ -390,6 +409,31 @@ Diplomacy::Stance StanceOf(int value) {
     if (value == 0) return Diplomacy::Stance::Ally;
     if (value == 1) return Diplomacy::Stance::Neutral;
     return Diplomacy::Stance::Enemy;
+}
+
+// Its record of what triggers changed of it, begun if there is none.
+C::Altered& AlteredOf(entt::registry& registry, entt::entity e) { return registry.get_or_emplace<C::Altered>(e); }
+
+// Takes `amount` hit points off a thing, which falls with its last one; less
+// than nothing gives them.
+void Hurt(entt::registry& registry, Physics::Grid& grid, entt::entity e, int amount) {
+    auto* health = registry.try_get<C::Health>(e);
+    if (health == nullptr) return;
+    if (amount >= health->current_hp) {
+        Kill(registry, grid, e);
+        return;
+    }
+    health->current_hp -= amount;
+}
+
+// Adds to the most hit points a thing has, and as many to what it has left.
+void Strengthen(entt::registry& registry, entt::entity e, int amount) {
+    auto* health = registry.try_get<C::Health>(e);
+    if (health == nullptr) return;
+    const int most = std::max(1, health->max_hp + amount);
+    AlteredOf(registry, e).hit_points += most - health->max_hp;
+    health->max_hp = most;
+    health->current_hp = std::clamp(health->current_hp + amount, 1, most);
 }
 
 void Carry(entt::registry& registry, Physics::Grid& grid, State& state, int trigger,
@@ -523,6 +567,43 @@ void Carry(entt::registry& registry, Physics::Grid& grid, State& state, int trig
     case ET::ClearInstructions:
         Post(registry, state, Shown{.kind = Show::ClearInstructions, .player = 0, .trigger = trigger,
                                     .panel = std::max(e.panel, 0)});
+        break;
+    case ET::FreezeUnit:
+    case ET::StopUnit:
+        for (entt::entity unit : Affected(registry, state, e, true)) {
+            const Core::PlayerId owner = OwnerOf(registry, unit);
+            Orders::Execute(registry, grid, Core::StopCommand{unit, owner});
+            // Frozen, it fights nobody either.
+            auto* combat = registry.try_get<C::Combat>(unit);
+            if (e.type == ET::FreezeUnit && combat != nullptr) combat->stance = C::Stance::NoAttack;
+        }
+        break;
+    case ET::DamageObject:
+        for (entt::entity unit : Affected(registry, state, e)) {
+            if (registry.valid(unit)) Hurt(registry, grid, unit, e.amount);
+        }
+        break;
+    case ET::PlaceFoundation:
+        if (Seat(e.player) && e.location.Set() && e.object >= 0) {
+            Buildings::Place(registry, grid, e.object, static_cast<Core::PlayerId>(e.player), e.location.x,
+                             e.location.y, false);
+        }
+        break;
+    case ET::ChangeObjectName:
+        for (entt::entity unit : Affected(registry, state, e)) {
+            const Scenario::File* file = ScenarioOf(registry);
+            if (file == nullptr) break;
+            const auto& effects = file->triggers[static_cast<size_t>(trigger)].effects;
+            C::Altered& altered = AlteredOf(registry, unit);
+            altered.name_trigger = trigger;
+            altered.name_effect = static_cast<int32_t>(&e - effects.data());
+        }
+        break;
+    case ET::ChangeObjectHitPoints:
+        for (entt::entity unit : Affected(registry, state, e)) Strengthen(registry, unit, e.amount);
+        break;
+    case ET::ChangeObjectAttack:
+        for (entt::entity unit : Affected(registry, state, e)) AlteredOf(registry, unit).attack += e.amount;
         break;
     case ET::UseAdvancedButtons:
         Post(registry, state, Shown{.kind = Show::AdvancedButtons, .player = 0, .trigger = trigger});
@@ -681,6 +762,15 @@ bool GateLocked(const entt::registry& registry, entt::entity gate) {
 entt::entity EntityOf(const entt::registry& registry, int32_t id) {
     const State* state = Read(registry);
     return state != nullptr ? Named(registry, *state, id) : entt::null;
+}
+
+std::string NameGiven(const entt::registry& registry, entt::entity entity) {
+    const auto* altered = registry.try_get<C::Altered>(entity);
+    const Scenario::File* file = ScenarioOf(registry);
+    if (altered == nullptr || altered->name_trigger < 0 || file == nullptr) return {};
+    const auto& effect = file->triggers[static_cast<size_t>(altered->name_trigger)]
+                             .effects[static_cast<size_t>(altered->name_effect)];
+    return Scenario::Show(effect.message, effect.string_id);
 }
 
 const Scenario::File* ScenarioOf(const entt::registry& registry) {

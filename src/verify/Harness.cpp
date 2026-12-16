@@ -159,6 +159,7 @@ int Run(int ticks) {
     if (runs("waypoints")) ok &= CheckWaypoints();
     if (runs("editor")) ok &= CheckEditor();
     if (runs("conquerors")) ok &= CheckConquerors();
+    if (runs("conquerorscampaigns")) ok &= CheckConquerorsCampaigns();
     return ok ? 0 : 3;
 }
 

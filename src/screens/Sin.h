@@ -2,6 +2,8 @@
 #include <SDL2/SDL.h>
 #include <cstdint>
 
+#include "core/Edition.h"
+
 // A screen's look, as its .sin file in interfac.drs describes it:
 // the background art for each screen size, the palette it is drawn in, how
 // much a button darkens what is behind it, the button art, the six bevel
@@ -35,8 +37,10 @@ ScreenStyle LoadStyle(uint32_t sin_id);
 
 // The .sin files the screens use, by id.
 namespace Sin {
-constexpr uint32_t kMainMenu = 50081;        // the town, with its signs
-constexpr uint32_t kMainDialog = 50083;      // a message box over the town
+// The town, with its signs, and a message box over it: The Age of Kings', or
+// The Conquerors'.
+inline uint32_t MainMenu() { return Core::Edition::Conquerors() ? 50089 : 50081; }
+inline uint32_t MainDialog() { return Core::Edition::Conquerors() ? 50090 : 50083; }
 constexpr uint32_t kPlayerSelect = 50080;
 constexpr uint32_t kParchment = 50051;       // the game setup screens
 constexpr uint32_t kParchment2 = 50052;
@@ -58,6 +62,7 @@ constexpr uint32_t kLoading = 50060;         // scr9b, the loading screen
 constexpr uint32_t kScenario = 50057;        // the scenario's instructions
 constexpr uint32_t kEditor = 50055;          // scr5, the scenario editor
 constexpr uint32_t kCampaigns = 50267;
+constexpr uint32_t kConquerorsCampaigns = 53015;
 constexpr uint32_t kCampaignJoan = 50251;
 constexpr uint32_t kCampaignSaladin = 50252;
 constexpr uint32_t kCampaignGenghis = 50253;

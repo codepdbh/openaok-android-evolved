@@ -577,4 +577,9 @@ bool CheckEditor();
 // Center, and Berserks healing. Prints "conquerors=".
 bool CheckConquerors();
 
+// The Conquerors' campaigns, with its data: the files numbered and named, and
+// every scenario read, built whole and played a little. Prints
+// "conquerorscampaigns=".
+bool CheckConquerorsCampaigns();
+
 } // namespace Verify

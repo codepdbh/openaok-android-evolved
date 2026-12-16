@@ -11,6 +11,7 @@
 #include <thread>
 #include <vector>
 
+#include "core/Edition.h"
 #include "hal/Audio.h"
 #include "hal/Avi.h"
 #include "hal/Indeo5.h"
@@ -21,7 +22,8 @@ namespace Screens::Movies {
 namespace {
 
 // The start-up sequence, in order.
-constexpr const char* kStartup[] = {"mslogo", "eslogo", "age2"};
+const char* const kStartup[] = {"mslogo", "eslogo", "age2"};
+const char* const kConquerorsStartup[] = {"mslogo", "eslogo", "age2_x1"};
 
 // The picture is shown at twice its size.
 constexpr int kZoom = 2;
@@ -325,8 +327,10 @@ Outcome PlayStartup(HAL::Window& window, const std::string& only) {
     window.Present();
     Outcome outcome = Outcome::Finished;
     const std::vector<std::string> names =
-        only.empty() ? std::vector<std::string>(std::begin(kStartup), std::end(kStartup))
-                     : std::vector<std::string>{only};
+        !only.empty() ? std::vector<std::string>{only}
+        : Core::Edition::Conquerors()
+            ? std::vector<std::string>(std::begin(kConquerorsStartup), std::end(kConquerorsStartup))
+            : std::vector<std::string>(std::begin(kStartup), std::end(kStartup));
     for (const std::string& name : names) {
         const End end = PlayOne(window, player, name);
         if (end == End::Quit) outcome = Outcome::Quit;

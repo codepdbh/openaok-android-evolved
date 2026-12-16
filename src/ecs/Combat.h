@@ -37,9 +37,14 @@ const Core::Rules::UnitRules* FightingRules(const entt::registry& registry,
 const Core::Rules::UnitRules* DefendingRules(const entt::registry& registry,
                                              entt::entity entity);
 
-// The damage one blow of `attacks` does to `defender`.
+// The damage one blow of `attacks` does to `defender`, with `added` to the
+// attack's class the panel shows: melee, or pierce for one that only shoots.
 int Damage(const Core::Rules::ClassAmount* attacks, int attack_count,
-           const Core::Rules::UnitRules& defender);
+           const Core::Rules::UnitRules& defender, int added = 0);
+int ShownClass(const Core::Rules::ClassAmount* attacks, int attack_count);
+
+// What a scenario's triggers added to a unit's attack.
+int AddedAttack(const entt::registry& registry, entt::entity entity);
 
 // A blow's damage, all told: the classes' damage less armour (`Damage`),
 // times a quarter more struck from higher ground or a quarter less from lower,
