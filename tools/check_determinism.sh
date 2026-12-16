@@ -150,6 +150,7 @@ STRESS="$(echo "$OUTPUT" | grep '^stress=')"
 CONQUERORS="$(echo "$OUTPUT" | grep '^conquerors=')"
 HISTORY="$(echo "$OUTPUT" | grep '^history=')"
 LANGUAGE_PACK="$(echo "$OUTPUT" | grep '^language=')"
+WIDE_INT="$(echo "$OUTPUT" | grep '^wideint=')"
 CONQUERORS_CAMPAIGNS="$(echo "$OUTPUT" | grep '^conquerorscampaigns=')"
 LANDING="$(echo "$OUTPUT" | grep '^landing=')"
 MARKET="$(echo "$OUTPUT" | grep '^market=')"
@@ -1255,6 +1256,18 @@ case "$HISTORY" in
 *)
     echo "HISTORY FAILED" >&2
     echo "  $HISTORY" >&2
+    STATUS=1
+    ;;
+esac
+
+# The 128-bit integer of 32-bit builds.
+case "$WIDE_INT" in
+"wideint=ok"*)
+    echo "wideint OK"
+    ;;
+*)
+    echo "WIDEINT FAILED" >&2
+    echo "  $WIDE_INT" >&2
     STATUS=1
     ;;
 esac

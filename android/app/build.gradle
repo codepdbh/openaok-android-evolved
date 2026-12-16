@@ -23,6 +23,12 @@ try {
 def keystore = System.getenv('OPENAOK_KEYSTORE') ?: findProperty('openaok.keystore')
 def secret = { String env, String property -> System.getenv(env) ?: findProperty(property) }
 
+// The processor it is built for: arm64-v8a, or armeabi-v7a for 32-bit phones.
+// That one is experimental: it says so in its name and installs as an app of
+// its own.
+def abi = System.getenv('OPENAOK_ABI') ?: 'arm64-v8a'
+def experimental = abi != 'arm64-v8a'
+
 android {
     namespace 'org.openaok.game'
     compileSdk 36
@@ -50,8 +56,14 @@ android {
                 if (jobs) {
                     arguments "-DCMAKE_JOB_POOLS=compile=$jobs;link=1", '-DCMAKE_JOB_POOL_COMPILE=compile', '-DCMAKE_JOB_POOL_LINK=link'
                 }
-                abiFilters 'arm64-v8a'
+                abiFilters abi
             }
+        }
+        manifestPlaceholders = [appLabel: '@string/app_name']
+        if (experimental) {
+            applicationIdSuffix '.arm32'
+            versionNameSuffix '-32bit-experimental'
+            manifestPlaceholders = [appLabel: '@string/app_name_experimental']
         }
     }
 

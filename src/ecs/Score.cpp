@@ -87,8 +87,8 @@ int TimesFloat(int amount, Core::Fixed32 m) {
     int64_t mantissa = scaled / 1000;
     const int64_t rest = scaled % 1000;
     if (rest * 2 > 1000 || (rest * 2 == 1000 && (mantissa & 1) != 0)) ++mantissa;   // to nearest, ties even
-    const __int128_t product = static_cast<__int128_t>(amount) * mantissa;
-    const __int128_t whole = (product >= 0 ? product : -product) >> shift;
+    const Core::Int128 product = static_cast<Core::Int128>(amount) * mantissa;
+    const Core::Int128 whole = (product >= 0 ? product : -product) >> shift;
     return static_cast<int>(product >= 0 ? whole : -whole);
 }
 

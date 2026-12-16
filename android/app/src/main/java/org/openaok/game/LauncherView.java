@@ -135,7 +135,7 @@ final class LauncherView extends LinearLayout {
         final LinearLayout head = new LinearLayout(context);
         head.setGravity(Gravity.CENTER_VERTICAL);
         final TextView title = text(context, 21, kGold);
-        title.setText(R.string.app_name);
+        title.setText(context.getApplicationInfo().labelRes);
         title.setTypeface(Typeface.create(Typeface.SERIF, Typeface.BOLD));
         title.setLetterSpacing(0.06f);
         head.addView(title);

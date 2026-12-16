@@ -589,4 +589,7 @@ bool CheckHistory();
 // with every figure as it was. Prints "language=".
 bool CheckLanguage();
 
+// The 128-bit integer of 32-bit builds against the compiler's own.
+bool CheckWideInt();
+
 } // namespace Verify

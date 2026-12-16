@@ -162,6 +162,7 @@ int Run(int ticks) {
     if (runs("conquerorscampaigns")) ok &= CheckConquerorsCampaigns();
     if (runs("history")) ok &= CheckHistory();
     if (runs("language")) ok &= CheckLanguage();
+    if (runs("wideint")) ok &= CheckWideInt();
     return ok ? 0 : 3;
 }
 

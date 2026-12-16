@@ -106,5 +106,9 @@ It is signed with the debug key unless a release key is given: by
 `~/.gradle/gradle.properties`. `OPENAOK_VERSION` names the version shown in
 Android's settings.
 
+`OPENAOK_ABI=armeabi-v7a` builds for 32-bit ARM phones instead. That build is
+experimental and has not been run on a phone: its name says so, and it installs
+as an app of its own (`org.openaok.evolved.arm32`) beside the 64-bit one.
+
 GitHub builds the APK on every push (`.github/workflows/android.yml`) and adds
 it to the release of a version tag, signed with the project's release key.

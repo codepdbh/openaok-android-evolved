@@ -55,11 +55,17 @@ Detalle en los [resultados de verificación](docs/evolved/BASELINE_TEST_RESULTS.
 
 ### Instalar
 
-Todavía no hay un APK publicado: se compila desde el código. Necesitas:
+Descarga el APK de la [página de versiones](https://github.com/codepdbh/openaok-android-evolved/releases):
 
-- Un teléfono ARM64 con Android 10 o posterior y la depuración USB activada.
-- Python 3, Git y JDK 21.
-- Android SDK con plataforma 36, NDK 28.2.13676358 y CMake 3.31.6.
+| Archivo | Para |
+|---|---|
+| `OpenAoK-Evolved-…-arm64.apk` | Teléfonos ARM64 con Android 10 o posterior: casi todos los actuales. |
+| `OpenAoK-Evolved-…-32bit-experimental.apk` | Teléfonos ARM de 32 bits con Android 10 o posterior. **Experimental: compila, pero no se ha probado en ningún teléfono.** |
+
+El APK no incluye los juegos: prepara los datos con los pasos 1 y 2 y [cópialos a mano](#copiar-los-datos-a-mano), o compila tú mismo la app con el paso 3. Necesitas:
+
+- Python 3 y Git.
+- Solo para compilar: la depuración USB activada en el teléfono, JDK 21 y Android SDK con plataforma 36, NDK 28.2.13676358 y CMake 3.31.6.
 
 **1. Prepara *The Age of Kings*.** El resultado queda en `build/OpenAoK-data`. Elige según lo que tengas:
 
@@ -182,11 +188,17 @@ See the [test results](docs/evolved/BASELINE_TEST_RESULTS.md) for details (in Sp
 
 ### Install
 
-There is no published APK yet, so you build it from source. You need:
+Download the APK from the [releases page](https://github.com/codepdbh/openaok-android-evolved/releases):
 
-- An ARM64 phone with Android 10 or later and USB debugging turned on.
-- Python 3, Git and JDK 21.
-- The Android SDK with platform 36, NDK 28.2.13676358 and CMake 3.31.6.
+| File | For |
+|---|---|
+| `OpenAoK-Evolved-…-arm64.apk` | ARM64 phones with Android 10 or later: nearly all current ones. |
+| `OpenAoK-Evolved-…-32bit-experimental.apk` | 32-bit ARM phones with Android 10 or later. **Experimental: it builds, but it has not been tested on any phone.** |
+
+The APK does not include the games: prepare the data with steps 1 and 2 and [copy it by hand](#copying-the-data-by-hand), or build the app yourself with step 3. You need:
+
+- Python 3 and Git.
+- Only to build: USB debugging turned on in the phone, JDK 21 and the Android SDK with platform 36, NDK 28.2.13676358 and CMake 3.31.6.
 
 **1. Prepare *The Age of Kings*.** The result goes to `build/OpenAoK-data`. Choose by what you have:
 

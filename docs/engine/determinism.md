@@ -48,12 +48,12 @@ public:
 
     constexpr Fixed32 operator*(const Fixed32& other) const {
         // 128-bit intermediate product, so it cannot overflow.
-        __int128_t prod = static_cast<__int128_t>(value) * other.value;
+        Int128 prod = static_cast<Int128>(value) * other.value;
         return Fixed32(static_cast<int64_t>(prod >> FRACTIONAL_BITS), true);
     }
 
     constexpr Fixed32 operator/(const Fixed32& other) const {
-        __int128_t num = static_cast<__int128_t>(value) << FRACTIONAL_BITS;
+        Int128 num = static_cast<Int128>(value) << FRACTIONAL_BITS;
         return Fixed32(static_cast<int64_t>(num / other.value), true);
     }
     // ...
@@ -61,7 +61,9 @@ public:
 
 Adding and subtracting are plain integer sums. A product is worked out in
 128 bits and shifted back down; a quotient shifts the dividend up in 128 bits
-before dividing. Comparisons compare the raw values. `ToInt` shifts the
+before dividing. `Int128` (`src/core/Int128.h`) is the compiler's own type where it
+has one; 32-bit processors get `WideInt`, whose results are the same.
+Comparisons compare the raw values. `ToInt` shifts the
 fraction away, which rounds down. A fraction is written as integers, as in
 `Core::Fixed32(3) / Core::Fixed32(2)` for one and a half.
 

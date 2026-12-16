@@ -1,6 +1,7 @@
 #pragma once
 #include <cstdint>
 #include <compare>
+#include "core/Int128.h"
 
 namespace Core {
 
@@ -24,12 +25,12 @@ public:
     
     constexpr Fixed32 operator*(const Fixed32& other) const {
         // 128-bit intermediate product, so it cannot overflow.
-        __int128_t prod = static_cast<__int128_t>(value) * other.value;
+        Int128 prod = static_cast<Int128>(value) * other.value;
         return Fixed32(static_cast<int64_t>(prod >> FRACTIONAL_BITS), true);
     }
     
     constexpr Fixed32 operator/(const Fixed32& other) const {
-        __int128_t num = static_cast<__int128_t>(value) << FRACTIONAL_BITS;
+        Int128 num = static_cast<Int128>(value) << FRACTIONAL_BITS;
         return Fixed32(static_cast<int64_t>(num / other.value), true);
     }
 

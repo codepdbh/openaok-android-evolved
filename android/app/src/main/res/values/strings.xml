@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">OpenAoK Evolved</string>
+    <string name="app_name_experimental">OpenAoK 32-bit (experimental)</string>
 
     <string name="choose_folder">Choose folder</string>
     <string name="storage_needed">OpenAoK plays from the folder %1$s on the phone\'s storage. Allow access to all files so it can read it; your saved games will be kept there too.</string>
