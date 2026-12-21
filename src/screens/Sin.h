@@ -68,6 +68,9 @@ constexpr uint32_t kScenario = 50057;        // the scenario's instructions
 constexpr uint32_t kEditor = 50055;          // scr5, the scenario editor
 constexpr uint32_t kCampaigns = 50267;
 constexpr uint32_t kConquerorsCampaigns = 53015;
+// Galactic Battlegrounds' campaigns screen (Clone Campaigns' 1cam); its own
+// id for The Age of Kings' screen holds only a placeholder.
+constexpr uint32_t kStarWarsCampaigns = 53221;
 constexpr uint32_t kCampaignJoan = 50251;
 constexpr uint32_t kCampaignSaladin = 50252;
 constexpr uint32_t kCampaignGenghis = 50253;

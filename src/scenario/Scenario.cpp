@@ -6,6 +6,7 @@
 #include <fstream>
 #include <iterator>
 
+#include "core/Edition.h"
 #include "core/Strings.h"
 #include "hal/stb/stb_image.h"
 #include "scenario/Campaign.h"
@@ -438,7 +439,8 @@ bool ReadUnits(Bytes& in, File& file, int internal) {
         player.stone = FixedFromBits(in.U32()).ToInt();
         uint32_t* ore_goods = file.kept.slots[p - 1].ore_goods_bits;
         if (internal > 1120) ore_goods[0] = in.U32();   // ore
-        if (internal < 1150) ore_goods[1] = in.U32();   // goods
+        // Galactic Battlegrounds' files have no goods.
+        if (internal < 1150 && !Core::Edition::StarWars()) ore_goods[1] = in.U32();   // goods
         if (internal >= 1140) in.U32();                 // population limit
         if (internal > 1130 && (internal < 1140 || internal > 1150)) in.U32();
     }

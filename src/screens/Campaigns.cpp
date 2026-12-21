@@ -12,6 +12,7 @@
 #include "scenario/Campaign.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -117,6 +118,17 @@ std::string CampaignPath(int number) {
 }
 
 std::string Player() { return Core::Profile::Current().name; }
+
+// The campaigns the Custom Campaign screen lists, and its title for each:
+// Galactic Battlegrounds' menu names for its own two sets.
+List g_list = List::Own;
+int ListTitle() {
+    switch (g_list) {
+    case List::Saga: return 9222;
+    case List::Clones: return 9224;
+    default: return 11213;
+    }
+}
 
 // The difficulty the campaign maps and Custom Scenario share: 0 Hardest to
 // 4 Easiest, Easy until chosen.
@@ -489,7 +501,7 @@ void DrawCustom(SDL_Renderer* r, const Pointer& p) {
     Custom& c = TheCustom();
     const Theme& theme = TheSelect().theme;
     DrawBackground(r, theme);
-    DrawPanelText(r, Text::GameFont(1), kCustomTitle, Get(11213), Align::Centre, Down::Top, false, kBlackInk);
+    DrawPanelText(r, Text::GameFont(1), kCustomTitle, Get(ListTitle()), Align::Centre, Down::Top, false, kBlackInk);
     DrawPanelText(r, Text::GameFont(4), kCustomCampaignLabel, Get(11214), Align::Left, Down::Top, false, kBlackInk);
     DrawListBox(r, theme, c.campaigns, p.x, p.y);
     DrawPanelText(r, Text::GameFont(4), kCustomScenarioLabel, Get(9726), Align::Left, Down::Top, false, kBlackInk);
@@ -590,7 +602,7 @@ void ShowEntries(CampaignEditor& c) {
 }
 
 void ListCampaigns(CampaignEditor& c) {
-    c.file_paths = CustomCampaigns();
+    c.file_paths = CampaignsIn(List::Own);
     std::vector<std::string> names;
     for (const auto& path : c.file_paths) names.push_back(std::filesystem::path(path).stem().string());
     c.file = DropDown{kEditorFile, names, -1};
@@ -989,7 +1001,8 @@ void ChooseBook(bool conquerors) { TheBook().conquerors = conquerors; }
 
 void PrepareBook() {
     Book& b = TheBook();
-    b.theme = MakeTheme(b.conquerors ? Sin::kConquerorsCampaigns : Sin::kCampaigns, kMenuWidth, kMenuHeight);
+    b.theme = MakeTheme(Core::Edition::StarWars() ? Sin::kStarWarsCampaigns
+                        : b.conquerors ? Sin::kConquerorsCampaigns : Sin::kCampaigns, kMenuWidth, kMenuHeight);
     b.slots = ReadLayout(b.conquerors ? kConquerorsLayout : kBookLayout);
     for (int n = 1; n <= kSlots; ++n) {
         std::error_code ec;
@@ -1041,10 +1054,26 @@ void PrepareSelect() {
     s.cancel = Button{kSelectCancel, Get(4002), Text::GameFont(0)};
 }
 
-std::vector<std::string> CustomCampaigns() {
+void ChooseList(List list) { g_list = list; }
+
+std::vector<std::string> CustomCampaigns() { return CampaignsIn(g_list); }
+
+std::vector<std::string> CampaignsIn(List list) {
+    if (list != List::Own) {
+        // The game's, in the order of their names whatever their case.
+        std::vector<std::string> paths = FilesIn(kCampaignDir, {list == List::Saga ? ".cpx" : ".cp1"});
+        auto lower = [](std::string text) {
+            std::transform(text.begin(), text.end(), text.begin(), [](unsigned char c) { return std::tolower(c); });
+            return text;
+        };
+        std::sort(paths.begin(), paths.end(),
+                  [&](const std::string& a, const std::string& b) { return lower(a) < lower(b); });
+        return paths;
+    }
     std::vector<std::string> out;
-    std::vector<std::string> found = FilesIn(kCampaignDir, {".cpn", ".cpx"});
-    const auto own = FilesIn(CampaignsDir(), {".cpn", ".cpx"});
+    std::vector<std::string> found =
+        Core::Edition::StarWars() ? std::vector<std::string>{} : FilesIn(kCampaignDir, {".cpn", ".cpx"});
+    const auto own = FilesIn(CampaignsDir(), {".cpn", ".cpx", ".cp1"});
     found.insert(found.end(), own.begin(), own.end());
     for (const std::string& path : found) {
         Scenario::Campaign campaign;

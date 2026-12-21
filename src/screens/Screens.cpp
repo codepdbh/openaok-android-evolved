@@ -129,6 +129,17 @@ constexpr SubItem kConquerorsItems[] = {
     {9230, 31035, 382, Choice::CustomScenario},
     {9223, 31036, 438, Choice::Saved},
 };
+// Galactic Battlegrounds': the Saga's campaigns, then Clone Campaigns'.
+constexpr SubItem kStarWarsItems[] = {
+    {9222, 31030, 78, Choice::Campaigns},
+    {9224, 31029, 126, Choice::Conquerors},
+    {9226, 31031, 182, Choice::RandomMap},
+    {9228, 31032, 230, Choice::Regicide},
+    {9227, 31033, 278, Choice::DeathMatch},
+    {9229, 31034, 334, Choice::CustomCampaign},
+    {9230, 31035, 382, Choice::CustomScenario},
+    {9223, 31036, 438, Choice::Saved},
+};
 constexpr int kSubX = 476;
 constexpr int kSubW = 260;
 // The Conquerors' longer names want wider buttons, about the same middle.
@@ -179,12 +190,15 @@ int SignAt(int x, int y) {
 // The open menu's items.
 std::span<const SubItem> SubItems() {
     if (Menu().editor_open) return kEditorItems;
+    if (Core::Edition::StarWars()) return kStarWarsItems;
     if (Core::Edition::Conquerors()) return kConquerorsItems;
     return kKingsItems;
 }
 
 SDL_Rect SubRect(int i) {
-    if (Core::Edition::Conquerors()) return SDL_Rect{kConquerorsSubX, SubItems()[i].y, kConquerorsSubW, kSubH};
+    if (Core::Edition::Conquerors() || Core::Edition::StarWars()) {
+        return SDL_Rect{kConquerorsSubX, SubItems()[i].y, kConquerorsSubW, kSubH};
+    }
     return SDL_Rect{kSubX, SubItems()[i].y, kSubW, kSubH};
 }
 
@@ -331,12 +345,25 @@ void MainMenuEvent(const SDL_Event& e) {
         } else if (sub >= 0 && sub == menu.sub_pressed && SubEnabled(sub)) {
             Click();
             switch (SubItems()[sub].choice) {
-            case Choice::Conquerors: OpenCampaigns(true); break;
-            case Choice::Campaigns: OpenCampaigns(false); break;
+            // Galactic Battlegrounds' campaigns, its own and Clone Campaigns',
+            // are chosen from a list.
+            case Choice::Conquerors:
+            case Choice::Campaigns:
+                if (Core::Edition::StarWars()) {
+                    Campaigns::ChooseList(SubItems()[sub].choice == Choice::Conquerors ? Campaigns::List::Clones
+                                                                                       : Campaigns::List::Saga);
+                    Open(Id::CustomCampaigns);
+                } else {
+                    OpenCampaigns(SubItems()[sub].choice == Choice::Conquerors);
+                }
+                break;
             case Choice::RandomMap: Setup::OpenSingle(0); break;
             case Choice::Regicide: Setup::OpenSingle(1); break;
             case Choice::DeathMatch: Setup::OpenSingle(2); break;
-            case Choice::CustomCampaign: Open(Id::CustomCampaigns); break;
+            case Choice::CustomCampaign:
+                Campaigns::ChooseList(Campaigns::List::Own);
+                Open(Id::CustomCampaigns);
+                break;
             case Choice::CustomScenario: Open(Id::ScenarioSelect); break;
             case Choice::Saved: OpenFileList(Id::SavedGames); break;
             default: break;
@@ -928,7 +955,7 @@ void Init() {
     Files().theme = MakeTheme(Sin::kParchment, kMenuWidth, kMenuHeight);
     LoadingState().theme = MakeTheme(Sin::kParchment, kMenuWidth, kMenuHeight);
     // A custom campaign is any but the game's own five.
-    Menu().has_campaigns = !Campaigns::CustomCampaigns().empty();
+    Menu().has_campaigns = !Campaigns::CampaignsIn(Campaigns::List::Own).empty();
     Menu().has_scenarios = !FilesIn("../assets/original/Scenario", {".scn", ".scx"}).empty() ||
                            !FilesIn(ScenariosDir(), {".scn", ".scx"}).empty() ||
                            !FilesIn("../original_game_1999/GOODIES", {".scn", ".scx"}).empty();

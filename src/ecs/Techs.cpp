@@ -2,6 +2,7 @@
 
 #include "ecs/Events.h"
 
+#include "core/Edition.h"
 #include "core/GameSetup.h"
 #include "core/Rules.h"
 #include "ecs/Effects.h"
@@ -18,6 +19,15 @@ namespace R = Core::Rules;
 constexpr int kAgeTechResources[] = {R::Res::DarkAgeTech, R::Res::FeudalAgeTech,
                                      R::Res::CastleAgeTech, R::Res::ImperialAgeTech};
 constexpr int kAges = 4;
+// Galactic Battlegrounds names no age in the civ table: its four tech levels
+// are the dat's first four technologies (TECH-AGE1 to TECH-AGE4).
+constexpr int kStarWarsAgeTechs[] = {0, 1, 2, 3};
+
+// The technology that brings a player into `age`, as the game's data has it.
+int AgeTechOf(const Players::Player& player, int age) {
+    if (Core::Edition::StarWars()) return kStarWarsAgeTechs[age];
+    return Players::Resource(player, kAgeTechResources[age]).ToInt();
+}
 
 // The dat resource that shows a player what its enemies see.
 constexpr int kRevealEnemy = 183;
@@ -51,8 +61,8 @@ void Research(entt::registry& registry, Players::Player& player, int tech_id) {
     const auto* setup = registry.ctx().find<Core::GameSetup>();
     if (setup != nullptr && setup->difficulty == 0 && player.id < Core::kMaxPlayers &&
         setup->players[player.id].computer) {
-        for (int age : kAgeTechResources) {
-            if (Players::Resource(player, age).ToInt() != tech_id) continue;
+        for (int age = 0; age < kAges; ++age) {
+            if (AgeTechOf(player, age) != tech_id) continue;
             for (int r : {R::Res::Food, R::Res::Wood, R::Res::Stone, R::Res::Gold}) {
                 Players::AddResource(player, r, Core::Fixed32(kHardestAgeGift));
             }
@@ -210,7 +220,7 @@ bool Spies(int tech_id) {
 int AgeTech(const entt::registry& registry, Core::PlayerId player_id, int age) {
     const Players::Player* player = Players::Find(registry, player_id);
     if (player == nullptr || age < 0 || age >= kAges) return -1;
-    const int tech = Players::Resource(*player, kAgeTechResources[age]).ToInt();
+    const int tech = AgeTechOf(*player, age);
     return R::Tech(tech) != nullptr ? tech : -1;
 }
 

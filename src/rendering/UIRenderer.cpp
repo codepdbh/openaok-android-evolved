@@ -211,6 +211,8 @@ enum CursorFrame : int {
 
 // The top bar's food symbol, drawn over the art's own.
 constexpr uint32_t kFoodIconSlp = 53010;
+// LANGUAGE.DLL's names of the four ages, the first's at this id.
+constexpr int kAgeNames = 4201;
 
 // The little symbols the panel's numbers stand beside, in sheet 50731.
 constexpr uint32_t kStatIconSlp = 50731;
@@ -2259,9 +2261,13 @@ void DrawReadout(SDL_Renderer* sdl_r, ECS::Simulation& sim, const HudLayout& lay
 
     // The age the player is in, by its tech's label, centred between the
     // stockpiles and the buttons.
-    const int age_tech = ECS::Techs::AgeTech(registry, LocalViewer(),
-                                             ECS::Techs::Age(registry, LocalViewer()));
-    const std::string& age = Core::Rules::TechLabel(age_tech);
+    const int age_index = ECS::Techs::Age(registry, LocalViewer());
+    const int age_tech = ECS::Techs::AgeTech(registry, LocalViewer(), age_index);
+    // A first age whose tech has no label -- Galactic Battlegrounds' first
+    // tech level -- by its name among the ages' own (kAgeNames + age).
+    const std::string& age = Core::Rules::TechLabel(age_tech).empty()
+                           ? Core::Strings::Get(kAgeNames + age_index)
+                           : Core::Rules::TechLabel(age_tech);
     if (!age.empty()) {
         const int w = Text::Width(Text::kGeorgia9B, age);
         const int x = (layout.age_left + layout.age_right - w) / 2;

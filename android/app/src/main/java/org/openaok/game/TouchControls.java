@@ -55,7 +55,8 @@ final class TouchControls extends FrameLayout {
     private static final int kMaxGroups = 9;
     // Parts of the screen's height the game's own bar and panel take.
     private static final float kTopBar = 0.05f;
-    private static final float kPanel = 0.285f;
+    // Galactic Battlegrounds' panel is taller, its readouts on its top edge.
+    private static final float kPanel = BuildConfig.GALACTIC ? 0.35f : 0.285f;
     // A button's side, dp: what fits kRows of them in a column, within these.
     private static final int kRows = 5;
     private static final int kSmallest = 44;

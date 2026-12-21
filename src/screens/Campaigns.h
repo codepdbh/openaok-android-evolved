@@ -46,7 +46,14 @@ void PrepareMap(int number, bool from_main_menu);
 void PrepareSelect();
 void PrepareCustom();
 void PrepareCampaignEditor();
-// The custom campaigns: the campaign files that are none of the game's five.
+// Which campaigns the Custom Campaign screen lists: the player's own, or
+// in Galactic Battlegrounds the game's (Saga: its .cpx, Clones: Clone
+// Campaigns' .cp1), which it has no book for.
+enum class List { Own, Saga, Clones };
+void ChooseList(List list);
+// The campaigns a list shows; Own: the campaign files that are none of the
+// game's. CustomCampaigns: the chosen list's.
+std::vector<std::string> CampaignsIn(List list);
 std::vector<std::string> CustomCampaigns();
 void PrepareMission(const Scenario::File& file);
 // False when the scenario has no text for the end it came to.

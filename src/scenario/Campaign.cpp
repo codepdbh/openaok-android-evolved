@@ -1,5 +1,7 @@
 #include "scenario/Campaign.h"
 
+#include "core/Edition.h"
+
 #include "hal/Platform.h"
 
 #include <algorithm>
@@ -77,6 +79,7 @@ bool Parse(const std::vector<uint8_t>& bytes, Campaign& out, std::string* error)
 // The campaign's number, from the names "cam1" .. "cam8" and "xcam1" ..
 // "xcam4"; 0 for any other.
 int Number(const Campaign& campaign) {
+    if (Core::Edition::StarWars()) return 0;  // its campaigns have no book
     std::string n = campaign.name;
     std::transform(n.begin(), n.end(), n.begin(), [](unsigned char c) { return std::tolower(c); });
     if (n.size() == 5 && n.compare(0, 4, "xcam") == 0 && n[4] >= '1' && n[4] <= '4') {
