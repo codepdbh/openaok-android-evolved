@@ -20,3 +20,12 @@ if(MINGW)
     target_link_options(dump_dat PRIVATE -static-libgcc -static-libstdc++ -static)
 endif()
 target_link_libraries(dump_dat PRIVATE genieutils)
+
+if(WIN32)
+    add_custom_command(TARGET dump_dat POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "$<TARGET_FILE:dump_dat>"
+                "${CMAKE_BINARY_DIR}/$<TARGET_FILE_NAME:dump_dat>"
+        COMMENT "Copying dump_dat.exe to ${CMAKE_BINARY_DIR}"
+    )
+endif()
