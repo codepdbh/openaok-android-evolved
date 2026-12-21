@@ -9,6 +9,7 @@
 #include "ai/Executor.h"
 #include "ai/Facts.h"
 #include "ai/Interpreter.h"
+#include "core/Edition.h"
 #include "ecs/Chat.h"
 #include "ecs/Orders.h"
 #include "ecs/Techs.h"
@@ -45,6 +46,22 @@ constexpr const char* kFiles[] = {
     "wonder rush",             "wonder kill",
 };
 constexpr uint32_t kFirstFile = 60001;
+// Galactic Battlegrounds' files in its game data, also from 60001: in the
+// order of their names, then Clone Campaigns' one.
+constexpr const char* kStarWarsFiles[] = {
+    "age-advancement", "aggressive",     "airbase",         "animal",       "attack",
+    "building-count",  "carbon",         "cheats",          "civ-loads",    "combat-arm",
+    "constants",       "deathmatch",     "defensive",       "difficulty-loads", "dip-boomer",
+    "dip-bully",       "dip-feeder",     "diplomacy",       "fishboat",     "food",
+    "fortress",        "ground",         "groups",          "heavy-weapons", "homebase",
+    "init-goals",      "jedi-temple",    "map-loads",       "map-specs",    "mech-factory",
+    "military-population", "monument",   "no-diplomacy",    "nova",         "ore",
+    "population",      "randomgame",     "research-center", "research",     "rush",
+    "shipyard",        "sn-gather",      "sn-homebase",     "sn-soldiers",  "spaceport",
+    "supplement",      "tower",          "troop-center",    "war-center",   "warboat-island",
+    "warboat",         "wonder-kill",    "wonder-rush",     "resign",       "escrow",
+    "military-population-hard",
+};
 
 // The largest population limit the game's scripts are written for: they
 // define pop-cap, unit-max and their shares of the population for each limit
@@ -153,6 +170,12 @@ void Think(entt::registry& registry, Physics::Grid& grid, Brains& table, Brain& 
 
 uint32_t FileId(const std::string& name) {
     const std::string want = Lower(name);
+    if (Core::Edition::StarWars()) {
+        for (uint32_t i = 0; i < sizeof(kStarWarsFiles) / sizeof(kStarWarsFiles[0]); ++i) {
+            if (want == kStarWarsFiles[i]) return kFirstFile + i;
+        }
+        return 0;
+    }
     for (uint32_t i = 0; i < sizeof(kFiles) / sizeof(kFiles[0]); ++i) {
         if (want == kFiles[i]) return kFirstFile + i;
     }

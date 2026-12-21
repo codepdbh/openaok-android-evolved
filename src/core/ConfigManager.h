@@ -487,6 +487,7 @@ public:
         icon_slp_building = slps.value("building", 0);
         icon_slp_command = slps.value("command", 0);
         icon_slp_research = slps.value("research", 0);
+        icon_slp_per_civ = slps.value("per_civ", false);
         hud_slp_base = data["hud_slp_base"].value("1280x1024", 0);
         for (const auto& civ : data["civs"]) {
             civ_names.push_back(civ.value("name", std::string{}));
@@ -1017,10 +1018,12 @@ public:
         return it == unit_interface.end() ? nullptr : &it->second;
     }
 
-    uint32_t UnitIconSlp() const { return icon_slp_unit; }
-    uint32_t BuildingIconSlp() const { return icon_slp_building; }
+    // The icon sheets; where the data draws each civilisation's apart, `civ`'s
+    // (numbered from 1).
+    uint32_t UnitIconSlp(int civ = 1) const { return OfCiv(icon_slp_unit, civ); }
+    uint32_t BuildingIconSlp(int civ = 1) const { return OfCiv(icon_slp_building, civ); }
     uint32_t CommandIconSlp() const { return icon_slp_command; }
-    uint32_t ResearchIconSlp() const { return icon_slp_research; }
+    uint32_t ResearchIconSlp(int civ = 1) const { return OfCiv(icon_slp_research, civ); }
 
     // The panel art for a civilisation: one full-screen set per civ, in the
     // dat's civ order: the first fourteen one after another.
@@ -1091,6 +1094,10 @@ public:
     std::array<int, 16> colour_slots{-1, -1, -1, -1, -1, -1, -1, -1,
                                      -1, -1, -1, -1, -1, -1, -1, -1};
     std::vector<int> player_minimap;
+    uint32_t OfCiv(uint32_t sheet, int civ) const {
+        return icon_slp_per_civ && civ > 1 ? sheet + static_cast<uint32_t>(civ - 1) : sheet;
+    }
+    bool icon_slp_per_civ = false;
     uint32_t icon_slp_unit = 0;
     uint32_t icon_slp_building = 0;
     uint32_t icon_slp_command = 0;

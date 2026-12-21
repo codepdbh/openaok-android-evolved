@@ -191,7 +191,7 @@ void ModifyUnits(entt::registry& registry, Players::Player& player, Op op,
     }
     if (command.b < 0) return;
     for (int id = 0; id < slots; ++id) {
-        if (!player.units[id].valid || player.units[id].cls != command.b) continue;
+        if (!player.units[id].valid || player.units[id].dat_class != command.b) continue;
         ModifyUnitSlot(registry, player, id, op, command);
     }
 }

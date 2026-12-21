@@ -57,12 +57,36 @@ int ReadCosts(const nlohmann::json& list, Cost* out) {
     return n;
 }
 
-void ReadUnit(const nlohmann::json& v, UnitRules& u, UnitText& text) {
+// Galactic Battlegrounds' unit classes as The Age of Kings' that play alike,
+// by what each holds: -1 for none. Index: its class.
+constexpr int kStarWarsClasses[] = {
+    0,  58, 9,  3,  9,  10, 27, 49, 39, 52,   // 0-9: capturable, wild and herd animals, predators,
+                                              //   barriers, farms, gates, turrets
+    52, 22, 22, 22, 21, 22, 22, 20, 3,  37,   // 10-19: turrets, warships, utility trawler,
+                                              //   transport, buildings, doppelganger
+    11, 11, 34, 5,  11, 33, 30, 7,  42, 32,   // 20-29: miscellaneous, rock faces, sea food, flags,
+                                              //   forage, holocron, nova
+    8,  15, 13, 13, 6,  13, 6,  11, 11, 22,   // 30-39: ore, trees, artillery, launchers, rams
+    22, 11, 11, 12, 6,  6,  59, 12, 12, 0,    // 40-49: debris, bombers, bounty hunters, commanders,
+                                              //   mounted, aircraft, grenadiers
+    18, 43, 0,  12, 17, 0,  0,  6,  4,  12,   // 50-59: Jedi, Jedi with a holocron, troopers, mechs,
+                                              //   medics, anti-air troopers, workers, air transports
+    9,  6,  12, 6,  6,                        // 60-64: big game, power droids, air cruisers
+};
+
+int EngineClass(int dat_class, bool star_wars) {
+    if (!star_wars || dat_class < 0) return dat_class;
+    constexpr int n = static_cast<int>(sizeof(kStarWarsClasses) / sizeof(kStarWarsClasses[0]));
+    return dat_class < n ? kStarWarsClasses[dat_class] : 11;
+}
+
+void ReadUnit(const nlohmann::json& v, UnitRules& u, UnitText& text, bool star_wars) {
     u.valid = true;
     text.name = v.value("name", "");
     text.label = v.value("label", "");
     u.type = Int(v, "type", 0);
-    u.cls = Int(v, "class", -1);
+    u.dat_class = Int(v, "class", -1);
+    u.cls = EngineClass(u.dat_class, star_wars);
     u.hp = Int(v, "hp", 1);
     u.los = Fx(v, "los");
     u.garrison = Int(v, "garrison", 0);
@@ -197,7 +221,7 @@ void ReadUnit(const nlohmann::json& v, UnitRules& u, UnitText& text) {
             if (u.task_count >= kMaxTasks) break;
             Task& task = u.tasks[u.task_count++];
             task.action = t[0].get<int>();
-            task.target_class = t[1].get<int>();
+            task.target_class = EngineClass(t[1].get<int>(), star_wars);
             task.target_unit = t[2].get<int>();
             task.resource_in = t[3].get<int>();
             task.work_range = Thousandths(t[4].get<double>());
@@ -257,7 +281,7 @@ bool Load(const std::string& path) {
         if (id < 0) continue;
         Grow(tables.units, static_cast<size_t>(id));
         Grow(tables.unit_text, static_cast<size_t>(id));
-        ReadUnit(it.value(), tables.units[id], tables.unit_text[id]);
+        ReadUnit(it.value(), tables.units[id], tables.unit_text[id], tables.star_wars);
     }
     for (auto it = data["techs"].begin(); it != data["techs"].end(); ++it) {
         const int id = std::stoi(it.key());

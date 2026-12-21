@@ -52,6 +52,12 @@ OUT = os.path.join(ROOT, 'assets', 'extracted_data', 'interface.json')
 # command icons (build menus, formations, stances) and 50729 the research icons.
 ICON_SLP = {'unit': 50730, 'building': 50705,
             'command': 50721, 'research': 50729}
+# Galactic Battlegrounds draws each civilisation's icons apart: Clone
+# Campaigns' sheets, one a civ from these in the dat's civ order (civ n's unit
+# icons are 53251 + n - 1). Its command icons are one sheet, 50721.
+if gamedata.CLONES:
+    ICON_SLP = {'unit': 53251, 'building': 53241,
+                'command': 50721, 'research': 53261, 'per_civ': True}
 
 # The panel art is per civilisation: interfac.drs holds one full-screen set per
 # civ at each resolution, in the dat's civ order, so civ 1's 1280x1024 panel is

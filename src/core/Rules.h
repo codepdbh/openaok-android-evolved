@@ -233,7 +233,11 @@ constexpr int kSolidGround = 2;
 struct UnitRules {
     bool valid = false;
     int type = 0;
+    // The unit's class as the engine reads it: The Age of Kings' numbering.
+    // dat_class is the data's own, which its effects and scenario triggers
+    // name: Galactic Battlegrounds numbers its classes otherwise.
     int cls = -1;
+    int dat_class = -1;
     int hp = 1;
     Core::Fixed32 los{};
     int garrison = 0;

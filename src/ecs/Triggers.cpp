@@ -156,7 +156,7 @@ bool Passes(const entt::registry& registry, entt::entity e, int object, int grou
     if (group < 0 && kind < 0) return true;
     const R::UnitRules* rules = Players::UnitOf(registry, OwnerOf(registry, e), identity->unit_id);
     if (rules == nullptr) return false;
-    if (group >= 0 && rules->cls != group) return false;
+    if (group >= 0 && rules->dat_class != group) return false;
     if (kind >= 0 && rules->combat_level != kind) return false;
     return true;
 }

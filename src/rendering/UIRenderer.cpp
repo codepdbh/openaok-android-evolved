@@ -397,11 +397,15 @@ void DrawFrame(SDL_Renderer* sdl_r, uint32_t slp_id, int frame, int x, int y, in
              SDL_Rect{x - f.hotspot_x, y - f.hotspot_y, f.rect.w, f.rect.h}, player, 255);
 }
 
+// The local player's civilisation, whose icon sheets the interface draws
+// from where the data has one a civ; set each frame before drawing.
+int g_icon_civ = 1;
+
 // The icon sheet a unit's icon indexes into: buildings and units have
 // separate sheets (ConfigManager::UsesBuildingIcons).
 uint32_t IconSheetFor(int unit_id) {
     auto& cfg = Core::ConfigManager::Get();
-    return cfg.UsesBuildingIcons(unit_id) ? cfg.BuildingIconSlp() : cfg.UnitIconSlp();
+    return cfg.UsesBuildingIcons(unit_id) ? cfg.BuildingIconSlp(g_icon_civ) : cfg.UnitIconSlp(g_icon_civ);
 }
 
 // What the player can give orders to -- the command grid and the delete button
@@ -1060,7 +1064,7 @@ int UIRenderer::DrawQueueOverview(ECS::Simulation& sim, SDL_Renderer* sdl_r, int
         const SDL_Rect icon = l.Cell(i);
         if (e.tech) {
             if (const auto* tech = Core::Rules::Tech(e.id)) {
-                DrawIcon(sdl_r, cfg.ResearchIconSlp(), tech->icon, icon, LocalViewer(), 255);
+                DrawIcon(sdl_r, cfg.ResearchIconSlp(g_icon_civ), tech->icon, icon, LocalViewer(), 255);
             }
         } else if (const auto* unit = ECS::Players::UnitOf(registry, LocalViewer(), e.id)) {
             DrawIcon(sdl_r, IconSheetFor(e.id), unit->icon, icon, LocalViewer(), 255);
@@ -1697,7 +1701,7 @@ int UIRenderer::BuildCommands(ECS::Simulation& sim, int win_w, int win_h,
         const auto& status = player->techs[tech_id];
         cmd->kind = CommandKind::Research;
         cmd->tech_id = tech_id;
-        cmd->icon_slp = cfg.ResearchIconSlp();
+        cmd->icon_slp = cfg.ResearchIconSlp(g_icon_civ);
         cmd->icon_frame = tech->icon;
         cmd->affordable = CanAfford(registry, status.costs, status.cost_count);
         cmd->enabled = enabled;
@@ -2483,7 +2487,7 @@ void DrawUnitPanel(SDL_Renderer* sdl_r, ECS::Simulation& sim, int win_w, int win
             const SDL_Rect icon = {x + 2, y + 2, 36, 36};
             if (slot.tech) {
                 if (const auto* tech = Core::Rules::Tech(slot.id)) {
-                    DrawIcon(sdl_r, cfg.ResearchIconSlp(), tech->icon, icon, LocalViewer(), 255);
+                    DrawIcon(sdl_r, cfg.ResearchIconSlp(g_icon_civ), tech->icon, icon, LocalViewer(), 255);
                 }
             } else if (const auto* item = ECS::Players::UnitOf(registry, LocalViewer(), slot.id)) {
                 DrawIcon(sdl_r, IconSheetFor(slot.id), item->icon, icon, LocalViewer(), 255);
@@ -2709,6 +2713,7 @@ void DrawArtPart(SDL_Renderer* sdl_r, ECS::Simulation& sim, int w, int h, bool b
     const HudLayout& layout = Lay(w);
     const HudLayout& base = LayoutForHeight(h);
     const int civ = LocalCiv(sim.GetRegistry());
+    g_icon_civ = civ;
     if (bar && layout.bar_art != 0) {
         // The strip, as wide as the frame leaves it beside the buttons.
         const HAL::GraphicAtlas* strip = HAL::GraphicCache::Get().GetInterfaceAtlas(layout.bar_art);
