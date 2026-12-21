@@ -5,9 +5,13 @@
 // genieutils parses the file; this walks the parsed structures and prints
 // JSON. Built and run by datfile.py.
 //
-// Usage: dump_dat <empires2.dat> [conquerors]
+// Usage: dump_dat <dat> [conquerors|swgb|clones] [summary [RAW]]
 // The Conquerors' dat has the same version string as The Age of Kings' but more
-// terrains in each record, so it is named on the command line.
+// terrains in each record, so it is named on the command line; so are Star Wars:
+// Galactic Battlegrounds' (genie.dat) and Clone Campaigns' (genie_x1.dat),
+// which share "VER 5.9". `summary` prints only how many of each record the dat
+// holds, and with RAW writes the dat back there uncompressed, for a check that
+// it was read whole (tools/inspection).
 #include <genie/dat/DatFile.h>
 
 #include <algorithm>
@@ -554,20 +558,44 @@ void DumpTables(const genie::DatFile& dat) {
     std::printf("\n  }");
 }
 
+// The counts of the dat's records, as JSON.
+void PrintSummary(const genie::DatFile& dat) {
+    std::printf("{\"version\": ");
+    PrintJsonString(dat.FileVersion);
+    std::printf(", \"civilizations\": %zu, \"units\": %zu, \"technologies\": %zu, \"effects\": %zu"
+                ", \"graphics\": %zu, \"sounds\": %zu, \"terrains\": %zu, \"player_colours\": %zu"
+                ", \"terrain_restrictions\": %zu}\n",
+                dat.Civs.size(), dat.Civs.empty() ? size_t{0} : dat.Civs[0].Units.size(), dat.Techs.size(),
+                dat.Effects.size(), dat.Graphics.size(), dat.Sounds.size(), dat.TerrainBlock.Terrains.size(),
+                dat.PlayerColours.size(), dat.TerrainRestrictions.size());
+}
+
 int main(int argc, char** argv) {
     if (argc < 2) {
-        std::fprintf(stderr, "usage: dump_dat <empires2.dat>\n");
+        std::fprintf(stderr, "usage: dump_dat <dat> [conquerors|swgb|clones] [summary [RAW]]\n");
         return 2;
     }
 
     genie::DatFile dat;
-    const bool conquerors = argc > 2 && std::string(argv[2]) == "conquerors";
-    dat.setGameVersion(conquerors ? genie::GV_TC : genie::GV_AoK);
+    const std::string game = argc > 2 ? argv[2] : "";
+    const bool conquerors = game == "conquerors";
+    dat.setGameVersion(game == "swgb" ? genie::GV_SWGB : game == "clones" ? genie::GV_CC
+                       : conquerors ? genie::GV_TC : genie::GV_AoK);
     try {
         dat.load(argv[1]);
     } catch (const std::exception& error) {
         std::fprintf(stderr, "failed to read %s: %s\n", argv[1], error.what());
         return 1;
+    }
+
+    if (argc > 3 && std::string(argv[3]) == "summary") {
+        PrintSummary(dat);
+        if (argc > 4) dat.saveRaw(argv[4]);
+        return 0;
+    }
+    if (game == "swgb" || game == "clones") {
+        std::fprintf(stderr, "only the summary is printed for %s's dat\n", game.c_str());
+        return 2;
     }
 
     std::printf("{\n");

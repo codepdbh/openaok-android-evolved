@@ -52,3 +52,6 @@ __pycache__/
 /tools/evolved/.deps/
 *.jks
 *.keystore
+
+# The player's own Star Wars: Galactic Battlegrounds Saga: never committed.
+/Star Wars Galactic Battlegrounds/
