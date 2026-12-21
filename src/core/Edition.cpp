@@ -33,6 +33,13 @@ const std::vector<Map> kConquerorsMaps = {
     {"World Byzantium", 13553, false},
 };
 
+// Galactic Battlegrounds' maps known so far (tools/data/extract_terrain_data.py).
+const std::vector<Map> kStarWarsMaps = {
+    {"Desert", 10875},      {"Motherlode", 10897},       {"Ice Lake", 10898},
+    {"Raiders", 10901},     {"Space Mass", 10902},       {"Space Satellites", 10903},
+    {"Team Space Satellites", 10905},
+};
+
 } // namespace
 
 int CivCount() {
@@ -43,9 +50,14 @@ int CivCount() {
 
 bool Conquerors() { return CivCount() > kKingsCivs; }
 
+bool StarWars() { return Rules::Get().star_wars; }
+
 bool EagleScout(int civ) { return Conquerors() && (civ == kAztecs || civ == kMayans); }
 
-const std::vector<Map>& Maps() { return Conquerors() ? kConquerorsMaps : kKingsMaps; }
+const std::vector<Map>& Maps() {
+    if (StarWars()) return kStarWarsMaps;
+    return Conquerors() ? kConquerorsMaps : kKingsMaps;
+}
 
 int DrawnMaps() {
     const auto& maps = Maps();

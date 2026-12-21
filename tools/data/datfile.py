@@ -46,7 +46,8 @@ def load():
     global _cache
     if _cache is None:
         build_dumper()
-        output = subprocess.run([DUMPER, EMPIRES2_DAT] + (['conquerors'] if gamedata.CONQUERORS else []), check=True,
+        edition = ['conquerors'] if gamedata.CONQUERORS else ['clones'] if gamedata.CLONES else []
+        output = subprocess.run([DUMPER, EMPIRES2_DAT] + edition, check=True,
                                 capture_output=True, encoding='utf-8').stdout
         _cache = json.loads(output)
     return _cache

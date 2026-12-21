@@ -459,6 +459,9 @@ struct Tables {
     std::vector<TechText> tech_text;
     std::vector<Effect> effects;    // by effect id
     std::vector<CivRules> civs;     // by civ id; 0 is Gaia
+    // Star Wars: Galactic Battlegrounds with Clone Campaigns (rules.json's
+    // "edition" is "clones").
+    bool star_wars = false;
 };
 
 // Reads rules.json. False if it could not be read.

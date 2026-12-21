@@ -70,7 +70,7 @@ final class Report {
 
     // What the engine printed in a game: its file, or nothing.
     private static List<String> game(Context context, String name) {
-        final File file = new File(new File(DataFolder.shared(), DataFolder.kLogs), name);
+        final File file = new File(DataFolder.logs(), name);
         if (!DataFolder.allowed(context) || !file.isFile()) return new ArrayList<>();
         try {
             return lines(new FileInputStream(file), kLogLines);

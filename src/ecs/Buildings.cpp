@@ -23,6 +23,7 @@
 #include "ecs/Techs.h"
 #include "ecs/Vision.h"
 #include "ecs/components/Animation.h"
+#include "ecs/systems/AnimationSystem.h"
 #include "ecs/components/Building.h"
 #include "ecs/components/Combat.h"
 #include "ecs/components/Health.h"
@@ -181,6 +182,12 @@ void SpawnArt(entt::registry& registry, entt::entity building) {
         if (!body.Valid()) return;
         registry.emplace_or_replace<Components::Sprite>(building,
             PieceSprite(body.slp_id, 0, false, false));
+        // A composite standing graphic -- Galactic Battlegrounds' buildings
+        // are a base, a top and a shadow, each its own graphic -- draws as
+        // its pieces.
+        if (!Core::Media::Deltas(art.body).empty()) {
+            Systems::AnimationSystem::ResolvePieces(registry, building, art.body);
+        }
         const auto shadow = cfg.GetGraphic(art.shadow);
         if (shadow.Valid()) {
             auto shade = registry.create();

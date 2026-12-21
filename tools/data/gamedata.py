@@ -2,14 +2,17 @@
 
 OPENAOK_DATA_ROOT names another folder laid out as the source tree is, to
 prepare a second game's data in, and OPENAOK_EDITION that game: "kings" (The
-Age of Kings, the default) or "conquerors" (The Conquerors).
+Age of Kings, the default), "conquerors" (The Conquerors) or "clones" (Star
+Wars: Galactic Battlegrounds with Clone Campaigns).
 """
 import json
 import os
 
 ROOT = (os.environ.get('OPENAOK_DATA_ROOT') or
         os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-CONQUERORS = os.environ.get('OPENAOK_EDITION') == 'conquerors'
+EDITION = os.environ.get('OPENAOK_EDITION') or 'kings'
+CONQUERORS = EDITION == 'conquerors'
+CLONES = EDITION == 'clones'
 DATA = os.path.join(ROOT, 'assets', 'extracted_data')
 
 

@@ -72,6 +72,8 @@ struct MainItem {
     SDL_Point at;       // where the lit frames go, on the art
     SDL_Point x1_at;    // and on The Conquerors'
     SDL_Point label_at; // the label's centre and its cell's top
+    SDL_Point sw_at;    // where the lit frames go on Clone Campaigns' art
+    SDL_Point sw_label; // and the label there, centred low on the item
 };
 
 enum MainChoice : int {
@@ -80,21 +82,23 @@ enum MainChoice : int {
 };
 
 constexpr MainItem kMainItems[kMainChoices] = {
-    {9500, 31000, 10, {306, 7}, {309, 12}, {371, 22}},
-    {9501, 31001, 14, {258, 214}, {263, 217}, {311, 224}},
-    {9502, 31002, 18, {268, 364}, {271, 367}, {305, 373}},
-    {9503, 31003, 22, {0, 4}, {0, 6}, {63, 17}},
-    {9504, 31004, 26, {194, 271}, {197, 273}, {232, 279}},
-    {9505, 31005, 30, {100, 161}, {103, 164}, {158, 172}},
-    {9506, 31006, 34, {97, 344}, {101, 347}, {150, 353}},
-    {9509, 31009, 46, {0, 533}, {5, 535}, {80, 563}},
+    {9500, 31000, 10, {306, 7}, {309, 12}, {371, 22}, {12, 345}, {84, 498}},
+    {9501, 31001, 14, {258, 214}, {263, 217}, {311, 224}, {194, 357}, {293, 473}},
+    {9502, 31002, 18, {268, 364}, {271, 367}, {305, 373}, {75, 91}, {161, 152}},
+    {9503, 31003, 22, {0, 4}, {0, 6}, {63, 17}, {275, 85}, {343, 162}},
+    {9504, 31004, 26, {194, 271}, {197, 273}, {232, 279}, {159, 518}, {258, 572}},
+    {9505, 31005, 30, {100, 161}, {103, 164}, {158, 172}, {12, 190}, {129, 318}},
+    {9506, 31006, 34, {97, 344}, {101, 347}, {150, 353}, {275, 190}, {343, 273}},
+    {9509, 31009, 46, {0, 533}, {5, 535}, {80, 563}, {0, 542}, {46, 560}},
 };
 
 const HAL::GraphicAtlas* TownAtlas() {
+    if (Core::Edition::StarWars()) return HAL::GraphicCache::Get().GetInterfaceAtlas(53233, 53237);
     return Core::Edition::Conquerors() ? HAL::GraphicCache::Get().GetInterfaceAtlas(50189, 50589)
                                        : HAL::GraphicCache::Get().GetInterfaceAtlas(50231, 50521);
 }
 const SDL_Point& SignPlace(const MainItem& item) {
+    if (Core::Edition::StarWars()) return item.sw_at;
     return Core::Edition::Conquerors() ? item.x1_at : item.at;
 }
 
@@ -231,7 +235,8 @@ void DrawMainMenu(SDL_Renderer* r) {
                 SDL_RenderCopy(r, atlas->base, &f.rect, &dst);
             }
         }
-        DrawText(r, Text::kGeorgia9B, item.label_at.x, item.label_at.y, Get(item.label),
+        const SDL_Point& label = Core::Edition::StarWars() ? item.sw_label : item.label_at;
+        DrawText(r, Text::kGeorgia9B, label.x, label.y, Get(item.label),
                  theme.text, theme.text_shadow, Align::Centre);
     }
 
@@ -242,8 +247,10 @@ void DrawMainMenu(SDL_Renderer* r) {
     if (sub >= 0) help = SubItems()[sub].help;
     if (const int mp = Multiplayer::HelpAt(Pointer{S().mx, S().my, S().held}); mp >= 0) help = mp;
     if (help >= 0) {
-        DrawWrapped(r, Text::kGeorgia9B, 395, 505, 372, Get(help), theme.text,
-                    theme.text_shadow);
+        // On the parchment, or inside Clone Campaigns' lower panel.
+        const bool star_wars = Core::Edition::StarWars();
+        DrawWrapped(r, Text::kGeorgia9B, star_wars ? 408 : 395, star_wars ? 516 : 505, star_wars ? 360 : 372, Get(help),
+                    theme.text, theme.text_shadow);
     }
 
     if (menu.editor_open) {

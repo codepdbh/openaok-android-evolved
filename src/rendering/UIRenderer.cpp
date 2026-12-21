@@ -318,6 +318,25 @@ uint32_t HudArt(const HudLayout& layout, int civ) {
     return layout.art_base + static_cast<uint32_t>(std::max(0, std::min(12, civ - 1)));
 }
 
+// The colour the selected object's words are printed in.
+SDL_Color PanelInk(const HudLayout& layout) { return layout.light_ink ? kWhite : kBlack; }
+
+// The row of the layout the interface art's top row is drawn at: 0 for art
+// that fills the frame, its hotspot's for a panel alone (HudLayout.h).
+int ArtTop(const HAL::GraphicAtlas& atlas, const HudLayout& base) {
+    const HAL::GraphicFrame& f = atlas.frames[0];
+    return f.rect.h < base.height ? -f.hotspot_y : 0;
+}
+
+// The top bar's own strip, where the layout has one: its width in the frame,
+// carried to the first button when the frame is wider than the layout's.
+int BarStripWidth(const HudLayout& layout, const HudLayout& base) {
+    if (layout.bar_art == 0) return 0;
+    const HAL::GraphicAtlas* atlas = HAL::GraphicCache::Get().GetInterfaceAtlas(layout.bar_art);
+    if (atlas == nullptr || static_cast<int>(atlas->frames.size()) <= layout.bar_art_frame) return 0;
+    return atlas->frames[static_cast<size_t>(layout.bar_art_frame)].rect.w + std::max(0, layout.width - base.width);
+}
+
 void Fill(SDL_Renderer* r, int x, int y, int w, int h, SDL_Color c) {
     if (w <= 0 || h <= 0) return;
     SDL_SetRenderDrawColor(r, c.r, c.g, c.b, c.a);
@@ -468,8 +487,8 @@ std::string WithBonus(int base, int now) {
 
 SDL_FRect CommandSlotRect(int slot, int win_w) {
     const HudLayout& layout = Lay(win_w);
-    const int col = slot % 5;
-    const int row = slot / 5;
+    const int col = slot % layout.grid_columns;
+    const int row = slot / layout.grid_columns;
     return SDL_FRect{
         static_cast<float>(layout.grid.x + col * layout.pitch_x),
         static_cast<float>(layout.grid.y + row * layout.pitch_y),
@@ -723,10 +742,12 @@ bool UIRenderer::PointOverHud(int win_w, int win_h, int x, int y) {
     const int dx = std::max(0, win_w - base.width);
     const bool stretch = x >= cut && x < cut + dx;
     const int art_x = x < cut ? x : x - dx;
+    const int art_top = atlas != nullptr && !atlas->frames.empty() ? ArtTop(*atlas, base) : 0;
+    if (layout.bar_art != 0 && y < layout.top_bar_h && x < BarStripWidth(layout, base)) return true;
     if (stretch) {
-        if (y < layout.top_bar_h || y >= layout.panel_top) return true;
+        if (y >= layout.panel_top || (layout.bar_art == 0 && y < layout.top_bar_h)) return true;
     } else if (atlas != nullptr && !atlas->opaque.empty()) {
-        if (atlas->Covers(0, art_x, y)) return true;
+        if (y >= art_top && atlas->Covers(0, art_x, y - art_top)) return true;
     } else if (y < layout.top_bar_h || y >= layout.panel_top) {
         return true;
     }
@@ -737,7 +758,7 @@ bool UIRenderer::PointOverHud(int win_w, int win_h, int x, int y) {
 int UIRenderer::BarButtonAt(int win_w, int x, int y) {
     const HudLayout& layout = Lay(win_w);
     for (int b = 0; b < kBarButtonCount; ++b) {
-        const SDL_Rect r = {layout.bar_button[b].x, layout.bar_button[b].y, 50, 17};
+        const SDL_Rect r = {layout.bar_button[b].x, layout.bar_button[b].y, 50, layout.bar_button_h};
         if (Inside(r, x, y)) return b;
     }
     return -1;
@@ -745,6 +766,7 @@ int UIRenderer::BarButtonAt(int win_w, int x, int y) {
 
 int UIRenderer::MinimapButtonAt(int win_w, int x, int y) {
     const HudLayout& layout = Lay(win_w);
+    if (!layout.minimap_buttons) return -1;
     for (int b = 0; b < kMinimapButtonCount; ++b) {
         if (!MinimapButtonShown(b)) continue;
         if (Inside(MinimapButtonRect(layout, b), x, y)) return b;
@@ -1172,7 +1194,7 @@ void UIRenderer::DrawMinimap(ECS::Simulation& sim, Renderer& renderer,
     bool held = false;
     Mouse(mx, my, held);
     const Hud& hud = HudState();
-    for (int b = 0; b < kMinimapButtonCount; ++b) {
+    for (int b = 0; b < kMinimapButtonCount && layout.minimap_buttons; ++b) {
         if (!MinimapButtonShown(b)) continue;
         const SDL_Rect r = MinimapButtonRect(layout, b);
         bool lit = held && Inside(r, mx, my);
@@ -2208,8 +2230,9 @@ entt::entity UIRenderer::SelectedBuilding(ECS::Simulation& sim) {
 
 namespace {
 
-// The top bar: the stockpiles and population, the age, and the buttons.
-void DrawTopBar(SDL_Renderer* sdl_r, ECS::Simulation& sim, const HudLayout& layout) {
+// The stockpiles and population, and the age: on the top bar, or on the
+// panel's top edge (HudLayout::readout_in_panel).
+void DrawReadout(SDL_Renderer* sdl_r, ECS::Simulation& sim, const HudLayout& layout) {
     auto& registry = sim.GetRegistry();
     const ECS::Players::Player* player = ECS::Players::Find(registry, LocalViewer());
 
@@ -2244,14 +2267,17 @@ void DrawTopBar(SDL_Renderer* sdl_r, ECS::Simulation& sim, const HudLayout& layo
         const int x = (layout.age_left + layout.age_right - w) / 2;
         Text::DrawShadowed(sdl_r, Text::kGeorgia9B, x, layout.age_y, age, kWhite, kBlack);
     }
+}
 
+// The top bar's buttons.
+void DrawBarButtons(SDL_Renderer* sdl_r, const HudLayout& layout) {
     int mx = 0, my = 0;
     bool held = false;
     Mouse(mx, my, held);
     for (int b = 0; b < kBarButtonCount; ++b) {
-        const SDL_Rect r = {layout.bar_button[b].x, layout.bar_button[b].y, 50, 17};
+        const SDL_Rect r = {layout.bar_button[b].x, layout.bar_button[b].y, 50, layout.bar_button_h};
         const bool pressed = held && Inside(r, mx, my);
-        DrawFrame(sdl_r, kBarButtonSlp, kBarButtonFrame[b] + (pressed ? 1 : 0), r.x, r.y);
+        DrawFrame(sdl_r, layout.bar_button_slp, kBarButtonFrame[b] + (pressed ? 1 : 0), r.x, r.y);
     }
 }
 
@@ -2309,7 +2335,7 @@ void StatLine(SDL_Renderer* sdl_r, const HudLayout& layout, int row, int icon,
     DrawFrame(sdl_r, kStatIconSlp, icon, layout.stat_icon.x,
               layout.stat_icon.y + row * layout.stat_pitch);
     Text::Draw(sdl_r, Text::kArial8, layout.stat_text.x,
-               layout.stat_text.y + row * layout.stat_pitch, text, kBlack);
+               layout.stat_text.y + row * layout.stat_pitch, text, PanelInk(layout));
 }
 
 int StatIconFor(Core::ResourceType type) {
@@ -2360,7 +2386,7 @@ void DrawUnitPanel(SDL_Renderer* sdl_r, ECS::Simulation& sim, int win_w, int win
     const std::string given = ECS::Triggers::NameGiven(registry, selected);
     const std::string& name = given.empty() ? cfg.GetUnitName(unit_id) : given;
     if (!name.empty()) {
-        Text::Draw(sdl_r, Text::kGeorgia9B, layout.name.x, layout.name.y, name, kBlack);
+        Text::Draw(sdl_r, Text::kGeorgia9B, layout.name.x, layout.name.y, name, PanelInk(layout));
     }
 
     // The portrait sits a little into the parchment: two rows of its shadow
@@ -2379,7 +2405,7 @@ void DrawUnitPanel(SDL_Renderer* sdl_r, ECS::Simulation& sim, int win_w, int win
                   health->current_hp, health->max_hp);
         char hp[32];
         std::snprintf(hp, sizeof(hp), "%d/%d", health->current_hp, health->max_hp);
-        Text::Draw(sdl_r, Text::kArial8, layout.hp_text.x, layout.hp_text.y, hp, kBlack);
+        Text::Draw(sdl_r, Text::kArial8, layout.hp_text.x, layout.hp_text.y, hp, PanelInk(layout));
 
         // A trebuchet packing or setting up: how far along, first, as
         // "%d%%" (Packing and Unpacking Progress, strings 42022-42023).
@@ -2475,10 +2501,10 @@ void DrawUnitPanel(SDL_Renderer* sdl_r, ECS::Simulation& sim, int win_w, int win
         }
         const std::string& doing = Core::Strings::Get(
             queue->items[0].tech ? kStringResearching : kStringCreating);
-        Text::Draw(sdl_r, Text::kArial8, bx, by + 6, doing, kBlack);
+        Text::Draw(sdl_r, Text::kArial8, bx, by + 6, doing, PanelInk(layout));
         if (queue->housed) {
             Text::Draw(sdl_r, Text::kArial8, bx, by + 6 + Text::Height(Text::kArial8),
-                       Core::Strings::Get(kStringNeedHouses), kBlack);
+                       Core::Strings::Get(kStringNeedHouses), PanelInk(layout));
         }
         return;   // the queue takes the place of the owner's name
     }
@@ -2490,16 +2516,16 @@ void DrawUnitPanel(SDL_Renderer* sdl_r, ECS::Simulation& sim, int win_w, int win
         const ECS::Players::Player* who = ECS::Players::Find(registry, owner);
         const int civ = who != nullptr ? who->civ : 1;
         Text::Draw(sdl_r, Text::kGeorgia9B, layout.civ.x, layout.civ.y,
-                   Core::Strings::Get(kCivNameBase + civ), kBlack);
+                   Core::Strings::Get(kCivNameBase + civ), PanelInk(layout));
         Text::Draw(sdl_r, Text::kGeorgia9B, layout.civ.x, layout.civ.y + layout.civ_pitch,
-                   PlayerName(registry, owner), kBlack);
+                   PlayerName(registry, owner), PanelInk(layout));
         if (owner != LocalViewer()) {
             const ECS::Players::Player* me = ECS::Players::Find(registry, LocalViewer());
             const bool ally = me != nullptr && who != nullptr && me->team != 0 &&
                               me->team == who->team;
             Text::Draw(sdl_r, Text::kGeorgia9B, layout.civ.x,
                        layout.civ.y + 2 * layout.civ_pitch,
-                       Core::Strings::Get(ally ? kStringAlly : kStringEnemy), kBlack);
+                       Core::Strings::Get(ally ? kStringAlly : kStringEnemy), PanelInk(layout));
         }
     }
 }
@@ -2676,26 +2702,46 @@ namespace {
 void DrawArtPart(SDL_Renderer* sdl_r, ECS::Simulation& sim, int w, int h, bool bar) {
     const HudLayout& layout = Lay(w);
     const HudLayout& base = LayoutForHeight(h);
+    const int civ = LocalCiv(sim.GetRegistry());
+    if (bar && layout.bar_art != 0) {
+        // The strip, as wide as the frame leaves it beside the buttons.
+        const HAL::GraphicAtlas* strip = HAL::GraphicCache::Get().GetInterfaceAtlas(layout.bar_art);
+        const int frame = layout.bar_art_frame + std::max(0, HAL::GraphicCache::Get().ColourSlot(
+                                                              static_cast<int>(LocalViewer())));
+        if (strip != nullptr && frame < static_cast<int>(strip->frames.size())) {
+            // In the player's colour, which its pixels are.
+            const SDL_Rect& from = strip->frames[static_cast<size_t>(frame)].rect;
+            DrawIcon(sdl_r, layout.bar_art, frame, SDL_Rect{0, 0, BarStripWidth(layout, base), from.h},
+                     static_cast<int>(LocalViewer()), 255);
+        }
+    }
     const HAL::GraphicAtlas* atlas =
-        HAL::GraphicCache::Get().GetInterfaceAtlas(HudArt(layout, LocalCiv(sim.GetRegistry())));
+        HAL::GraphicCache::Get().GetInterfaceAtlas(HudArt(layout, civ));
     if (atlas == nullptr || atlas->base == nullptr || atlas->frames.empty()) return;
     const SDL_Rect& src = atlas->frames[0].rect;
+    const int art_top = ArtTop(*atlas, base);
+    // The part's rows of the layout that the art covers.
     const int split = HudSplit(base);
-    const int top = bar ? 0 : split;
-    const int rows = bar ? split : src.h - split;
+    const int top = std::max(bar ? 0 : split, art_top);
+    const int bottom = std::min(bar ? split : base.height, art_top + src.h);
+    if (bottom <= top) return;
+    const int rows = bottom - top;
     const int cut = bar ? BarCut(base) : PanelCut(base);
     const int dx = std::max(0, w - src.w);
-    const SDL_Rect left_from = {src.x, src.y + top, cut, rows};
+    const SDL_Rect left_from = {src.x, src.y + top - art_top, cut, rows};
     const SDL_Rect left_to = {0, top, cut, rows};
     SDL_RenderCopy(sdl_r, atlas->base, &left_from, &left_to);
-    const SDL_Rect right_from = {src.x + cut, src.y + top, src.w - cut, rows};
+    const SDL_Rect right_from = {src.x + cut, src.y + top - art_top, src.w - cut, rows};
     const SDL_Rect right_to = {cut + dx, top, src.w - cut, rows};
     SDL_RenderCopy(sdl_r, atlas->base, &right_from, &right_to);
     const SDL_Rect band = bar ? BarBand(base) : PanelBand(base);
+    const int band_top = std::max(band.y, top);
+    const int band_rows = std::min(band.y + band.h, bottom) - band_top;
+    if (band_rows <= 0) return;
     for (int x = 0; x < dx; x += band.w) {
         const int piece = std::min(band.w, dx - x);
-        const SDL_Rect from = {src.x + band.x, src.y + band.y, piece, band.h};
-        const SDL_Rect to = {cut + x, band.y, piece, band.h};
+        const SDL_Rect from = {src.x + band.x, src.y + band_top - art_top, piece, band_rows};
+        const SDL_Rect to = {cut + x, band_top, piece, band_rows};
         SDL_RenderCopy(sdl_r, atlas->base, &from, &to);
     }
 }
@@ -2764,13 +2810,15 @@ void UIRenderer::DrawInterface(ECS::Simulation& sim, Renderer& renderer, SDL_Ren
             DrawUnitPanel(sdl_r, sim, panel.w, win_h);
         }
         DrawMinimap(sim, renderer, sdl_r, panel.w, win_h);
+        if (Lay(panel.w).readout_in_panel) DrawReadout(sdl_r, sim, Lay(panel.w));
     });
     const HudSpace top = TopSpace(win_w, win_h);
     DrawPart(sdl_r, top, win_w, [&] {
         DrawArtPart(sdl_r, sim, top.w, win_h, true);
         const HudLayout& layout = Lay(top.w);
-        DrawFrame(sdl_r, kFoodIconSlp, 0, layout.food_icon.x, layout.food_icon.y);
-        DrawTopBar(sdl_r, sim, layout);
+        if (layout.food_icon.x >= 0) DrawFrame(sdl_r, kFoodIconSlp, 0, layout.food_icon.x, layout.food_icon.y);
+        if (!layout.readout_in_panel) DrawReadout(sdl_r, sim, layout);
+        DrawBarButtons(sdl_r, layout);
     });
     DrawHelpText(sim, sdl_r, win_w, win_h);
 }

@@ -173,10 +173,13 @@ def main():
     # the dat's figure -- 0 impassable, above 0 passable, above 50 buildable.
     restrictions = [[int(round(v * 1000)) for v in r] for r in dat['terrain_restrictions']]
 
+    tables = {'units': units, 'techs': techs, 'effects': effects,
+              'civs': civs, 'terrain_restrictions': restrictions}
+    # Which game the rules are, where the engine cannot tell by them alone.
+    if gamedata.CLONES:
+        tables['edition'] = gamedata.EDITION
     with open(OUT, 'w', encoding='utf-8', newline='\n') as fh:
-        json.dump({'units': units, 'techs': techs, 'effects': effects,
-                   'civs': civs, 'terrain_restrictions': restrictions},
-                  fh, separators=(',', ':'), sort_keys=True)
+        json.dump(tables, fh, separators=(',', ':'), sort_keys=True)
     print('wrote %s: %d units, %d techs, %d effects, %d civs'
           % (OUT, len(units), len(techs), len(effects), len(civs)))
 

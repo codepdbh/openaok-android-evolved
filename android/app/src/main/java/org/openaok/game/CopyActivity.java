@@ -71,7 +71,7 @@ import java.util.zip.CRC32;
  * (AppLanguage), and a problem reported (Report).
  */
 public class CopyActivity extends Activity {
-    private static final String[] kGames = {DataFolder.kKings, DataFolder.kConquerors};
+    private static final String[] kGames = DataFolder.games();
     private static final int kChooseFolder = 1;
     private static final int kAskStorage = 2;
     // What the data is in, beside its manifest and version: all that a new
@@ -129,13 +129,24 @@ public class CopyActivity extends Activity {
             return;
         }
         DataFolder.writeGuide(this);
-        if (ready(DataFolder.kKings) || ready(DataFolder.kConquerors)) {
+        if (anyReady()) {
             offer(getString(R.string.which_game));
         } else if (own) {
             start(this::moveOwn);
         } else {
             show(getString(R.string.data_needed) + "\n\n" + states(), false, false);
         }
+    }
+
+    private boolean anyReady() {
+        for (String which : kGames) if (ready(which)) return true;
+        return false;
+    }
+
+    // A game's name, as the launcher shows it.
+    private String name(String which) {
+        return getString(which.equals(DataFolder.kKings) ? R.string.game_kings
+                         : which.equals(DataFolder.kClones) ? R.string.game_clones : R.string.game_conquerors);
     }
 
     // Whether a game's data is in the shared folder, of this build's version.
@@ -146,8 +157,12 @@ public class CopyActivity extends Activity {
 
     // How each game's data stands, a line for each.
     private String states() {
-        return getString(R.string.game_kings) + ": " + state(DataFolder.kKings) + "\n"
-            + getString(R.string.game_conquerors) + ": " + state(DataFolder.kConquerors);
+        final StringBuilder out = new StringBuilder();
+        for (String which : kGames) {
+            if (out.length() > 0) out.append('\n');
+            out.append(name(which)).append(": ").append(state(which));
+        }
+        return out.toString();
     }
 
     private String state(String which) {
@@ -165,15 +180,19 @@ public class CopyActivity extends Activity {
     private void offer(String text) {
         language.setText(getString(R.string.language, languageName(chosenLanguage())));
         view.games(text);
-        offer(view.kings, DataFolder.kKings, R.string.game_kings);
-        offer(view.conquerors, DataFolder.kConquerors, R.string.game_conquerors);
+        if (BuildConfig.GALACTIC) {
+            offer(view.clones, DataFolder.kClones);
+        } else {
+            offer(view.kings, DataFolder.kKings);
+            offer(view.conquerors, DataFolder.kConquerors);
+        }
     }
 
     // A game's card: to play it, or to read what its data lacks.
-    private void offer(LauncherView.Card card, String which, int name) {
+    private void offer(LauncherView.Card card, String which) {
         final boolean ready = ready(which);
         final File data = DataFolder.sharedData(this, which);
-        card.show(getString(name), ready ? lastSaved(which) : state(which), picture(data, "art.png"),
+        card.show(name(which), ready ? lastSaved(which) : state(which), picture(data, "art.png"),
                   picture(data, "icon.png"), ready);
         card.setOnClickListener(v -> {
             if (ready) begin(which);
@@ -238,7 +257,7 @@ public class CopyActivity extends Activity {
             ++games;
             if (!speaks(which, code)) continue;
             ++with;
-            only = getString(which.equals(DataFolder.kKings) ? R.string.game_kings : R.string.game_conquerors);
+            only = name(which);
         }
         return with == games && games > 0 ? languageName(code)
                                           : getString(R.string.language_only, languageName(code), only);
@@ -372,6 +391,8 @@ public class CopyActivity extends Activity {
 
     private void build() {
         view = new LauncherView(this, Report.version());
+        view.only(BuildConfig.GALACTIC ? new LauncherView.Card[] {view.clones}
+                                       : new LauncherView.Card[] {view.kings, view.conquerors});
         allow = view.addAction(R.string.allow_storage, v -> ask());
         choose = view.addAction(R.string.choose_folder, v ->
             startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), kChooseFolder));
@@ -408,13 +429,15 @@ public class CopyActivity extends Activity {
         if (DataFolder.allowed(this) && (id + "/").startsWith("primary:" + DataFolder.kName + "/")) return;
         start(() -> {
             final Source source = new ChosenFolder(tree);
-            game = source.has("edition.txt") ? DataFolder.kConquerors : DataFolder.kKings;
+            game = DataFolder.byEdition(source.has("edition.txt") ? String.join("", lines(source, "edition.txt")) : null);
+            // Each app takes its own games' data only.
+            if (!Arrays.asList(kGames).contains(game)) throw new Problem(getString(R.string.not_data));
             if (DataFolder.allowed(this)) {
                 install(source, DataFolder.home(game));
                 return;
             }
             // The app's own storage holds The Age of Kings alone.
-            if (game.equals(DataFolder.kConquerors)) throw new Problem(getString(R.string.not_data));
+            if (DataFolder.apart(game)) throw new Problem(getString(R.string.not_data));
             DataFolder.ownMarker(this).delete();
             install(source, DataFolder.own(this));
             write(DataFolder.ownMarker(this), Integer.toString(BuildConfig.DATA_VERSION));
@@ -438,7 +461,7 @@ public class CopyActivity extends Activity {
                 final String why = e instanceof Problem ? e.getMessage() : getString(R.string.unreadable);
                 runOnUiThread(() -> {
                     working = false;
-                    if (ready(DataFolder.kKings) || ready(DataFolder.kConquerors)) offer(why);
+                    if (anyReady()) offer(why);
                     else show(why, false, ownVersion() == BuildConfig.DATA_VERSION);
                 });
             }
@@ -481,7 +504,8 @@ public class CopyActivity extends Activity {
             String root = DocumentsContract.getTreeDocumentId(tree);
             final Map<String, Entry> top = children(tree, root);
             if (!top.containsKey("manifest.txt")) {
-                for (String made : new String[] {DataFolder.kPackage, DataFolder.kConquerorsPackage}) {
+                for (String made : new String[] {DataFolder.kPackage, DataFolder.kConquerorsPackage,
+                                                 DataFolder.kClonesPackage}) {
                     final Entry inside = top.get(made);
                     if (inside == null || !inside.folder) continue;
                     root = inside.id;

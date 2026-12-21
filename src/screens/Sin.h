@@ -37,10 +37,15 @@ ScreenStyle LoadStyle(uint32_t sin_id);
 
 // The .sin files the screens use, by id.
 namespace Sin {
-// The town, with its signs, and a message box over it: The Age of Kings', or
-// The Conquerors'.
-inline uint32_t MainMenu() { return Core::Edition::Conquerors() ? 50089 : 50081; }
-inline uint32_t MainDialog() { return Core::Edition::Conquerors() ? 50090 : 50083; }
+// The main menu, and a message box over it: The Age of Kings' town with its
+// signs, The Conquerors', or Clone Campaigns' (whose archives keep no art for
+// Galactic Battlegrounds' own).
+inline uint32_t MainMenu() {
+    return Core::Edition::StarWars() ? 53232 : Core::Edition::Conquerors() ? 50089 : 50081;
+}
+inline uint32_t MainDialog() {
+    return Core::Edition::StarWars() ? 53239 : Core::Edition::Conquerors() ? 50090 : 50083;
+}
 constexpr uint32_t kPlayerSelect = 50080;
 constexpr uint32_t kParchment = 50051;       // the game setup screens
 constexpr uint32_t kParchment2 = 50052;

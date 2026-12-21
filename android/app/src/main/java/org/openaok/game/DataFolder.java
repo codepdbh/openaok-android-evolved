@@ -28,6 +28,7 @@ import java.util.Locale;
  *
  * The Conquerors is a game of its own, kept whole in the folder aoc inside
  * that one: its data, and its saved games, which The Age of Kings cannot read.
+ * Galactic Battlegrounds is kept the same way, in the folder swgb.
  *
  * arguments.txt in the folder, if there is one, holds the engine's command
  * line, an argument a line (--fps, say).
@@ -42,6 +43,8 @@ final class DataFolder {
     static final String kConquerors = "aoc";
     static final String kGame = "game";
     static final String kConquerorsPackage = "OpenAoC-data";
+    static final String kClones = "swgb";
+    static final String kClonesPackage = "OpenSWGB-data";
 
     // The settings the launcher keeps, and in them the language chosen for the
     // games and the app (AppLanguage): a code, or nothing for the one each game's
@@ -58,24 +61,45 @@ final class DataFolder {
 
     // A game's own folder: its data and the player's files.
     static File home(String game) {
-        return kConquerors.equals(game) ? new File(shared(), kConquerors) : shared();
+        return apart(game) ? new File(shared(), game) : shared();
+    }
+
+    // Whether a game has a folder of its own inside the shared one.
+    static boolean apart(String game) {
+        return kConquerors.equals(game) || kClones.equals(game);
+    }
+
+    // The name prepare_*.py gives a game's data.
+    static String made(String game) {
+        return kConquerors.equals(game) ? kConquerorsPackage : kClones.equals(game) ? kClonesPackage : kPackage;
+    }
+
+    // The game a folder of data is for, by what its edition.txt says.
+    static String byEdition(String edition) {
+        return edition == null ? kKings : edition.trim().equals("clones") ? kClones : kConquerors;
     }
 
     // Its name, as the player finds it on the phone.
     static String place(String game) {
-        return kConquerors.equals(game) ? kName + "/" + kConquerors : kName;
+        return apart(game) ? kName + "/" + game : kName;
+    }
+
+    // The games this app plays: Galactic Battlegrounds' app that one alone.
+    static String[] games() {
+        return BuildConfig.GALACTIC ? new String[] {kClones} : new String[] {kKings, kConquerors};
     }
 
     // What to copy into the folder and how.
     static String guide(Context context) {
+        if (BuildConfig.GALACTIC) return context.getString(R.string.guide_galactic, kClonesPackage, place(kClones));
         return context.getString(R.string.guide, kPackage, place(kKings), kConquerorsPackage, place(kConquerors));
     }
 
-    // Both games' folders made, and the guide left in the first as a text
+    // The games' folders made, and the guide left in the first as a text
     // file, for whoever opens it from a computer.
     static void writeGuide(Context context) {
-        home(kConquerors).mkdirs();
-        File file = new File(shared(), context.getString(R.string.guide_file));
+        for (String game : games()) home(game).mkdirs();
+        File file = new File(home(games()[0]), context.getString(R.string.guide_file));
         // Windows' own line ends: Notepad of old shows no others.
         byte[] text = (guide(context) + "\n").replace("\n", "\r\n").getBytes(StandardCharsets.UTF_8);
         try {
@@ -84,6 +108,11 @@ final class DataFolder {
         } catch (IOException e) {
             Log.e("OpenAoK", "writing the guide", e);
         }
+    }
+
+    // What the engine printed: each app's own.
+    static File logs() {
+        return new File(home(games()[0]), kLogs);
     }
 
     static File shared() {
@@ -109,8 +138,7 @@ final class DataFolder {
     // A game's data in the shared folder, complete or not, or null.
     static File sharedData(Context context, String game) {
         if (!allowed(context)) return null;
-        String made = kConquerors.equals(game) ? kConquerorsPackage : kPackage;
-        for (File root : new File[] {home(game), new File(shared(), made)}) {
+        for (File root : new File[] {home(game), new File(shared(), made(game))}) {
             if (new File(root, "manifest.txt").isFile()) return root;
         }
         return null;
@@ -138,9 +166,9 @@ final class DataFolder {
                 Os.setenv("OPENAOK_DATA", own(context).getPath(), true);
             }
             if (allowed(context) && (home.isDirectory() || home.mkdirs())) {
-                if (!kConquerors.equals(game)) takeUserFiles(context);
+                if (!apart(game)) takeUserFiles(context);
                 Os.setenv("OPENAOK_USER", home.getPath(), true);
-                final File logs = new File(shared(), kLogs);
+                final File logs = logs();
                 logs.mkdirs();
                 final File log = new File(logs, kLog);
                 log.renameTo(new File(logs, kLogBefore));

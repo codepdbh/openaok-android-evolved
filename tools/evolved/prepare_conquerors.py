@@ -85,18 +85,24 @@ def need(folder, *names):
 
 
 def read_archive(path):
-    """Each table's kind, and its files by id."""
+    """The archive's header as The Age of Kings lays it out (56 bytes), each
+    table's kind, and its files by id. Star Wars: Galactic Battlegrounds'
+    archives have a copyright line of 60 bytes, not 40: their tables start at
+    byte 84 rather than 64, and their header is given shortened to 56."""
     data = path.read_bytes()
+    star_wars = data[64:68] == b"swbg"
+    start = 84 if star_wars else 64
+    header = data[:40] + data[60:76] if star_wars else data[:56]
     tables = {}
-    for t in range(struct.unpack_from("<I", data, 56)[0]):
-        kind, at, count = struct.unpack_from("<4sII", data, 64 + t * 12)
+    for t in range(struct.unpack_from("<I", data, start - 8)[0]):
+        kind, at, count = struct.unpack_from("<4sII", data, start + t * 12)
         files = tables.setdefault(kind, {})
         for i in range(count):
             file_id, offset, size = struct.unpack_from("<III", data, at + i * 12)
             if offset + size > len(data):
                 raise ValueError(f"{path}: file {file_id} runs past the end")
             files[file_id] = data[offset:offset + size]
-    return data[:56], tables
+    return header, tables
 
 
 def join_archives(paths, out, kinds=None):

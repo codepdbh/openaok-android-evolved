@@ -117,6 +117,7 @@ final class LauncherView extends LinearLayout {
 
     final Card kings;
     final Card conquerors;
+    final Card clones;
     private final LinearLayout cards;
     private final TextView note;
     private final ScrollView work;
@@ -154,9 +155,10 @@ final class LauncherView extends LinearLayout {
         cards = new LinearLayout(context);
         kings = new Card(context);
         conquerors = new Card(context);
-        for (Card card : new Card[] {kings, conquerors}) {
+        clones = new Card(context);
+        for (Card card : new Card[] {kings, conquerors, clones}) {
             final LayoutParams place = new LayoutParams(0, LayoutParams.MATCH_PARENT, 1);
-            if (card == conquerors) place.setMarginStart(dp(14));
+            if (card != kings) place.setMarginStart(dp(14));
             cards.addView(card, place);
         }
         addView(cards, new LayoutParams(LayoutParams.MATCH_PARENT, 0, 1));
@@ -195,6 +197,19 @@ final class LauncherView extends LinearLayout {
             pad(cutout == null ? 0 : cutout.getSafeInsetLeft(), cutout == null ? 0 : cutout.getSafeInsetRight());
             return insets;
         });
+    }
+
+    // The cards of this app's games, the rest hidden.
+    void only(Card[] shown) {
+        boolean first = true;
+        for (Card card : new Card[] {kings, conquerors, clones}) {
+            final boolean on = java.util.Arrays.asList(shown).contains(card);
+            card.setVisibility(on ? VISIBLE : GONE);
+            if (on) {
+                ((LayoutParams) card.getLayoutParams()).setMarginStart(first ? 0 : dp(14));
+                first = false;
+            }
+        }
     }
 
     private void pad(int left, int right) {

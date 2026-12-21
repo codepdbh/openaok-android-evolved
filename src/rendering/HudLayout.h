@@ -3,11 +3,15 @@
 #include <algorithm>
 #include <cstdint>
 
+#include "core/Edition.h"
+
 namespace Rendering {
 
 // Where every battlefield interface element sits, for each of the three
 // screen sizes, over the interface art (interfac.drs 51101+, 51121+, 51141+;
-// one frame per civilisation).
+// one frame per civilisation). The Age of Kings' art fills the whole frame,
+// its middle transparent; Galactic Battlegrounds' is the bottom panel alone,
+// placed by its hotspot, with the top bar a strip of its own (bar_art).
 struct HudLayout {
     int width;
     int height;
@@ -56,6 +60,19 @@ struct HudLayout {
     // as the help's lines. At 800 and 1280 the 1024 box's figures in
     // proportion.
     SDL_Rect help;
+
+    // Galactic Battlegrounds' differences; the defaults are The Age of Kings'.
+    int grid_columns = 5;        // the command grid's buttons a row
+    uint32_t bar_art = 0;        // the top bar's own strip, one frame per player colour from bar_art_frame
+    int bar_art_frame = 0;
+    bool readout_in_panel = false; // the stockpiles and the age are on the panel
+    bool minimap_buttons = true;   // the buttons round the mini-map are placed
+    // Where the panel is cut to carry it out to a wider frame, and its plain
+    // stretch repeated there: -1 for The Age of Kings' (PanelCut, PanelBand).
+    int panel_cut_x = -1;
+    uint32_t bar_button_slp = 50726; // the top bar's buttons (kBarButtonFrame), and their rows
+    int bar_button_h = 17;
+    bool light_ink = false;      // the selected object's words light, on a dark panel
 };
 
 // The buttons round the mini-map, in kLayouts' order.
@@ -130,6 +147,58 @@ constexpr HudLayout kLayouts[] = {
      {5, 650, 675, 153}},
 };
 
+// Galactic Battlegrounds' panel: the command grid four by four, the selected
+// object's area in the middle, the mini-map on the right, and on the panel's
+// top edge the age's box and the five readouts (food, carbon, nova, ore,
+// population; each number ends at its field's right edge). The top bar's
+// buttons stand where The Age of Kings' do, right of the strip.
+constexpr HudLayout kStarWarsLayouts[] = {
+    // 800x600: the panel from row 430.
+    {800, 600, 51101, 24, 430,
+     {508, 579, 650, 721, 792}, 434, 434, 299, 405,
+     {{506, 3}, {566, 3}, {626, 3}, {686, 3}, {745, 3}}, {-1, -1},
+     {8, 434}, 41, 41,
+     {184, 459}, {186, 480}, {226, 514}, {185, 529}, {227, 532}, 20,
+     {320, 491}, 20,
+     {178, 461, 259, 135},
+     {453, 461, 266, 134}, 50789,
+     {{516, 477}, {516, 554}, {719, 477}, {749, 477}, {768, 499}, {768, 542},
+      {719, 565}, {748, 563}},
+     {3, 337, 422, 90},
+     4, 50792, 8, true, false, 283, 50754, 19, true},
+    // 1024x768: the panel from row 568.
+    {1024, 768, 51121, 24, 568,
+     {685, 763, 842, 920, 998}, 572, 572, 394, 552,
+     {{721, 4}, {781, 4}, {841, 4}, {901, 4}, {960, 4}}, {-1, -1},
+     {18, 588}, 42, 42,
+     {245, 603}, {247, 621}, {288, 655}, {245, 670}, {287, 673}, 20,
+     {380, 632}, 20,
+     {239, 605, 327, 156},
+     {607, 599, 326, 164}, 50788,
+     {{716, 614}, {715, 719}, {928, 612}, {955, 606}, {964, 631}, {963, 709},
+      {922, 729}, {950, 733}},
+     {4, 450, 540, 115},
+     4, 50792, 0, true, false, 348, 50754, 19, true},
+    // 1280x1024: the panel from row 774; the strip is 1024's.
+    {1280, 1024, 51141, 24, 774,
+     {854, 953, 1051, 1149, 1244}, 781, 784, 500, 662,
+     {{978, 6}, {1038, 6}, {1098, 6}, {1158, 6}, {1217, 6}}, {-1, -1},
+     {31, 805}, 50, 51,
+     {306, 819}, {308, 837}, {349, 871}, {306, 886}, {348, 889}, 20,
+     {441, 848}, 20,
+     {300, 821, 389, 196},
+     {769, 820, 395, 198}, 50790,
+     {{887, 829}, {886, 956}, {1148, 826}, {1187, 826}, {1210, 856}, {1211, 946},
+      {1145, 979}, {1186, 975}},
+     {5, 618, 675, 153},
+     4, 50792, 0, true, false, 472, 50754, 19, true},
+};
+
+// The game's three tables.
+inline const HudLayout* Layouts() {
+    return Core::Edition::StarWars() ? kStarWarsLayouts : kLayouts;
+}
+
 // The frame being drawn, as the renderer last set it. At the three 4:3 sizes
 // the table is used as it is; a widescreen frame (the Options screen's
 // Widescreen) is wider than its height's 4:3 size, and its interface is that
@@ -146,9 +215,9 @@ inline void SetFrame(int w, int h) { CurrentFrame() = {w, h}; }
 
 // The 4:3 table for a frame `height` rows tall.
 inline const HudLayout& LayoutForHeight(int height) {
-    if (height <= 600) return kLayouts[0];
-    if (height <= 768) return kLayouts[1];
-    return kLayouts[2];
+    if (height <= 600) return Layouts()[0];
+    if (height <= 768) return Layouts()[1];
+    return Layouts()[2];
 }
 
 // Where the interface art is cut to carry it out to a wider frame's edges:
@@ -158,9 +227,13 @@ inline const HudLayout& LayoutForHeight(int height) {
 // plain stretch -- the band beside the age, the carving behind the command
 // grid -- is repeated across the gap.
 inline int BarCut(const HudLayout& base) { return base.age_right - 60; }
-inline int PanelCut(const HudLayout& base) { return base.selection.x + base.selection.w + 2; }
+inline int PanelCut(const HudLayout& base) {
+    return base.panel_cut_x >= 0 ? base.panel_cut_x : base.selection.x + base.selection.w + 2;
+}
 inline SDL_Rect BarBand(const HudLayout& base) { return {BarCut(base), 0, 50, base.top_bar_h}; }
 inline SDL_Rect PanelBand(const HudLayout& base) {
+    // Galactic Battlegrounds' is a stretch of the selected object's area.
+    if (base.panel_cut_x >= 0) return {base.panel_cut_x, base.panel_top, 16, base.height - base.panel_top};
     return {base.grid.x + 60, base.panel_top, 40, base.height - base.panel_top};
 }
 // The row between the bar's art and the panel's, in the transparent middle:
@@ -175,7 +248,21 @@ inline HudLayout Edged(const HudLayout& base, int width) {
     HudLayout l = base;
     const int dx = std::max(0, width - base.width);
     l.width = base.width + dx;
-    l.age_right += dx;
+    // A panel cut inside the selected object's area widens that area, and
+    // what is right of the cut goes to the right edge.
+    if (base.panel_cut_x >= 0) {
+        l.selection.w += dx;
+        if (l.civ.x >= base.panel_cut_x) l.civ.x += dx;
+    }
+    if (base.readout_in_panel) {
+        for (int& right : l.resource_right) right += dx;
+        if (base.age_left >= PanelCut(base)) {
+            l.age_left += dx;
+            l.age_right += dx;
+        }
+    } else {
+        l.age_right += dx;
+    }
     for (SDL_Point& p : l.bar_button) p.x += dx;
     l.minimap.x += dx;
     for (SDL_Point& p : l.minimap_button) p.x += dx;
@@ -188,9 +275,9 @@ inline HudLayout Edged(const HudLayout& base, int width) {
 inline const HudLayout& LayoutFor(int width) {
     const Frame& f = CurrentFrame();
     if (f.h <= 0) {
-        if (width <= 800) return kLayouts[0];
-        if (width <= 1024) return kLayouts[1];
-        return kLayouts[2];
+        if (width <= 800) return Layouts()[0];
+        if (width <= 1024) return Layouts()[1];
+        return Layouts()[2];
     }
     const HudLayout& base = LayoutForHeight(f.h);
     if (width == base.width) return base;

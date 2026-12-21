@@ -8,7 +8,10 @@ Format:
     header      uint32 mode_count, uint32 tile_count
     per mode    uint32 pixel_count, uint8 tile_flags[tile_count]
                 uint8 bitmask_data[pixel_count * 4]     (32 bit-masks)
-                uint8 alpha[pixel_count] * tile_count   (the alpha masks)
+                uint8 alpha[pixel_count] for each tile whose flag is set
+
+A tile whose flag is clear has no alpha mask and blends nothing (Star Wars:
+Galactic Battlegrounds' last mode has none).
 
 Pixels are stored as a diamond: row y holds 1 + 4y values in the top half and
 mirrors in the bottom, totalling 2353 for a 49-row tile.
@@ -51,12 +54,18 @@ def main():
     for _ in range(mode_count):
         pixel_count = struct.unpack_from('<I', data, pos)[0]
         pos += 4
-        pos += tile_count                      # tile_flags
+        flags = data[pos:pos + tile_count]
+        pos += tile_count
         pos += pixel_count * 4                 # bit-masks, unused here
         tiles = []
-        for _t in range(tile_count):
-            tiles.append(data[pos:pos + pixel_count])
-            pos += pixel_count
+        for t in range(tile_count):
+            if flags[t]:
+                tiles.append(data[pos:pos + pixel_count])
+                pos += pixel_count
+            else:
+                tiles.append(bytes([128]) * pixel_count)   # the base tile shows through
+        if pos > len(data):
+            sys.exit('blendomatic.dat ends inside mode %d' % len(modes))
         modes.append((pixel_count, tiles))
 
     pixel_count = modes[0][0]

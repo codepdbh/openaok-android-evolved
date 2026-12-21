@@ -279,6 +279,20 @@ def read_titles():
     return out
 
 
+# Galactic Battlegrounds' map scripts known so far, by the title each opens
+# with or, for the desert, by its ground: its random_map.def lists none, and
+# most scripts carry no title.
+STAR_WARS_SCRIPTS = {
+    'Desert': 54201,
+    'SpaceMass': 54214,
+    'SpaceSatellites': 54215,
+    'Motherlode': 54225,
+    'IceLake': 54226,
+    'Raiders': 54227,
+    'TeamSpaceSatellites': 54228,
+}
+
+
 def read_scripts(text):
     """The archive ids of the random map scripts.
 
@@ -289,6 +303,8 @@ def read_scripts(text):
     out = {}
     if gamedata.CONQUERORS:
         return read_titles()
+    if gamedata.CLONES:
+        return dict(STAR_WARS_SCRIPTS)
     for match in re.finditer(r'(\w+)\.rms\s+(\d+)', text):
         out[match.group(1).replace('_', ' ').title().replace(' ', '')] = \
             int(match.group(2))

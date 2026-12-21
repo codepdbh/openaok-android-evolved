@@ -49,6 +49,9 @@
     <string name="which_game">Which game do you want to play?</string>
     <string name="game_kings">The Age of Kings</string>
     <string name="game_conquerors">The Conquerors</string>
+    <string name="app_name_galactic">OpenGenie Galactic</string>
+    <string name="game_clones">Galactic Battlegrounds</string>
+    <string name="guide_galactic">WHAT TO COPY AND WHERE\n\n1. On a computer, prepare the data from your own copy of Galactic Battlegrounds with tools/evolved/prepare_swgb.py (the steps are in the project\'s README). The installed game, copied as it is, will not work.\n\n2. Copy to the phone\'s storage:\n- Everything inside %1$s\n- Into the folder %2$s\n\n3. Open the app. The first time, it checks every file.\n\nHOW IT SHOULD LOOK\n\n%2$s\n- assets, build, fonts, original_game_1999\n- manifest.txt, version.txt, icon.png, edition.txt\n\nGOOD TO KNOW\n\n- This app plays Galactic Battlegrounds only. The Age of Kings and The Conquerors are played with OpenAoK Evolved, which reads the folders beside this one.\n- Saved games are kept in %2$s/SaveGame. Do not delete that folder when you update the data.</string>
 
     <string name="idle_villager">Next idle villager</string>
     <string name="idle_military">Next idle military unit</string>

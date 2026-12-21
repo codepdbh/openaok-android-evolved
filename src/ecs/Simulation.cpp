@@ -253,7 +253,13 @@ void Simulation::Init(const Core::GameSetup& game) {
     auto& archives = HAL::GraphicCache::Get();
     std::string script_text;
     StartingObjects::Start start;
-    const uint32_t script_id = cfg.RmsScriptId(setup.map_script);
+    uint32_t script_id = cfg.RmsScriptId(setup.map_script);
+    // A map the data does not have (Arabia, the default, in another game's
+    // data): the game's first.
+    if (script_id == 0 && !Core::Edition::Maps().empty()) {
+        setup.map_script = Core::Edition::Maps().front().script;
+        script_id = cfg.RmsScriptId(setup.map_script);
+    }
     if (script_id != 0 && archives.ReadGameDataText(script_id, script_text)) {
         const Core::RMSScript script = Core::RMSParser::Parse(
             script_text, setup.seed,

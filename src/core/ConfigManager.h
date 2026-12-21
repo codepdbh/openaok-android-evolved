@@ -42,6 +42,10 @@ public:
             if (name.size() > 3 && name.compare(name.size() - 3, 3, "_NN") == 0) {
                 unit_by_name.emplace(name.substr(0, name.size() - 3), it.key());
             }
+            // Another game's unit answers to The Age of Kings' name for its part
+            // (tools/data/extract_tables.py).
+            const std::string alias = it.value().value("alias", std::string{});
+            if (!alias.empty()) unit_by_name.emplace(alias, it.key());
         }
         for (auto it = graphics_json.begin(); it != graphics_json.end(); ++it) {
             const std::string name = it.value().value("name", std::string{});

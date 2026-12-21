@@ -246,6 +246,7 @@ bool Load(const std::string& path) {
     in >> data;
 
     Tables tables;
+    tables.star_wars = data.value("edition", std::string()) == "clones";
     if (data.contains("terrain_restrictions")) {
         for (const auto& restriction : data["terrain_restrictions"]) {
             tables.terrain_restrictions.push_back(restriction.get<std::vector<int>>());

@@ -9,7 +9,7 @@
 // The Conquerors' dat has the same version string as The Age of Kings' but more
 // terrains in each record, so it is named on the command line; so are Star Wars:
 // Galactic Battlegrounds' (genie.dat) and Clone Campaigns' (genie_x1.dat),
-// which share "VER 5.9". `summary` prints only how many of each record the dat
+// which share "VER 5.9" and are read with the same tables. `summary` prints only how many of each record the dat
 // holds, and with RAW writes the dat back there uncompressed, for a check that
 // it was read whole (tools/inspection).
 #include <genie/dat/DatFile.h>
@@ -593,11 +593,6 @@ int main(int argc, char** argv) {
         if (argc > 4) dat.saveRaw(argv[4]);
         return 0;
     }
-    if (game == "swgb" || game == "clones") {
-        std::fprintf(stderr, "only the summary is printed for %s's dat\n", game.c_str());
-        return 2;
-    }
-
     std::printf("{\n");
     std::printf("  \"version\": ");
     PrintJsonString(dat.FileVersion);
