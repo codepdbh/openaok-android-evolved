@@ -7,6 +7,11 @@ with a load, and `WorkingGraphicID` is a per-target variant (a builder's is the
 farm-planting graphic), used as a fallback. Frame durations are read per
 graphic.
 
+In Galactic Battlegrounds a task's graphic has no art of its own: the one
+after it is the first civilisation's (named as it with -C1), then one for each
+of the others. The first civilisation's is used, as the units' own graphics
+are.
+
 Output:
     assets/extracted_data/animations.json
       {"units":    {"<unit_id>": {"attack": <graphic_id>,
@@ -33,6 +38,18 @@ ROOT = gamedata.ROOT
 OUT = os.path.join(ROOT, 'assets', 'extracted_data', 'animations.json')
 
 
+def civ_variant(gid, graphics):
+    """A graphic with no art whose next is its first civilisation's (-C1):
+    that one. Any other graphic itself."""
+    own = graphics.get(str(gid))
+    if own is None or own.get('slp_id', -1) >= 0:
+        return gid
+    first = graphics.get(str(gid + 1))
+    if first is not None and first.get('slp_id', -1) >= 0 and first.get('name') == own.get('name', '') + '-C1':
+        return gid + 1
+    return gid
+
+
 def main():
     dat = datfile.load()
     graphics = gamedata.load('graphics.json')
@@ -41,7 +58,7 @@ def main():
     for uid, unit in dat['units'].items():
         entry = {}
 
-        attack = unit.get('attack_graphic', -1)
+        attack = civ_variant(unit.get('attack_graphic', -1), graphics)
         # Kept only when graphics.json has that graphic.
         if attack >= 0 and str(attack) in graphics:
             entry['attack'] = attack
@@ -49,25 +66,25 @@ def main():
         # The first task with a graphic is the unit's work. A villager type has
         # exactly one such task: the job it is named for.
         for task in unit.get('tasks', []):
-            work = task.get('proceeding', -1)
+            work = civ_variant(task.get('proceeding', -1), graphics)
             # A hunt task (action 110) kills its target, then gathers the
             # carcass: its proceeding graphic is the kill, its working graphic
             # the gathering. Shepherds and hunters (VMSHE, VFHUN ...) gather
             # carcasses and lumberjacks (VMLUM, VFLUM) felled trees, so they
             # use the working graphic, their attack graphic being the kill;
             # every other task uses the proceeding one.
-            working = task.get('working', -1)
+            working = civ_variant(task.get('working', -1), graphics)
             if (task.get('action') == 110 and unit.get('name', '')[2:] in ('SHE', 'HUN', 'LUM') and
                     working >= 0 and str(working) in graphics):
                 work = working
             if work < 0 or str(work) not in graphics:
                 # The per-target variant, when the main graphic is absent.
-                work = task.get('working', -1)
+                work = working
             if work < 0 or str(work) not in graphics:
                 continue
             entry['work'] = work
             entry['work_range'] = task.get('work_range', 0.0)
-            carry = task.get('carrying', -1)
+            carry = civ_variant(task.get('carrying', -1), graphics)
             if carry >= 0 and str(carry) in graphics:
                 entry['carry'] = carry
             break
