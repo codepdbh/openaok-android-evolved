@@ -1459,15 +1459,16 @@ void InputManager::ProcessEvent(const SDL_Event& event, ECS::Simulation& sim, Re
             int mx = event.button.x;
             int my = event.button.y;
             // The interface's parts each at their own size: the click in the
-            // top bar's terms, and in the panel's.
-            const auto top = Rendering::UIRenderer::TopSpace(last_win_w, last_win_h);
+            // panel's terms, and below in the bar buttons'.
             const auto panel = Rendering::UIRenderer::PanelSpace(last_win_w, last_win_h);
-            int tx = 0, ty = 0, px = 0, py = 0;
-            top.ToSpace(mx, my, tx, ty);
+            int px = 0, py = 0;
             panel.ToSpace(mx, my, px, py);
 
             // The top bar's buttons, and those round the mini-map.
-            if (const int bar = Rendering::UIRenderer::BarButtonAt(top.w, tx, ty);
+            const auto bars = Rendering::UIRenderer::BarButtonSpace(last_win_w, last_win_h);
+            int bx = 0, by = 0;
+            bars.ToSpace(mx, my, bx, by);
+            if (const int bar = Rendering::UIRenderer::BarButtonAt(bars.w, bx, by);
                 bar >= 0) {
                 Rendering::UIRenderer::RequestDialog(bar);
                 return;

@@ -40,6 +40,9 @@ public:
     };
     static HudSpace TopSpace(int win_w, int win_h);
     static HudSpace PanelSpace(int win_w, int win_h);
+    // The part the top bar's buttons are in: the top bar's, or the panel's
+    // where they stand in it (HudLayout::bar_buttons_in_panel).
+    static HudSpace BarButtonSpace(int win_w, int win_h);
     // Whether a point of the frame is on either part of the interface.
     static bool OverInterface(int win_w, int win_h, int x, int y);
     // The Options' Text size, in percent: the text over the world.

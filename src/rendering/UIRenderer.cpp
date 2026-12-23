@@ -825,6 +825,10 @@ void UIRenderer::HudSpace::ToSpace(int fx, int fy, int& x, int& y) const {
                : static_cast<int>(std::floor(fy / scale));
 }
 
+UIRenderer::HudSpace UIRenderer::BarButtonSpace(int win_w, int win_h) {
+    return LayoutForHeight(win_h).bar_buttons_in_panel ? PanelSpace(win_w, win_h) : TopSpace(win_w, win_h);
+}
+
 UIRenderer::HudSpace UIRenderer::TopSpace(int win_w, int win_h) {
     return SpaceFor(win_w, win_h, Core::Profile::Current().top_bar_size, false);
 }
@@ -2648,7 +2652,7 @@ void UIRenderer::DrawHelpText(ECS::Simulation& sim, SDL_Renderer* sdl_r, int win
     bool held = false;
     Mouse(fx, fy, held);
     // The cursor in each part of the interface's terms, at their sizes.
-    const HudSpace top = TopSpace(win_w, win_h);
+    const HudSpace top = BarButtonSpace(win_w, win_h);
     const HudSpace panel = PanelSpace(win_w, win_h);
     int tx = 0, ty = 0, mx = 0, my = 0;
     top.ToSpace(fx, fy, tx, ty);
@@ -2825,6 +2829,7 @@ void UIRenderer::DrawInterface(ECS::Simulation& sim, Renderer& renderer, SDL_Ren
         }
         DrawMinimap(sim, renderer, sdl_r, panel.w, win_h);
         if (Lay(panel.w).readout_in_panel) DrawReadout(sdl_r, sim, Lay(panel.w));
+        if (Lay(panel.w).bar_buttons_in_panel) DrawBarButtons(sdl_r, Lay(panel.w));
     });
     const HudSpace top = TopSpace(win_w, win_h);
     DrawPart(sdl_r, top, win_w, [&] {
@@ -2832,7 +2837,7 @@ void UIRenderer::DrawInterface(ECS::Simulation& sim, Renderer& renderer, SDL_Ren
         const HudLayout& layout = Lay(top.w);
         if (layout.food_icon.x >= 0) DrawFrame(sdl_r, kFoodIconSlp, 0, layout.food_icon.x, layout.food_icon.y);
         if (!layout.readout_in_panel) DrawReadout(sdl_r, sim, layout);
-        DrawBarButtons(sdl_r, layout);
+        if (!layout.bar_buttons_in_panel) DrawBarButtons(sdl_r, layout);
     });
     DrawHelpText(sim, sdl_r, win_w, win_h);
 }

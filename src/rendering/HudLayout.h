@@ -73,6 +73,7 @@ struct HudLayout {
     uint32_t bar_button_slp = 50726; // the top bar's buttons (kBarButtonFrame), and their rows
     int bar_button_h = 17;
     bool light_ink = false;      // the selected object's words light, on a dark panel
+    bool bar_buttons_in_panel = false; // the bar's buttons stand in the panel, at its size
 };
 
 // The buttons round the mini-map, in kLayouts' order.
@@ -150,13 +151,15 @@ constexpr HudLayout kLayouts[] = {
 // Galactic Battlegrounds' panel: the command grid four by four, the selected
 // object's area in the middle, the mini-map on the right, and on the panel's
 // top edge the age's box and the five readouts (food, carbon, nova, ore,
-// population; each number ends at its field's right edge). The top bar's
-// buttons stand where The Age of Kings' do, right of the strip.
+// population; each number ends at its field's right edge). There is no top
+// bar: the map reaches the frame's top, and the bar's buttons stand one above
+// another in the panel's right column (game menu, objectives, chat,
+// diplomacy, tech tree from the top).
 constexpr HudLayout kStarWarsLayouts[] = {
     // 800x600: the panel from row 430.
-    {800, 600, 51101, 24, 430,
+    {800, 600, 51101, 0, 430,
      {508, 579, 650, 721, 792}, 434, 434, 299, 405,
-     {{506, 3}, {566, 3}, {626, 3}, {686, 3}, {745, 3}}, {-1, -1},
+     {{742, 491}, {742, 554}, {742, 512}, {742, 533}, {742, 470}}, {-1, -1},
      {8, 434}, 41, 41,
      {184, 459}, {186, 480}, {226, 514}, {185, 529}, {227, 532}, 20,
      {320, 491}, 20,
@@ -165,11 +168,11 @@ constexpr HudLayout kStarWarsLayouts[] = {
      {{516, 477}, {516, 554}, {719, 477}, {749, 477}, {768, 499}, {768, 542},
       {719, 565}, {748, 563}},
      {3, 337, 422, 90},
-     4, 50792, 8, true, false, 283, 50754, 19, true},
+     4, 0, 0, true, false, 283, 50754, 19, true, true},
     // 1024x768: the panel from row 568.
-    {1024, 768, 51121, 24, 568,
+    {1024, 768, 51121, 0, 568,
      {685, 763, 842, 920, 998}, 572, 572, 394, 552,
-     {{721, 4}, {781, 4}, {841, 4}, {901, 4}, {960, 4}}, {-1, -1},
+     {{957, 641}, {957, 710}, {957, 664}, {957, 687}, {957, 618}}, {-1, -1},
      {18, 588}, 42, 42,
      {245, 603}, {247, 621}, {288, 655}, {245, 670}, {287, 673}, 20,
      {380, 632}, 20,
@@ -178,11 +181,11 @@ constexpr HudLayout kStarWarsLayouts[] = {
      {{716, 614}, {715, 719}, {928, 612}, {955, 606}, {964, 631}, {963, 709},
       {922, 729}, {950, 733}},
      {4, 450, 540, 115},
-     4, 50792, 0, true, false, 348, 50754, 19, true},
-    // 1280x1024: the panel from row 774; the strip is 1024's.
-    {1280, 1024, 51141, 24, 774,
+     4, 0, 0, true, false, 348, 50754, 19, true, true},
+    // 1280x1024: the panel from row 774.
+    {1280, 1024, 51141, 0, 774,
      {854, 953, 1051, 1149, 1244}, 781, 784, 500, 662,
-     {{978, 6}, {1038, 6}, {1098, 6}, {1158, 6}, {1217, 6}}, {-1, -1},
+     {{1206, 879}, {1206, 954}, {1206, 904}, {1206, 929}, {1206, 854}}, {-1, -1},
      {31, 805}, 50, 51,
      {306, 819}, {308, 837}, {349, 871}, {306, 886}, {348, 889}, 20,
      {441, 848}, 20,
@@ -191,7 +194,7 @@ constexpr HudLayout kStarWarsLayouts[] = {
      {{887, 829}, {886, 956}, {1148, 826}, {1187, 826}, {1210, 856}, {1211, 946},
       {1145, 979}, {1186, 975}},
      {5, 618, 675, 153},
-     4, 50792, 0, true, false, 472, 50754, 19, true},
+     4, 0, 0, true, false, 472, 50754, 19, true, true},
 };
 
 // The game's three tables.
