@@ -72,7 +72,8 @@ android {
         }
         if (galactic) {
             applicationId 'org.opengenie.galactic'
-            manifestPlaceholders = [appLabel: '@string/app_name_galactic', appIcon: '@mipmap/ic_launcher_galactic']
+            manifestPlaceholders = [appLabel: experimental ? '@string/app_name_galactic_experimental' : '@string/app_name_galactic',
+                                    appIcon: '@mipmap/ic_launcher_galactic']
         }
     }
 
