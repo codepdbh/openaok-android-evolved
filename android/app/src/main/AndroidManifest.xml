@@ -15,7 +15,7 @@
 
     <application
         android:label="${appLabel}"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="${appIcon}"
         android:allowBackup="false"
         android:appCategory="game"
         android:isGame="true"

@@ -28,10 +28,17 @@ import android.widget.TextView;
  * row of buttons below. CopyActivity says what it holds.
  */
 final class LauncherView extends LinearLayout {
-    private static final int kGold = Color.rgb(230, 200, 120);
-    private static final int kPale = Color.rgb(205, 190, 160);
-    private static final int kDim = Color.rgb(140, 124, 98);
-    private static final int kEdge = Color.rgb(150, 120, 66);
+    // Its colours: The Age of Kings' parchment and gold, or Galactic's night
+    // blue with cyan and violet.
+    private static final boolean kGalactic = BuildConfig.GALACTIC;
+    private static final int kGold = kGalactic ? Color.rgb(120, 226, 255) : Color.rgb(230, 200, 120);
+    private static final int kPale = kGalactic ? Color.rgb(190, 204, 235) : Color.rgb(205, 190, 160);
+    private static final int kDim = kGalactic ? Color.rgb(110, 124, 165) : Color.rgb(140, 124, 98);
+    private static final int kEdge = kGalactic ? Color.rgb(96, 110, 210) : Color.rgb(150, 120, 66);
+    private static final int kPlate = kGalactic ? Color.argb(210, 14, 18, 44) : Color.rgb(40, 30, 19);
+    private static final int kCard = kGalactic ? Color.rgb(10, 13, 34) : Color.rgb(38, 29, 19);
+    private static final int kShade = kGalactic ? 0x0A0D22 : 0x100B06;   // under a card's words
+    private static final int kRipple = kGalactic ? 0x6678E2FF : 0x66FFD673;
     // The part of the menu's picture a card shows, from its top left: this many
     // of its pixels across.
     private static final float kArtAcross = 440f;
@@ -53,7 +60,7 @@ final class LauncherView extends LinearLayout {
                     outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), corner);
                 }
             });
-            setBackground(plate(Color.rgb(38, 29, 19), Color.TRANSPARENT, corner));
+            setBackground(plate(kCard, Color.TRANSPARENT, corner));
             art = new ImageView(context);
             art.setScaleType(ImageView.ScaleType.MATRIX);
             addView(art, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
@@ -63,14 +70,16 @@ final class LauncherView extends LinearLayout {
             foot.setGravity(Gravity.CENTER_VERTICAL);
             foot.setPadding(dp(14), dp(30), dp(14), dp(10));
             foot.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[] {0x00100B06, 0xD8100B06, 0xF6100B06}));
+                new int[] {kShade, 0xD8000000 | kShade, 0xF6000000 | kShade}));
             icon = new ImageView(context);
             foot.addView(icon, new LinearLayout.LayoutParams(dp(52), dp(52)));
             final LinearLayout words = new LinearLayout(context);
             words.setOrientation(LinearLayout.VERTICAL);
             words.setPadding(dp(12), 0, 0, 0);
             name = text(context, 20, kGold);
-            name.setTypeface(Typeface.create(Typeface.SERIF, Typeface.BOLD));
+            name.setTypeface(kGalactic ? Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                                       : Typeface.create(Typeface.SERIF, Typeface.BOLD));
+            if (kGalactic) name.setLetterSpacing(0.04f);
             name.setSingleLine(true);
             name.setEllipsize(TextUtils.TruncateAt.END);
             line = text(context, 13, kPale);
@@ -80,7 +89,7 @@ final class LauncherView extends LinearLayout {
             foot.addView(words, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
             addView(foot, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
 
-            setForeground(new RippleDrawable(ColorStateList.valueOf(0x55FFD673),
+            setForeground(new RippleDrawable(ColorStateList.valueOf(kRipple),
                 plate(Color.TRANSPARENT, kEdge, corner), plate(Color.WHITE, Color.TRANSPARENT, corner)));
             setFocusable(true);
         }
@@ -129,16 +138,31 @@ final class LauncherView extends LinearLayout {
     LauncherView(Context context, String version) {
         super(context);
         setOrientation(VERTICAL);
-        setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            new int[] {Color.rgb(46, 33, 20), Color.rgb(17, 12, 7), Color.rgb(8, 6, 4)}));
+        setBackground(kGalactic ? new Starfield()
+            : new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[] {Color.rgb(46, 33, 20), Color.rgb(17, 12, 7), Color.rgb(8, 6, 4)}));
         pad(0, 0);
 
         final LinearLayout head = new LinearLayout(context);
         head.setGravity(Gravity.CENTER_VERTICAL);
+        if (kGalactic) {
+            // The app's own icon beside its name.
+            final ImageView badge = new ImageView(context);
+            badge.setImageResource(context.getApplicationInfo().icon);
+            final LayoutParams at = new LayoutParams(dp(40), dp(40));
+            at.setMarginEnd(dp(12));
+            head.addView(badge, at);
+        }
         final TextView title = text(context, 21, kGold);
-        title.setText(context.getApplicationInfo().labelRes);
-        title.setTypeface(Typeface.create(Typeface.SERIF, Typeface.BOLD));
-        title.setLetterSpacing(0.06f);
+        if (kGalactic) {
+            title.setText(context.getString(context.getApplicationInfo().labelRes).toUpperCase(java.util.Locale.ROOT));
+            title.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
+            title.setLetterSpacing(0.22f);
+        } else {
+            title.setText(context.getApplicationInfo().labelRes);
+            title.setTypeface(Typeface.create(Typeface.SERIF, Typeface.BOLD));
+            title.setLetterSpacing(0.06f);
+        }
         head.addView(title);
         note = text(context, 14, kPale);
         note.setGravity(Gravity.END);
@@ -147,7 +171,7 @@ final class LauncherView extends LinearLayout {
         addView(head);
         final View rule = new View(context);
         rule.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-            new int[] {kEdge, 0x00967842}));
+            kGalactic ? new int[] {kGold, kEdge, 0x00606ED2} : new int[] {kEdge, 0x00967842}));
         final LayoutParams line = new LayoutParams(LayoutParams.MATCH_PARENT, dp(1));
         line.setMargins(0, dp(6), 0, dp(10));
         addView(rule, line);
@@ -212,6 +236,56 @@ final class LauncherView extends LinearLayout {
         }
     }
 
+    /**
+     * Galactic's background: night blue deepening downward, two soft glows and
+     * stars, the same each time (a fixed seed), laid out for the view's size.
+     */
+    private static final class Starfield extends android.graphics.drawable.Drawable {
+        private static final int kStars = 260;
+        private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final float[] stars = new float[kStars * 4];   // x, y in 0..1, radius, brightness
+
+        Starfield() {
+            final java.util.Random random = new java.util.Random(0x5EED);
+            for (int i = 0; i < kStars; ++i) {
+                stars[i * 4] = random.nextFloat();
+                stars[i * 4 + 1] = random.nextFloat();
+                final float size = random.nextFloat();
+                stars[i * 4 + 2] = 0.5f + size * size * size * 2.2f;
+                stars[i * 4 + 3] = 0.25f + random.nextFloat() * 0.75f;
+            }
+        }
+
+        @Override
+        public void draw(android.graphics.Canvas canvas) {
+            final android.graphics.Rect box = getBounds();
+            final float w = box.width();
+            final float h = box.height();
+            paint.setShader(new android.graphics.LinearGradient(0, 0, 0, h,
+                new int[] {Color.rgb(10, 14, 40), Color.rgb(7, 8, 26), Color.rgb(3, 3, 12)}, null,
+                android.graphics.Shader.TileMode.CLAMP));
+            canvas.drawRect(box, paint);
+            glow(canvas, w * 0.18f, h * 0.15f, Math.max(w, h) * 0.45f, 0x3A3A6BFF);
+            glow(canvas, w * 0.86f, h * 0.78f, Math.max(w, h) * 0.40f, 0x2E8A3CFF);
+            paint.setShader(null);
+            final float density = android.content.res.Resources.getSystem().getDisplayMetrics().density;
+            for (int i = 0; i < kStars; ++i) {
+                paint.setColor(Color.argb(Math.round(stars[i * 4 + 3] * 255), 230, 238, 255));
+                canvas.drawCircle(stars[i * 4] * w, stars[i * 4 + 1] * h, stars[i * 4 + 2] * density * 0.6f, paint);
+            }
+        }
+
+        private void glow(android.graphics.Canvas canvas, float x, float y, float radius, int colour) {
+            paint.setShader(new android.graphics.RadialGradient(x, y, radius, colour, colour & 0x00FFFFFF,
+                android.graphics.Shader.TileMode.CLAMP));
+            canvas.drawCircle(x, y, radius, paint);
+        }
+
+        @Override public void setAlpha(int alpha) {}
+        @Override public void setColorFilter(android.graphics.ColorFilter filter) {}
+        @Override public int getOpacity() { return android.graphics.PixelFormat.OPAQUE; }
+    }
+
     private void pad(int left, int right) {
         setPadding(Math.max(dp(20), left + dp(8)), dp(12), Math.max(dp(20), right + dp(8)), dp(12));
     }
@@ -245,8 +319,8 @@ final class LauncherView extends LinearLayout {
         button.setGravity(Gravity.CENTER);
         button.setMinHeight(dp(44));
         button.setPadding(dp(16), dp(8), dp(16), dp(8));
-        button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x66FFD673),
-            plate(Color.rgb(40, 30, 19), kEdge, dp(10)), null));
+        button.setBackground(new RippleDrawable(ColorStateList.valueOf(kRipple),
+            plate(kPlate, kEdge, dp(kGalactic ? 22 : 10)), null));
         button.setFocusable(true);
         button.setOnClickListener(does);
         return button;

@@ -19,6 +19,7 @@ import sys
 import zlib
 
 from add_language import language_of, mark_language
+from game_art import add_art
 from game_icon import add_icon
 from prepare_conquerors import CD, TOOLS, VERSION, copy_tree, find, join_archives, need, read_archive
 
@@ -155,6 +156,10 @@ if __name__ == "__main__":
         add_icon(find(options.game, "battlegrounds_x1.exe") or need(options.game, "Battlegrounds.exe"), partial)
     except (OSError, ValueError) as error:
         print(f"  warning: no icon: {error}")
+    try:
+        add_art(partial)
+    except (OSError, ValueError) as error:
+        print(f"  warning: no picture of the menu: {error}")
     # Its DLLs' string tables are not always tagged with the language their
     # text is in: the language is written down only when both name the same.
     dlls = [need(options.game, name) for name in LANGUAGES]

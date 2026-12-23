@@ -15,11 +15,13 @@ import struct
 def read_drs(path):
     """Return (blob, {file_id: (offset, size)}) for a DRS archive."""
     blob = open(path, 'rb').read()
-    # copyright[40] version[4] type[12] num_tables[4] first_file[4]
-    num_tables, _first = struct.unpack_from('<II', blob, 56)
+    # copyright[40] version[4] type[12] num_tables[4] first_file[4]; Galactic
+    # Battlegrounds' a longer copyright, its own marker and the same two after.
+    tables = 84 if blob[64:68] == b'swbg' else 64
+    num_tables, _first = struct.unpack_from('<II', blob, tables - 8)
     entries = {}
     for t in range(num_tables):
-        _ftype, toff, nfiles = struct.unpack_from('<4sII', blob, 64 + t * 12)
+        _ftype, toff, nfiles = struct.unpack_from('<4sII', blob, tables + t * 12)
         for i in range(nfiles):
             fid, foff, fsize = struct.unpack_from('<III', blob, toff + i * 12)
             entries[fid] = (foff, fsize)

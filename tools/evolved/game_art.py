@@ -18,12 +18,15 @@ from data_folder import update_manifest   # noqa: E402
 import slp   # noqa: E402
 
 NAME = "art.png"
-# The town of the main menu in interfac.drs, and its palette.
-KINGS, CONQUERORS = (50231, 50521), (50189, 50589)
+# The town of the main menu in interfac.drs, and its palette; Galactic
+# Battlegrounds' main menu.
+KINGS, CONQUERORS, CLONES = (50231, 50521), (50189, 50589), (53233, 53237)
 
 
 def art_png(folder):
-    art, palette = CONQUERORS if (folder / "edition.txt").is_file() else KINGS
+    edition = folder / "edition.txt"
+    clones = edition.is_file() and edition.read_text().strip() == "clones"
+    art, palette = CLONES if clones else CONQUERORS if edition.is_file() else KINGS
     blob, files = slp.read_drs(str(folder / "assets/original/Data/interfac.drs"))
     if art not in files or palette not in files:
         raise ValueError("no picture of the menu in interfac.drs")

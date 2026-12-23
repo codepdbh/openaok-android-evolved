@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OpenGenie Galactic's icon, behind: deep space, a nebula's glow and stars. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear"
+                android:startX="0" android:startY="0" android:endX="108" android:endY="108"
+                android:startColor="#FF070B24" android:centerColor="#FF120E3A"
+                android:endColor="#FF050617" />
+        </aapt:attr>
+    </path>
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial"
+                android:centerX="40" android:centerY="44" android:gradientRadius="58"
+                android:startColor="#663A6BFF" android:centerColor="#22582AB8"
+                android:endColor="#00000000" />
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#E6FFFFFF"
+        android:pathData="M20,24m-0.9,0a0.9,0.9 0,1 1,1.8 0a0.9,0.9 0,1 1,-1.8 0
+                          M31,82m-0.7,0a0.7,0.7 0,1 1,1.4 0a0.7,0.7 0,1 1,-1.4 0
+                          M86,78m-1,0a1,1 0,1 1,2 0a1,1 0,1 1,-2 0
+                          M90,22m-0.6,0a0.6,0.6 0,1 1,1.2 0a0.6,0.6 0,1 1,-1.2 0
+                          M15,58m-0.6,0a0.6,0.6 0,1 1,1.2 0a0.6,0.6 0,1 1,-1.2 0
+                          M66,16m-0.7,0a0.7,0.7 0,1 1,1.4 0a0.7,0.7 0,1 1,-1.4 0
+                          M74,92m-0.6,0a0.6,0.6 0,1 1,1.2 0a0.6,0.6 0,1 1,-1.2 0
+                          M44,92m-0.8,0a0.8,0.8 0,1 1,1.6 0a0.8,0.8 0,1 1,-1.6 0
+                          M95,50m-0.7,0a0.7,0.7 0,1 1,1.4 0a0.7,0.7 0,1 1,-1.4 0" />
+    <path android:fillColor="#8CB8C8FF"
+        android:pathData="M27,40m-0.5,0a0.5,0.5 0,1 1,1 0a0.5,0.5 0,1 1,-1 0
+                          M58,98m-0.5,0a0.5,0.5 0,1 1,1 0a0.5,0.5 0,1 1,-1 0
+                          M82,36m-0.5,0a0.5,0.5 0,1 1,1 0a0.5,0.5 0,1 1,-1 0
+                          M10,90m-0.5,0a0.5,0.5 0,1 1,1 0a0.5,0.5 0,1 1,-1 0
+                          M100,96m-0.5,0a0.5,0.5 0,1 1,1 0a0.5,0.5 0,1 1,-1 0
+                          M38,10m-0.5,0a0.5,0.5 0,1 1,1 0a0.5,0.5 0,1 1,-1 0" />
+</vector>
