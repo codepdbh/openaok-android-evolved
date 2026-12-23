@@ -3,7 +3,7 @@
     <string name="app_name_experimental">OpenAoK 32 bits (experimental)</string>
 
     <string name="choose_folder">Elegir carpeta</string>
-    <string name="storage_needed">OpenAoK juega desde la carpeta %1$s de la memoria interna. Permite el acceso a todos los archivos para que pueda leerla; tus partidas guardadas también quedarán ahí.</string>
+    <string name="storage_needed">%2$s juega desde la carpeta %1$s de la memoria interna. Permite el acceso a todos los archivos para que pueda leerla; tus partidas guardadas también quedarán ahí.</string>
     <string name="allow_storage">Permitir acceso</string>
     <string name="data_needed">No hay ningún juego listo en el teléfono.</string>
     <string name="play_anyway">Jugar con la copia de la app</string>
@@ -11,7 +11,8 @@
     <string name="reading">Leyendo la carpeta…</string>
     <string name="copying">Copiando los datos del juego…  %1$d / %2$d MB</string>
     <string name="not_data">Esa carpeta no contiene los datos del juego: elige OpenAoK-data u OpenAoC-data.</string>
-    <string name="wrong_version">Esa carpeta tiene datos de la versión %1$d; este OpenAoK usa la versión %2$d.</string>
+    <string name="not_data_galactic">Esa carpeta no contiene los datos del juego: elige OpenSWGB-data.</string>
+    <string name="wrong_version">Esa carpeta tiene datos de la versión %1$d; esta app usa la versión %2$d.</string>
     <string name="missing_file">Falta %1$s en la carpeta: vuelve a copiarla al teléfono.</string>
     <string name="damaged_file">%1$s está dañado: vuelve a copiar la carpeta al teléfono.</string>
     <string name="no_space">El teléfono necesita %1$d MB libres para instalar los datos del juego.</string>

@@ -7,6 +7,7 @@
 #include "Signals.h"
 #include "Text.h"
 #include "core/ConfigManager.h"
+#include "core/Edition.h"
 #include "core/GameSetup.h"
 #include "core/Hotkeys.h"
 #include "core/IsometricMath.h"
@@ -96,6 +97,7 @@ constexpr int kIconFollow = 8;
 constexpr int kIconBuildEconomic = 30;
 constexpr int kIconBuildMilitary = 31;
 constexpr int kIconRepair = 33;
+constexpr int kStarWarsIconRepair = 28; // Galactic Battlegrounds' sheet: a droid welding
 constexpr int kIconTownBell = 49;
 constexpr int kIconTreason = 58;        // Treason, a Regicide game's Castle
 constexpr int kIconDelete = 59;         // the skull
@@ -1749,7 +1751,8 @@ int UIRenderer::BuildCommands(ECS::Simulation& sim, int win_w, int win_h,
             page_switch(kSlotBuildMilitary, kIconBuildMilitary,
                         Core::ConfigManager::kInterfaceMilitary, 41062);
             BindHotkey(&slots[kSlotBuildMilitary - 1], HK::kUnitCommands, HK::kMilitaryBuildings);
-            BindHotkey(order(kSlotRepair, CommandKind::Repair, kIconRepair, 4927),
+            BindHotkey(order(kSlotRepair, CommandKind::Repair,
+                                Core::Edition::StarWars() ? kStarWarsIconRepair : kIconRepair, 4927),
                        HK::kUnitCommands, HK::kRepair);
             BindHotkey(order(kSlotUnitDelete, CommandKind::Delete, kIconDelete, 4941),
                        HK::kUnitCommands, HK::kDelete);

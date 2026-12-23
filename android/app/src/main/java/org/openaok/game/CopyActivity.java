@@ -125,7 +125,7 @@ public class CopyActivity extends Activity {
                 play();
                 return;
             }
-            show(getString(R.string.storage_needed, DataFolder.kName), true, own);
+            show(getString(R.string.storage_needed, DataFolder.kName, getApplicationInfo().loadLabel(getPackageManager())), true, own);
             return;
         }
         DataFolder.writeGuide(this);
@@ -431,13 +431,13 @@ public class CopyActivity extends Activity {
             final Source source = new ChosenFolder(tree);
             game = DataFolder.byEdition(source.has("edition.txt") ? String.join("", lines(source, "edition.txt")) : null);
             // Each app takes its own games' data only.
-            if (!Arrays.asList(kGames).contains(game)) throw new Problem(getString(R.string.not_data));
+            if (!Arrays.asList(kGames).contains(game)) throw new Problem(getString(BuildConfig.GALACTIC ? R.string.not_data_galactic : R.string.not_data));
             if (DataFolder.allowed(this)) {
                 install(source, DataFolder.home(game));
                 return;
             }
             // The app's own storage holds The Age of Kings alone.
-            if (DataFolder.apart(game)) throw new Problem(getString(R.string.not_data));
+            if (DataFolder.apart(game)) throw new Problem(getString(BuildConfig.GALACTIC ? R.string.not_data_galactic : R.string.not_data));
             DataFolder.ownMarker(this).delete();
             install(source, DataFolder.own(this));
             write(DataFolder.ownMarker(this), Integer.toString(BuildConfig.DATA_VERSION));
@@ -599,11 +599,11 @@ public class CopyActivity extends Activity {
             if (parts.length != 3) continue;
             // Nothing is read or written outside the data's folder.
             if (parts[2].startsWith("/") || Arrays.asList(parts[2].split("/")).contains("..")) {
-                throw new Problem(getString(R.string.not_data));
+                throw new Problem(getString(BuildConfig.GALACTIC ? R.string.not_data_galactic : R.string.not_data));
             }
             out.add(new Item(Long.parseLong(parts[0], 16), Long.parseLong(parts[1]), parts[2]));
         }
-        if (out.isEmpty()) throw new Problem(getString(R.string.not_data));
+        if (out.isEmpty()) throw new Problem(getString(BuildConfig.GALACTIC ? R.string.not_data_galactic : R.string.not_data));
         return out;
     }
 
@@ -696,7 +696,7 @@ public class CopyActivity extends Activity {
     // Puts the data of `source` in `target`, in place of any there.
     private void install(Source source, File target) throws IOException {
         if (!source.has("manifest.txt") || !source.has("version.txt")) {
-            throw new Problem(getString(R.string.not_data));
+            throw new Problem(getString(BuildConfig.GALACTIC ? R.string.not_data_galactic : R.string.not_data));
         }
         int version;
         try {
