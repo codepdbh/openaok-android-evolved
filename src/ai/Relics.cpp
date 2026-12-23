@@ -9,6 +9,7 @@
 #include "ai/Facts.h"
 #include "ai/Language.h"
 #include "ai/Military.h"
+#include "ai/Things.h"
 #include "core/ConfigManager.h"
 #include "core/FixedMath.h"
 #include "ecs/Relics.h"
@@ -36,7 +37,8 @@ int RelicUnit() {
 
 int MonasteryUnit() {
     static const int thing = Lang::FindThing("monastery");
-    return thing >= 0 ? Lang::Things()[thing].ids[0] : -1;
+    // A building: every civilisation's is the same.
+    return thing >= 0 ? Things::LineOf(Lang::Things()[thing], 0).ids[0] : -1;
 }
 
 bool Walking(const entt::registry& registry, entt::entity e) {

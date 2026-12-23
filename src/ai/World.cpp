@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include "ai/Language.h"
+#include "ai/Things.h"
 #include "core/Rules.h"
 #include "ecs/Animals.h"
 #include "ecs/Players.h"
@@ -42,16 +43,19 @@ void Forms(const entt::registry& registry, Core::PlayerId player, std::vector<in
     const size_t units = R::Get().units.size();
     out.resize(units);
     for (size_t i = 0; i < units; ++i) out[i] = static_cast<int16_t>(i);
-    if (ECS::Players::Find(registry, player) == nullptr) return;
+    const ECS::Players::Player* seat = ECS::Players::Find(registry, player);
+    if (seat == nullptr) return;
     const Lang::Thing* things = Lang::Things();
     for (int t = 0; t < Lang::ThingCount(); ++t) {
         const Lang::Thing& thing = things[t];
-        if (!thing.line || thing.count < 2) continue;
-        const int base = thing.ids[0];
+        if (!thing.line) continue;
+        const Things::Line line = Things::LineOf(thing, seat->civ);
+        if (line.count < 2) continue;
+        const int base = line.ids[0];
         if (base < 0 || base >= static_cast<int>(units)) continue;
         const int art = ECS::Players::ArtOf(registry, player, base);
-        for (int m = 0; m < thing.count; ++m) {
-            if (thing.ids[m] == art) out[static_cast<size_t>(base)] = static_cast<int16_t>(art);
+        for (int m = 0; m < line.count; ++m) {
+            if (line.ids[m] == art) out[static_cast<size_t>(base)] = static_cast<int16_t>(art);
         }
     }
 }
@@ -63,14 +67,18 @@ bool Civilian(const R::UnitRules* rules, bool worker) {
 } // namespace
 
 int FormOf(const entt::registry& registry, Core::PlayerId player, int unit_id) {
+    const ECS::Players::Player* seat = ECS::Players::Find(registry, player);
+    const int civ = seat != nullptr ? seat->civ : 0;
     const Lang::Thing* things = Lang::Things();
     // From the end, where The Conquerors' longer lines are.
     for (int t = Lang::ThingCount() - 1; t >= 0; --t) {
         const Lang::Thing& thing = things[t];
-        if (!thing.line || thing.ids[0] != unit_id) continue;
+        if (!thing.line) continue;
+        const Things::Line line = Things::LineOf(thing, civ);
+        if (line.count == 0 || line.ids[0] != unit_id) continue;
         const int art = ECS::Players::ArtOf(registry, player, unit_id);
-        for (int m = 0; m < thing.count; ++m) {
-            if (thing.ids[m] == art) return art;
+        for (int m = 0; m < line.count; ++m) {
+            if (line.ids[m] == art) return art;
         }
         return unit_id;
     }

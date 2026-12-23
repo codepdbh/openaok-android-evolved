@@ -119,6 +119,7 @@ const Signature kFacts[] = {
     {"wood-amount", {P::RelOp, P::Value}, 2},
     {"hold-koh-ruin"},
     {"hold-relics"},
+    {"nursery-headroom", {P::RelOp, P::Value}, 2},
 };
 static_assert(sizeof(kFacts) / sizeof(kFacts[0]) == static_cast<size_t>(Fact::COUNT));
 
@@ -220,7 +221,9 @@ const Word kVariables[] = {
 };
 
 const Word kAges[] = {{"dark-age", 0}, {"feudal-age", 1}, {"castle-age", 2}, {"imperial-age", 3},
-                      {"post-imperial-age", 4}};
+                      {"post-imperial-age", 4},
+                      // Galactic Battlegrounds' tech levels.
+                      {"tech-level-1", 0}, {"tech-level-2", 1}, {"tech-level-3", 2}, {"tech-level-4", 3}};
 
 // The <civ> words, and the dat's own civ names lower-cased -- "british",
 // "french", "german" -- which the standard scripts also use.
@@ -230,6 +233,11 @@ const Word kCivs[] = {
     {"persian", 8},  {"saracen", 9}, {"turkish", 10}, {"viking", 11},  {"mongol", 12},
     {"celtic", 13},  {"spanish", 14}, {"aztec", 15},   {"mayan", 16},  {"hun", 17},
     {"korean", 18},
+};
+// Galactic Battlegrounds' civilisations, in the dat's order.
+const Word kStarWarsCivs[] = {
+    {"EMPIRE", 1},     {"GUNGANS", 2}, {"REBEL", 3},    {"NABOO", 4},
+    {"FEDERATION", 5}, {"WOOKIEES", 6}, {"REPUBLIC", 7}, {"CONFEDERACY", 8},
 };
 
 // Hardest 0 .. easiest 4: the lobby's order, hardest first (LANGUAGE.DLL
@@ -248,6 +256,11 @@ const std::string_view kMapTypeNames[kMapTypes] = {
     "real-world-spain", "real-world-england", "real-world-mideast", "real-world-texas",
     "real-world-italy", "real-world-caribbean", "real-world-france", "real-world-jutland",
     "real-world-nippon", "real-world-byzantium",
+    // Galactic Battlegrounds'.
+    "desert", "flats", "forest", "ice-lake", "land-mass", "land-satellites", "large-sea",
+    "motherlode", "nova-assault", "nova-lake", "planets-and-moons", "precipice", "raiders",
+    "savannah", "sea", "search-and-destroy", "shoreline", "space-mass", "space-satellites", "swamp",
+    "team-land-satellites", "team-space-satellites", "tundra", "water-mass",
 };
 
 // The map types whose scripts are titled otherwise.
@@ -284,7 +297,10 @@ const Word kMapSizes[] = {{"tiny", 0}, {"small", 1}, {"medium", 2}, {"normal", 3
                           {"giant", 5}};
 
 // Core::ResourceType: food 0, wood 1, gold 2, stone 3.
-const Word kResources[] = {{"food", 0}, {"wood", 1}, {"gold", 2}, {"stone", 3}};
+// Galactic Battlegrounds' carbon, nova crystals and ore ("metal") are the
+// same stockpiles.
+const Word kResources[] = {{"food", 0}, {"wood", 1}, {"gold", 2}, {"stone", 3},
+                           {"carbon", 1}, {"nova", 2}, {"metal", 3}, {"ore", 3}};
 const Word kStances[] = {{"ally", 0}, {"neutral", 1}, {"enemy", 2}};
 const Word kStartingResources[] = {{"low-resources", 0}, {"medium-resources", 1},
                                    {"high-resources", 2}};
@@ -371,7 +387,50 @@ const SNEntry kStrategic[] = {
     {"sn-maximum-stone-drop-distance", -1},
     {"sn-garrison-rams", 0}, {"sn-gather-idle-soldiers-at-center", 0},
     {"sn-special-attack-type3", 0}, {"sn-do-not-transport-from-same-zone", 0},
+    {"sn-percent-attack-air", 100}, {"sn-max-unpowered-buildings", 0},
+    {"sn-desired-number-transport-escorts", 0},
 };
+
+// Galactic Battlegrounds' names for facts and strategic numbers the engine
+// knows by The Age of Kings' resource names. No building is ever unpowered:
+// the engine has no power cores' fields.
+struct Alias {
+    std::string_view name;
+    std::string_view same;
+};
+const Alias kFactAliases[] = {
+    {"carbon-amount", "wood-amount"}, {"nova-amount", "gold-amount"},
+    {"metal-amount", "stone-amount"}, {"ore-amount", "stone-amount"},
+    {"enemy-captured-holocrons", "enemy-captured-relics"},
+    {"hold-holocrons", "hold-relics"},
+    {"too-many-unpowered-buildings", "false"},
+};
+const Alias kStrategicAliases[] = {
+    {"sn-minimum-forest-tiles", "sn-required-forest-tiles"},
+    {"sn-nova-defend-priority", "sn-gold-defend-priority"},
+    {"sn-ore-defend-priority", "sn-stone-defend-priority"},
+    {"sn-metal-defend-priority", "sn-stone-defend-priority"},
+    {"sn-holocron-defend-priority", "sn-relic-defend-priority"},
+    {"sn-metal-dropsite-distance", "sn-stone-dropsite-distance"},
+    {"sn-maximum-metal-drop-distance", "sn-maximum-stone-drop-distance"},
+    {"sn-metal-gatherer-percentage", "sn-stone-gatherer-percentage"},
+    {"sn-carbon-dropsite-distance", "sn-wood-dropsite-distance"},
+    {"sn-nova-dropsite-distance", "sn-gold-dropsite-distance"},
+    {"sn-ore-dropsite-distance", "sn-stone-dropsite-distance"},
+    {"sn-maximum-carbon-drop-distance", "sn-maximum-wood-drop-distance"},
+    {"sn-maximum-nova-drop-distance", "sn-maximum-gold-drop-distance"},
+    {"sn-maximum-ore-drop-distance", "sn-maximum-stone-drop-distance"},
+    {"sn-carbon-gatherer-percentage", "sn-wood-gatherer-percentage"},
+    {"sn-nova-gatherer-percentage", "sn-gold-gatherer-percentage"},
+    {"sn-ore-gatherer-percentage", "sn-stone-gatherer-percentage"},
+};
+
+std::string_view Unalias(const Alias* table, size_t n, std::string_view name) {
+    for (size_t i = 0; i < n; ++i) {
+        if (table[i].name == name) return table[i].same;
+    }
+    return name;
+}
 static_assert(sizeof(kStrategic) / sizeof(kStrategic[0]) == static_cast<size_t>(SN::COUNT));
 
 // The <unit>, <building> and <research-item> words and the dat entry each
@@ -721,12 +780,295 @@ const ThingRow kConquerorsThings[] = {
     {R("ri-thumb-ring", 437), "Thumb Ring"},
 };
 
-constexpr int kKingsThings = static_cast<int>(sizeof(kThings) / sizeof(kThings[0]));
-constexpr int kThingCount = kKingsThings + static_cast<int>(sizeof(kConquerorsThings) / sizeof(kConquerorsThings[0]));
 
-const ThingRow& RowOf(int index) {
-    return index < kKingsThings ? kThings[index] : kConquerorsThings[index - kKingsThings];
+// Galactic Battlegrounds' words. Its units are the civilisations' own copies,
+// found per civilisation from `dat_names` (ai/Things); its buildings are
+// shared. The words are the scripts' own, in no file of the game's.
+constexpr Thing G(std::string_view name, ThingKind kind, std::string_view dat_names, int member = 0) {
+    Thing t{};
+    t.name = name;
+    t.kind = kind;
+    t.dat_names = dat_names;
+    t.member = member;
+    return t;
 }
+// A technology each civilisation has a copy of: its name without the letter.
+constexpr Thing GR(std::string_view name, std::string_view dat_name) {
+    Thing t{};
+    t.name = name;
+    t.kind = ThingKind::Research;
+    t.dat_names = dat_name;
+    return t;
+}
+// The whole line.
+constexpr Thing GL(std::string_view name, ThingKind kind, std::string_view dat_names) {
+    Thing t = G(name, kind, dat_names);
+    t.line = true;
+    return t;
+}
+
+const ThingRow kStarWarsThings[] = {
+    // Buildings.
+    {G("BLDG-MAIN", Bu, "BLDG-MAIN1"), ""},
+    {G("BLDG-GOVTCTR", Bu, "BLDG-FORTRESS"), ""},
+    {G("BLDG-PREFAB", Bu, "BLDG-DWELLING1"), ""},
+    {G("BLDG-FARM", Bu, "BLDG-GARDEN"), ""},
+    {G("BLDG-DROPCHOW", Bu, "BLDG-DROPCHOW1"), ""},
+    {G("BLDG-DROPCARBON", Bu, "BLDG-DROPTIMBER1"), ""},
+    {G("BLDG-DROPNOVA", Bu, "BLDG-DROPILLUM1"), ""},
+    {G("BLDG-DROPMETAL", Bu, "BLDG-DROPMIN1"), ""},
+    {G("BLDG-DROPANIM", Bu, "BLDG-DROPANIM1"), ""},
+    {G("BLDG-POWERCORE", Bu, "BLDG-TRAINFOOT1"), ""},
+    {G("BLDG-RESCTR", Bu, "BLDG-TECHB1"), ""},
+    {G("BLDG-WARCTR", Bu, "BLDG-TECHA1"), ""},
+    {G("BLDG-SHLDGEN", Bu, "BLDG-SHLDGEN1"), ""},
+    {G("BLDG-SPACEPORT", Bu, "BLDG-TRADEPLACE1"), ""},
+    {G("BLDG-TRAINAIR", Bu, "BLDG-AIRBASE1"), ""},
+    {G("BLDG-TRAINBOAT", Bu, "BLDG-TRAINBOAT1"), ""},
+    {G("BLDG-TRAINHEAVY", Bu, "BLDG-TRAINSIEGE1"), ""},
+    {G("BLDG-TRAINJEDI", Bu, "BLDG-TRAINHOLY1"), ""},
+    {G("BLDG-TRAINMECH", Bu, "BLDG-TRAINMOUNT1"), ""},
+    {G("BLDG-TRAINTROOPER", Bu, "BLDG-TRAINRANGE1"), ""},
+    {G("BLDG-MONUMENT", Bu, "BLDG-MARVEL"), ""},
+    {G("BLDG-GATE", Bu, "BLDG-ENTRYA1BLD"), ""},
+    {G("BLDG-FENCE", Bu, "BLDG-FENCE"), ""},
+    {G("BLDG-TURRET1", Bu, "BLDG-DEFENSEA1 BLDG-DEFENSEA2 BLDG-DEFENSEA3", 0), ""},
+    {G("BLDG-TURRET2", Bu, "BLDG-DEFENSEA1 BLDG-DEFENSEA2 BLDG-DEFENSEA3", 1), ""},
+    {G("BLDG-TURRET3", Bu, "BLDG-DEFENSEA1 BLDG-DEFENSEA2 BLDG-DEFENSEA3", 2), ""},
+    {GL("BLDG-TURRET-LINE", Bu, "BLDG-DEFENSEA1 BLDG-DEFENSEA2 BLDG-DEFENSEA3"), ""},
+    {G("BLDG-MISSILE1", Bu, "BLDG-DEFENSEB1 BLDG-DEFENSEB2", 0), ""},
+    {G("BLDG-MISSILE2", Bu, "BLDG-DEFENSEB1 BLDG-DEFENSEB2", 1), ""},
+    {GL("BLDG-MISSILE-LINE", Bu, "BLDG-DEFENSEB1 BLDG-DEFENSEB2"), ""},
+    {G("BLDG-BARRIER1", Bu, "BLDG-BARRIER1 BLDG-BARRIER2 BLDG-BARRIER3", 0), ""},
+    {G("BLDG-BARRIER2", Bu, "BLDG-BARRIER1 BLDG-BARRIER2 BLDG-BARRIER3", 1), ""},
+    {G("BLDG-BARRIER3", Bu, "BLDG-BARRIER1 BLDG-BARRIER2 BLDG-BARRIER3", 2), ""},
+    {GL("BLDG-BARRIER-LINE", Bu, "BLDG-BARRIER1 BLDG-BARRIER2 BLDG-BARRIER3"), ""},
+    // Units.
+    {G("UNIT-WORKER", Un, "UNIT-WORKERA1"), ""},
+    {G("BOAT-WORKER", Un, "BOAT-WORKER"), ""},
+    {G("UNIT-MEDIC", Un, "UNIT-OMED"), ""},
+    {G("UNIT-BOUNTY", Un, "UNIT-GBNT"), ""},
+    {G("UNIT-GRENTRP", Un, "UNIT-TGRE"), ""},
+    {G("UNIT-CARGOSP", Un, "UNIT-OCSPEM"), ""},
+    {G("UNIT-AIR-CRUISER", Un, "UNIT-ACRU"), ""},
+    {GL("UNIT-AIRTRANS-LINE", Un, "UNIT-AATR"), ""},
+    {G("UNIT-AAFTRA", Un, "UNIT-AAFTRA"), ""},
+    {GL("UNIT-FASTBIKE-LINE", Un, "UNIT-MBIK"), ""},
+    {GL("UNIT-LASER-LINE", Un, "UNIT-TREC UNIT-TTRP UNIT-THTP UNIT-TMGT"), ""},
+    {GL("UNIT-MISSILE-LINE", Un, "UNIT-TMIS UNIT-THMS"), ""},
+    {G("UNIT-MOUNTED1", Un, "UNIT-TANI UNIT-THAN UNIT-TAAT", 0), ""},
+    {G("UNIT-MOUNTED2", Un, "UNIT-TANI UNIT-THAN UNIT-TAAT", 1), ""},
+    {GL("UNIT-MOUNTED-LINE", Un, "UNIT-TANI UNIT-THAN UNIT-TAAT"), ""},
+    {GL("UNIT-MECH1-LINE", Un, "UNIT-M1TR UNIT-MH1T"), ""},
+    {GL("UNIT-MECH2-LINE", Un, "UNIT-M2TR UNIT-MH2T"), ""},
+    {GL("UNIT-MECH3-LINE", Un, "UNIT-M3TR UNIT-MH3T"), ""},
+    {G("UNIT-BOMBER1", Un, "UNIT-ABOM UNIT-AHBM UNIT-AABM", 0), ""},
+    {G("UNIT-BOMBER2", Un, "UNIT-ABOM UNIT-AHBM UNIT-AABM", 1), ""},
+    {GL("UNIT-BOMBER-LINE", Un, "UNIT-ABOM UNIT-AHBM UNIT-AABM"), ""},
+    {GL("UNIT-FIGHTER-LINE", Un, "UNIT-AFGT UNIT-AHFT UNIT-AAFT"), ""},
+    {GL("UNIT-JEDI-LINE", Un, "UNIT-JPAD UNIT-JKNT"), ""},
+    {G("UNIT-JEDI4", Un, "UNIT-JMST"), ""},
+    // The cannon, packed to move and unpacked to fire.
+    {G("UNIT-PACKED1", Un, "UNIT-GBLC"), ""},
+    {G("UNIT-UNPACKED1", Un, "UNIT-GUBLC"), ""},
+    {GL("BOAT-LASER-LINE", Un, "BOAT-SLST BOAT-SSCT BOAT-SASC"), ""},
+    {G("BOAT-LASER2", Un, "BOAT-SLST BOAT-SSCT BOAT-SASC", 1), ""},
+    {GL("BOAT-CUTLASER-LINE", Un, "BOAT-SLAS BOAT-SFLS"), ""},
+    {GL("BOAT-MISSILE-LINE", Un, "BOAT-SMIS BOAT-SHMS"), ""},
+    {GL("BOAT-ARTILLERY-LINE", Un, "BOAT-SSSH BOAT-SASP"), ""},
+    {G("BOAT-TRANSPORT", Un, "BOAT-STRN"), ""},
+    {GL("SIEGE-RAM-LINE", Un, "UNIT-HRAM UNIT-HHRM"), ""},
+    {GL("SIEGE-ARTILLERY-LINE", Un, "UNIT-HLAT UNIT-HART"), ""},
+    {GL("SIEGE-MISSILE-LINE", Un, "UNIT-HMML UNIT-HHML"), ""},
+    // A word of the scripts' for which the dat has no unit: never any.
+    {S("SUB-ARTILLERY-LINE", Un), ""},
+    // Each civilisation's own Fortress unit, under the name of the one it is.
+    {S("UNIT-DARKTRP-LINE", ThingKind::UniqueUnitLine), ""},
+    {S("UNIT-SHIELD-LINE", ThingKind::UniqueUnitLine), ""},
+    {S("UNIT-AIRSPEEDER-LINE", ThingKind::UniqueUnitLine), ""},
+    {S("UNIT-KNIGHT-LINE", ThingKind::UniqueUnitLine), ""},
+    {S("UNIT-DESTDROID-LINE", ThingKind::UniqueUnitLine), ""},
+    {S("UNIT-BERSERK-LINE", ThingKind::UniqueUnitLine), ""},
+    {S("UNIT-JEDIFGT-LINE", ThingKind::UniqueUnitLine), ""},
+    {S("UNIT-GEOFLYR-LINE", ThingKind::UniqueUnitLine), ""},
+    {S("my-unique-unit-line", ThingKind::UniqueUnitLine), ""},
+    // Unit upgrades: the civilisation's own copy of each.
+    {GR("ut-laser-2", "UPGRADE-UNIT-TTRP"), ""},
+    {GR("ut-laser-3", "UPGRADE-UNIT-THTP"), ""},
+    {GR("ut-laser-4", "UPGRADE-UNIT-TMGT"), ""},
+    {GR("ut-mounted-2", "UPGRADE-UNIT-THAN"), ""},
+    {GR("ut-mounted-3", "UPGRADE-UNIT-TAAT"), ""},
+    {GR("ut-missile-troop-2", "UPGRADE-UNIT-THMS"), ""},
+    {GR("ut-single-mech-2", "UPGRADE-UNIT-MH1T"), ""},
+    {GR("ut-dual-mech-2", "UPGRADE-UNIT-MH2T"), ""},
+    {GR("ut-jedi-2", "UPGRADE-UNIT-JKNT"), ""},
+    {GR("ut-fighter-2", "UPGRADE-UNIT-AHFT"), ""},
+    {GR("ut-fighter-3", "UPGRADE-UNIT-AAFT"), ""},
+    {GR("ut-bomber-2", "UPGRADE-UNIT-AHBM"), ""},
+    {GR("ut-bomber-3", "UPGRADE-UNIT-AABM"), ""},
+    {GR("ut-boat-laser-2", "UPGRADE-BOAT-SSCT"), ""},
+    {GR("ut-boat-laser-3", "UPGRADE-BOAT-SASC"), ""},
+    {GR("ut-boat-missile-2", "UPGRADE-BOAT-SHMS"), ""},
+    {GR("ut-boat-cutlaser-2", "UPGRADE-BOAT-SFLS"), ""},
+    {GR("ut-boat-artillery-2", "UPGRADE-BOAT-SASP"), ""},
+    {GR("ut-artillery-2", "UPGRADE-UNIT-HART"), ""},
+    {GR("ut-ram-2", "UPGRADE-UNIT-HHRM"), ""},
+    {GR("ut-missile-launcher-2", "UPGRADE-UNIT-HHML"), ""},
+    {GR("ut-multi-mech-2", "UPGRADE-UNIT-MH3T"), ""},
+    // Each civilisation's Fortress unit's upgrade, under the name of the one
+    // it is.
+    {S("ut-dark-trooper", ThingKind::UniqueUnitUpgrade), ""},
+    {S("ut-faamba-shield-gen", ThingKind::UniqueUnitUpgrade), ""},
+    {S("ut-airspeeder", ThingKind::UniqueUnitUpgrade), ""},
+    {S("ut-royal-knight", ThingKind::UniqueUnitUpgrade), ""},
+    {S("ut-destroyer-droid", ThingKind::UniqueUnitUpgrade), ""},
+    {S("ut-berserker", ThingKind::UniqueUnitUpgrade), ""},
+    {S("ut-jedi-starfighter", ThingKind::UniqueUnitUpgrade), ""},
+    {S("ut-geonosian-flyer", ThingKind::UniqueUnitUpgrade), ""},
+    // Turrets and walls, every civilisation's the same.
+    {R("ut-medium-turret", 480), "UPGRADE-DEFENSEA2"},
+    {R("ut-adv-turret", 481), "UPGRADE-DEFENSEA3"},
+    {R("ut-adv-missile-turret", 447), "UPGRADE-DEFENSEB2"},
+    {R("ut-heavy-wall", 483), "UPGRADE-BARRIER2"},
+    {R("ut-shield-wall", 484), "UPGRADE-BARRIER3"},
+    // Tech levels, as research items.
+    {A("tech-level-1", 0), ""}, {A("tech-level-2", 1), ""}, {A("tech-level-3", 2), ""},
+    {A("tech-level-4", 3), ""},
+    // Research items, checked against the dat's technology names.
+    {R("rt-adv-flight-school", 76), "TECH-AIR-4-ADVFLGHT"},
+    {R("rt-adv-generator", 166), "TECH-MCH-4-ADVGENER"},
+    {R("rt-adv-harvesting", 136), "TECH-FOD-4-ADVHARVS"},
+    {R("rt-adv-power-pack", 81), "TECH-WCT-4-ADVPOWER"},
+    {R("rt-adv-propulsion", 184), "TECH-SHP-4-ADVPROPL"},
+    {R("rt-adv-redesign", 168), "TECH-MCH-4R-MULTITSK"},
+    {R("rt-adv-scanners", 186), "TECH-SHP-4E-ADVSCANN"},
+    {R("rt-altered-bargains", 194), "TECH-SPP-4E-ALTERBAR"},
+    {R("rt-amplify-shield-proj", 181), "TECH-RCT-4-SHLDPROJ"},
+    {R("rt-armor-plating", 77), "TECH-AIR-4-ARMRPLAT"},
+    {R("rt-assembly-droids", 196), "TECH-TCT-2F-ASSYDROI"},
+    {R("rt-attack-programming", 139), "TECH-GOV-4-ATTKPROG"},
+    {R("rt-automated-processes", 206), "TECH-GOV-4-LOCALREC"},
+    {R("rt-avail-awing", 9), "AVAIL-AAFTRA"},
+    {R("rt-bacta-tank", 501), "TECH-CCT-4-BACTATNK"},
+    {R("rt-basic-armor", 65), "TECH-WCT-2-BASCARMR"},
+    {R("rt-basic-training", 33), "TECH-CCT-1-BSCTRAIN"},
+    {R("rt-battle-armor", 137), "TECH-GOV-3N-BATTARMR"},
+    {R("rt-beamdrill-metal", 171), "TECH-ORE-2-BEAMDRIL"},
+    {R("rt-beamdrill-nova-mining", 149), "TECH-ILM-2-BEAMDRIL"},
+    {R("rt-bothan-spies", 62), "REVEAL-ENEMY"},
+    {R("rt-cloning", 127), "TECH-ANN-4-CLONING"},
+    {R("rt-confalli", 575), "TECH-SPP-4C-CONFALLI"},
+    {R("rt-cooling-sleeves", 74), "TECH-WCT-3-COOLSLVE"},
+    {R("rt-creature-training", 145), "TECH-HVW-3G-CREATRNG"},
+    {R("rt-cruboost", 583), "TECH-AIR-4A-CRUBOOST"},
+    {R("rt-dexterity", 205), "TECH-TCT-4W-DEXTERTY"},
+    {R("rt-diligence", 574), "TECH-CCT-4C-DILIGNCE"},
+    {R("rt-drafted-labor", 72), "TECH-AIR-3E-DRFTLABR"},
+    {R("rt-droidupg", 577), "TECH-RCT-4C-DROIDUPG"},
+    {R("rt-durasteel", 173), "TECH-RCT-3-DURASTEL"},
+    {R("rt-effbldgs", 571), "TECH-PWR-4-EFFBLDGS"},
+    {R("rt-elevation-tracking", 63), "TECH-WCT-2-ELEVTRAC"},
+    {R("rt-enh-fusion-cutter", 161), "TECH-LUM-3-ENHNFUSN"},
+    {R("rt-enlarged-bomb-hold", 70), "TECH-AIR-3-BOMBHOLD"},
+    {R("rt-explosive-yields-inc", 202), "TECH-TCT-4N-EXPYIELD"},
+    {R("rt-external-sensor-pod", 75), "TECH-WCT-3-EXTSENSR"},
+    {R("rt-faith-in-the-force", 155), "TECH-JTM-4-FAITHFRC"},
+    {R("rt-farseein-binoculars", 201), "TECH-TCT-4G-FARSEEIN"},
+    {R("rt-fast-growth-chambers", 187), "TECH-SHP-4G-FASTGRWT"},
+    {R("rt-flight-school", 71), "TECH-AIR-3-FLGTSCHL"},
+    {R("rt-force-influence", 156), "TECH-JTM-4-FORCEINF"},
+    {R("rt-force-strong", 157), "TECH-JTM-4-FORCESTR"},
+    {R("rt-forest-vision", 148), "TECH-HVW-4W-FRVISION"},
+    {R("rt-fusion-cutter", 160), "TECH-LUM-2-FUSIONCT"},
+    {R("rt-fusion-extractor", 132), "TECH-ORE-4F-FUSIONEX"},
+    {R("rt-galactic-banking", 190), "TECH-SPP-3-GALABANK"},
+    {R("rt-galactic-trade-comm", 193), "TECH-SPP-4-GALTRADE"},
+    {R("rt-galsenhb", 580), "TECH-GOV-4A-GALSENHB"},
+    {R("rt-genetics", 83), "TECH-ANN-3-GENETICS"},
+    {R("rt-geoengnr", 576), "TECH-WCT-4C-GEOENGNR"},
+    {R("rt-goonga-armor", 167), "TECH-MCH-4G-GNGARMOR"},
+    {R("rt-harvesting", 135), "TECH-FOD-3-HARVPROG"},
+    {R("rt-heavy-armor", 67), "TECH-WCT-4-HVYARMOR"},
+    {R("rt-heavy-beamdrill-metal", 172), "TECH-ORE-3-HVYBEAMD"},
+    {R("rt-heavy-fusion-cutter", 162), "TECH-LUM-4-HVYFUSIN"},
+    {R("rt-heavy-plating", 68), "TECH-WCT-4-HVYPLATE"},
+    {R("rt-holonet", 61), "REVEAL-ALLY"},
+    {R("rt-homing-sensors", 178), "TECH-RCT-4-HOMNGSEN"},
+    {R("rt-hutt-endorsement", 188), "TECH-SPP-2-HUTTENDR"},
+    {R("rt-hvy-beamdrill-nova", 150), "TECH-ILM-3-HVYBEAMD"},
+    {R("rt-hvy-weapons-engineers", 179), "TECH-RCT-4-HVYWENGR"},
+    {R("rt-insider-trading", 192), "TECH-SPP-3F-INSIDERT"},
+    {R("rt-integrated-rgefinder", 203), "TECH-TCT-4R-INGNCOMM"},
+    {R("rt-ion-accelerator", 174), "TECH-RCT-3-IONACCEL"},
+    {R("rt-irrigation", 134), "TECH-FOD-2-VAPORATE"},
+    {R("rt-jedi-agility", 151), "TECH-JTM-3-JEDIAGIL"},
+    {R("rt-jedi-concentration", 152), "TECH-JTM-3-JEDICONC"},
+    {R("rt-jedi-meditation", 500), "TECH-JTM-4-JEDIMEDI"},
+    {R("rt-jedi-mind-trick", 159), "TECH-JTM-4-MINDTRCK"},
+    {R("rt-jedi-perception", 158), "TECH-JTM-4-JEDIPERC"},
+    {R("rt-jedi-stamina", 153), "TECH-JTM-3-JEDISTAM"},
+    {R("rt-jedi-strength", 154), "TECH-JTM-3-JEDISTRN"},
+    {R("rt-jetpacks", 143), "TECH-GOV-4W-JETPACKS"},
+    {R("rt-kamclonr", 579), "TECH-WCT-4A-KAMCLONR"},
+    {R("rt-kamino-refit", 582), "TECH-ANN-4A-GEOREFIT"},
+    {R("rt-light-armor", 79), "TECH-WCT-3-LGTARMOR"},
+    {R("rt-light-plating", 64), "TECH-WCT-2-LTPLATNG"},
+    {R("rt-lighter-armor", 198), "TECH-TCT-3-LGTRARMR"},
+    {R("rt-lighter-material", 78), "TECH-AIR-4N-LGTMATER"},
+    {R("rt-macrobinoculars", 197), "TECH-TCT-2-MACROBIN"},
+    {R("rt-market-control", 195), "TECH-SPP-4F-MKTCNTRL"},
+    {R("rt-medium-plating", 80), "TECH-WCT-3-MEDPLATE"},
+    {R("rt-neimoidian-endorse", 189), "TECH-SPP-2F-NEIMENDR"},
+    {R("rt-optimized-motivator", 129), "TECH-CCT-3-OPTIMOTI"},
+    {R("rt-permacite-plating", 180), "TECH-RCT-4-PERMACIT"},
+    {R("rt-portable-scanners", 199), "TECH-TCT-3-PORTSCAN"},
+    {R("rt-power-calibrator", 175), "TECH-RCT-3-POWRCALB"},
+    {R("rt-presidium", 141), "TECH-GOV-4-PRESIDUM"},
+    {R("rt-primary-focus-coils", 66), "TECH-WCT-2-PRIMFOCC"},
+    {R("rt-pwrcshld", 572), "TECH-PWR-4-PWRCSHLD"},
+    {R("rt-rebel-mechanics", 147), "TECH-HVW-4R-REBELMEC"},
+    {R("rt-redesigned-specs", 183), "TECH-SHP-3-REDSSPEC"},
+    {R("rt-redoubled-efforts", 185), "TECH-SHP-4-REEFFORT"},
+    {R("rt-reinforced-frames", 146), "TECH-HVW-4-REINFRAM"},
+    {R("rt-rotation-bearings", 176), "TECH-RCT-3-ROTABRNG"},
+    {R("rt-self-regeneration", 133), "TECH-CCT-4G-SELFREGN"},
+    {R("rt-sensor-array", 130), "TECH-CCT-3-SENSARRY"},
+    {R("rt-sensor-beacon", 126), "TECH-CCT-2-SENSBEAC"},
+    {R("rt-sgtbysgt", 581), "TECH-JTM-4A-SGTBYSGT"},
+    {R("rt-shield-mods", 73), "TECH-AIR-3R-SHLDMODS"},
+    {R("rt-shielding", 142), "TECH-GOV-4N-SHIELDNG"},
+    {R("rt-stimulants", 82), "TECH-ANN-2-STIMULNT"},
+    {R("rt-strengthened-frames", 144), "TECH-HVW-3-STRNFRAM"},
+    {R("rt-strgassy", 573), "TECH-PWR-3-STRGASSY"},
+    {R("rt-strgsupr", 569), "TECH-SGN-3-STRGSUPR"},
+    {R("rt-suprshld", 570), "TECH-SGN-3-SUPRSHLD"},
+    {R("rt-targetting-sensors", 69), "TECH-WCT-4-TARGSENS"},
+    {R("rt-taxation", 138), "TECH-GOV-3N-TAXATION"},
+    {R("rt-tougher-armor", 204), "TECH-WCT-4R-TOUGHARM"},
+    {R("rt-tracking-computer", 177), "TECH-RCT-3-TRACTARG"},
+    {R("rt-transport-capability", 164), "TECH-MCH-3E-TRANSPORT"},
+    {R("rt-upgraded-generators", 163), "TECH-MCH-3-UPGRGENE"},
+    {R("rt-upgraded-motivator", 128), "TECH-CCT-2-UPGRMOTI"},
+    {R("rt-upgrmedd", 578), "TECH-CCT-4A-UPGRMEDD"},
+    {R("rt-wookiee-ingenuity", 169), "TECH-MCH-4W-INGNUITY"},
+    {R("rt-wookiee-mechanics", 170), "TECH-MCH-4W-MECHANIC"},
+};
+
+constexpr int kKingsThings = static_cast<int>(sizeof(kThings) / sizeof(kThings[0]));
+constexpr int kConquerorsThingCount = kKingsThings + static_cast<int>(sizeof(kConquerorsThings) / sizeof(kConquerorsThings[0]));
+constexpr int kStarWarsThingCount = static_cast<int>(sizeof(kStarWarsThings) / sizeof(kStarWarsThings[0]));
+constexpr int kThingCount = kConquerorsThingCount + kStarWarsThingCount;
+
+// Every edition's words in one table: The Age of Kings', The Conquerors',
+// then Galactic Battlegrounds'.
+const ThingRow& RowOf(int index) {
+    if (index < kKingsThings) return kThings[index];
+    if (index < kConquerorsThingCount) return kConquerorsThings[index - kKingsThings];
+    return kStarWarsThings[index - kConquerorsThingCount];
+}
+
+// Where the edition's words start in the table.
+int FirstThing() { return Core::Edition::StarWars() ? kConquerorsThingCount : 0; }
 
 struct ThingTable {
     Thing things[kThingCount];
@@ -746,6 +1088,14 @@ const std::string_view kCivSymbols[] = {
     "TURKISH-CIV",  "VIKING-CIV",  "MONGOL-CIV",   "CELTIC-CIV",
     "SPANISH-CIV",  "AZTEC-CIV",   "MAYAN-CIV",    "HUN-CIV",      "KOREAN-CIV",
 };
+const std::string_view kStarWarsCivSymbols[] = {
+    "GAIA", "EMPIRE", "GUNGANS", "REBEL", "NABOO", "FEDERATION", "WOOKIEES", "REPUBLIC", "CONFEDERACY",
+};
+
+// The names the engine looks some buildings up by, in Galactic
+// Battlegrounds' words: the Jedi Temple keeps holocrons as a Monastery
+// relics.
+const Alias kStarWarsThingNames[] = {{"gate", "BLDG-GATE"}, {"monastery", "BLDG-TRAINJEDI"}};
 
 } // namespace
 
@@ -753,6 +1103,7 @@ const Signature& Describe(Fact fact) { return kFacts[static_cast<size_t>(fact)];
 const Signature& Describe(Action action) { return kActions[static_cast<size_t>(action)]; }
 
 bool FindFact(std::string_view name, Fact& out) {
+    name = Unalias(kFactAliases, sizeof(kFactAliases) / sizeof(kFactAliases[0]), name);
     for (size_t i = 0; i < static_cast<size_t>(Fact::COUNT); ++i) {
         if (kFacts[i].name == name) {
             out = static_cast<Fact>(i);
@@ -834,16 +1185,12 @@ Criteria CriteriaFor(Who who) {
 }
 
 bool FindStrategicNumber(std::string_view name, SN& out) {
+    name = Unalias(kStrategicAliases, sizeof(kStrategicAliases) / sizeof(kStrategicAliases[0]), name);
     for (size_t i = 0; i < static_cast<size_t>(SN::COUNT); ++i) {
         if (kStrategic[i].name == name) {
             out = static_cast<SN>(i);
             return true;
         }
-    }
-    // Another spelling of the forest SN.
-    if (name == "sn-minimum-forest-tiles") {
-        out = SN::RequiredForestTiles;
-        return true;
     }
     return false;
 }
@@ -851,24 +1198,33 @@ bool FindStrategicNumber(std::string_view name, SN& out) {
 std::string_view NameOf(SN sn) { return kStrategic[static_cast<size_t>(sn)].name; }
 int DefaultOf(SN sn) { return kStrategic[static_cast<size_t>(sn)].value; }
 
-const Thing* Things() { return Table().things; }
-int ThingCount() { return Core::Edition::Conquerors() ? kThingCount : kKingsThings; }
+const Thing* Things() { return Table().things + FirstThing(); }
+int ThingCount() {
+    if (Core::Edition::StarWars()) return kStarWarsThingCount;
+    return Core::Edition::Conquerors() ? kConquerorsThingCount : kKingsThings;
+}
 
 int FindThing(std::string_view name) {
+    if (Core::Edition::StarWars()) {
+        name = Unalias(kStarWarsThingNames, sizeof(kStarWarsThingNames) / sizeof(kStarWarsThingNames[0]), name);
+    }
+    const Thing* things = Things();
     // From the end, where the longer lines are.
     for (int i = ThingCount() - 1; i >= 0; --i) {
-        if (RowOf(i).thing.name == name) return i;
+        if (things[i].name == name) return i;
     }
     return -1;
 }
 
 std::string_view ExpectedLabel(int thing) {
-    if (thing < 0 || thing >= kThingCount) return {};
-    return RowOf(thing).label;
+    if (thing < 0 || thing >= ThingCount()) return {};
+    return RowOf(FirstThing() + thing).label;
 }
 
 bool FindAge(std::string_view name, int& out) { return Lookup(kAges, name, out); }
-bool FindCiv(std::string_view name, int& out) { return Lookup(kCivs, name, out); }
+bool FindCiv(std::string_view name, int& out) {
+    return Core::Edition::StarWars() ? Lookup(kStarWarsCivs, name, out) : Lookup(kCivs, name, out);
+}
 bool FindDifficulty(std::string_view name, int& out) { return Lookup(kDifficulties, name, out); }
 bool FindMapSize(std::string_view name, int& out) { return Lookup(kMapSizes, name, out); }
 bool FindResource(std::string_view name, int& out) { return Lookup(kResources, name, out); }
@@ -895,8 +1251,9 @@ bool FindMapType(std::string_view name, int& out) {
 }
 
 bool FindWallType(std::string_view name, int& out) {
-    if (name != "palisade-wall" && name != "stone-wall" && name != "fortified-wall" &&
-        name != "stone-wall-line") {
+    if (Core::Edition::StarWars() ? name != "BLDG-FENCE" && name.substr(0, 12) != "BLDG-BARRIER"
+                                  : name != "palisade-wall" && name != "stone-wall" &&
+                                        name != "fortified-wall" && name != "stone-wall-line") {
         return false;
     }
     out = FindThing(name);
@@ -916,6 +1273,10 @@ bool IsMapType(int index, std::string_view map_script) {
 }
 
 std::string_view CivSymbol(int dat_civ) {
+    if (Core::Edition::StarWars()) {
+        constexpr int n = static_cast<int>(sizeof(kStarWarsCivSymbols) / sizeof(kStarWarsCivSymbols[0]));
+        return dat_civ >= 0 && dat_civ < n ? kStarWarsCivSymbols[dat_civ] : std::string_view{};
+    }
     constexpr int n = static_cast<int>(sizeof(kCivSymbols) / sizeof(kCivSymbols[0]));
     return dat_civ >= 0 && dat_civ < n ? kCivSymbols[dat_civ] : std::string_view{};
 }

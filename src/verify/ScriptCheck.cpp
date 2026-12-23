@@ -286,7 +286,7 @@ const char* CheckOriginal() {
     if (verdict == nullptr) {
         setup.players[1].civ = 1;
         std::vector<std::string> symbols = AI::Symbols(setup, 1);
-        const auto civ = std::find(symbols.begin(), symbols.end(), "BRITON-CIV");
+        const auto civ = std::find(symbols.begin(), symbols.end(), std::string(AI::Lang::CivSymbol(1)));
         if (civ == symbols.end()) {
             verdict = "a seat's scripts are not loaded under its civilisation";
         } else {
@@ -425,9 +425,24 @@ const char* CheckSymbols() {
     const auto& rules = Core::Rules::Get();
     const AI::Lang::Thing* things = AI::Lang::Things();
     for (int t = 0; t < AI::Lang::ThingCount(); ++t) {
+        const AI::Lang::Thing& thing = things[t];
+        // Galactic Battlegrounds' civilisations' own units and technologies:
+        // some civilisation has each.
+        if (!thing.dat_names.empty()) {
+            const entt::registry none;
+            bool made = false;
+            for (int civ = 1; civ < static_cast<int>(rules.civs.size()) && !made; ++civ) {
+                made = thing.kind == AI::Lang::ThingKind::Research ? AI::Things::Tech(none, 1, thing, civ) >= 0
+                                                                   : AI::Things::LineOf(thing, civ).count > 0;
+            }
+            if (!made) {
+                std::fprintf(stderr, "[script] %.*s is in no civilisation\n", static_cast<int>(thing.name.size()), thing.name.data());
+                return "a word binds to nothing of any civilisation";
+            }
+            continue;
+        }
         const std::string_view want = AI::Lang::ExpectedLabel(t);
         if (want.empty()) continue;
-        const AI::Lang::Thing& thing = things[t];
         std::string have;
         if (thing.kind == AI::Lang::ThingKind::Research) {
             if (thing.tech < 0 || thing.tech >= static_cast<int>(rules.tech_text.size())) return "a research word binds to no technology";

@@ -1,5 +1,8 @@
 #include "ai/Things.h"
 
+#include <string>
+#include <vector>
+
 #include "ai/Catalog.h"
 #include "core/ConfigManager.h"
 #include "core/GameSetup.h"
@@ -38,6 +41,60 @@ Unique FindUnique(int civ) {
     return out;
 }
 
+// The letter Galactic Battlegrounds' unit names end in, for each
+// civilisation of the dat: UNIT-TTRPE is the Empire's Trooper.
+constexpr std::string_view kStarWarsCivLetters = "EGRNFWAC";
+
+// The dat unit of a name, or -1.
+int UnitNamed(std::string_view name) {
+    const auto& text = R::Get().unit_text;
+    for (int id = 0; id < static_cast<int>(text.size()); ++id) {
+        if (text[static_cast<size_t>(id)].name == name) return id;
+    }
+    return -1;
+}
+
+// The dat technology of a name, or -1.
+int TechNamed(std::string_view name) {
+    const auto& text = R::Get().tech_text;
+    for (int t = 0; t < static_cast<int>(text.size()); ++t) {
+        if (text[static_cast<size_t>(t)].name == name) return t;
+    }
+    return -1;
+}
+
+// A Galactic Battlegrounds research word's technology for a civilisation:
+// the name as it is, else the civilisation's copy of it.
+int StarWarsTech(const Lang::Thing& thing, int civ) {
+    int tech = TechNamed(thing.dat_names);
+    if (tech < 0 && civ >= 1 && civ <= static_cast<int>(kStarWarsCivLetters.size())) {
+        tech = TechNamed(std::string(thing.dat_names) + kStarWarsCivLetters[static_cast<size_t>(civ - 1)]);
+    }
+    return tech;
+}
+
+// A Galactic Battlegrounds word's line for a civilisation: each name as it
+// is, else the civilisation's copy of it. The line ends at the first member
+// the civilisation lacks.
+Line StarWarsLine(const Lang::Thing& thing, int civ) {
+    Line line;
+    std::string_view names = thing.dat_names;
+    while (!names.empty() && line.count < Lang::kMaxLine) {
+        const size_t space = names.find(' ');
+        const std::string_view name = names.substr(0, space);
+        names = space == std::string_view::npos ? std::string_view{} : names.substr(space + 1);
+        int id = UnitNamed(name);
+        if (id < 0 && civ >= 1 && civ <= static_cast<int>(kStarWarsCivLetters.size())) {
+            id = UnitNamed(std::string(name) + kStarWarsCivLetters[static_cast<size_t>(civ - 1)]);
+        }
+        if (id < 0) break;
+        line.ids[line.count++] = id;
+    }
+    line.member = thing.line ? -1 : thing.member;
+    if (line.member >= line.count) line.count = 0;
+    return line;
+}
+
 } // namespace
 
 Unique UniqueOf(int civ) {
@@ -68,6 +125,25 @@ Line LineOf(const Lang::Thing& thing, int civ) {
     switch (thing.kind) {
     case Lang::ThingKind::Unit:
     case Lang::ThingKind::Building:
+        if (!thing.dat_names.empty()) {
+            // Worked out once per word and civilisation: the dat does not
+            // change in a game.
+            constexpr int kCivs = 16;
+            static std::vector<Line> known;
+            static std::vector<bool> found;
+            const int index = static_cast<int>(&thing - Lang::Things());
+            if (index < 0 || index >= Lang::ThingCount() || civ < 0 || civ >= kCivs) return StarWarsLine(thing, civ);
+            const size_t at = static_cast<size_t>(index * kCivs + civ);
+            if (known.empty()) {
+                known.resize(static_cast<size_t>(Lang::ThingCount() * kCivs));
+                found.assign(known.size(), false);
+            }
+            if (!found[at]) {
+                known[at] = StarWarsLine(thing, civ);
+                found[at] = true;
+            }
+            return known[at];
+        }
         for (int i = 0; i < thing.count; ++i) line.ids[i] = thing.ids[i];
         line.count = thing.count;
         line.member = thing.line ? -1 : thing.member;
@@ -119,8 +195,18 @@ int Slot(const entt::registry& registry, const World& world, Core::PlayerId play
 
 int Tech(const entt::registry& registry, Core::PlayerId player, const Lang::Thing& thing, int civ) {
     switch (thing.kind) {
-    case Lang::ThingKind::Research:
-        return thing.tech;
+    case Lang::ThingKind::Research: {
+        if (thing.dat_names.empty()) return thing.tech;
+        // Worked out once per word and civilisation.
+        constexpr int kCivs = 16;
+        static std::vector<int> known;
+        const int index = static_cast<int>(&thing - Lang::Things());
+        if (index < 0 || index >= Lang::ThingCount() || civ < 0 || civ >= kCivs) return StarWarsTech(thing, civ);
+        if (known.empty()) known.assign(static_cast<size_t>(Lang::ThingCount() * kCivs), -2);
+        int& tech = known[static_cast<size_t>(index * kCivs + civ)];
+        if (tech == -2) tech = StarWarsTech(thing, civ);
+        return tech;
+    }
     case Lang::ThingKind::Age:
         return ECS::Techs::AgeTech(registry, player, thing.tech);
     case Lang::ThingKind::UniqueUnitUpgrade:

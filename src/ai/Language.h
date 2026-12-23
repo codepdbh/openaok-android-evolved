@@ -73,6 +73,8 @@ enum class Fact : uint16_t {
     WallCompletedPercentage, WallInvisiblePercentage, WarboatCount, WoodAmount,
     // The Conquerors'.
     HoldKohRuin, HoldRelics,
+    // Galactic Battlegrounds'.
+    NurseryHeadroom,
     COUNT
 };
 
@@ -186,11 +188,15 @@ enum class SN : uint16_t {
     // The Conquerors'.
     GarrisonRams, GatherIdleSoldiersAtCenter, SpecialAttackType3,
     DoNotTransportFromSameZone,
+    // Galactic Battlegrounds'.
+    PercentAttackAir, MaxUnpoweredBuildings, DesiredNumberTransportEscorts,
     COUNT
 };
 constexpr int kStrategicNumbers = static_cast<int>(SN::COUNT);
 // How many of them The Age of Kings has, which are all its saves hold.
 constexpr int kKingsStrategicNumbers = static_cast<int>(SN::GarrisonRams);
+// And The Conquerors.
+constexpr int kConquerorsStrategicNumbers = static_cast<int>(SN::PercentAttackAir);
 
 bool FindStrategicNumber(std::string_view name, SN& out);
 std::string_view NameOf(SN sn);
@@ -227,6 +233,10 @@ struct Thing {
     bool line = false;
     // For a technology: the dat tech; for an age, 0 Dark .. 3 Imperial.
     int tech = -1;
+    // Galactic Battlegrounds' units and buildings: the line's dat names, base
+    // first, space-separated. A unit's name is given without the letter each
+    // civilisation's copy ends in; ai/Things finds the player's copy.
+    std::string_view dat_names;
 };
 
 // Every <unit>, <building> and <research-item> word, and how many.
@@ -260,7 +270,7 @@ bool Compare(int lhs, RelOp op, int rhs);
 // The <map-type> words, in order; the symbol each defines is the word
 // upper-cased with "-MAP" after it (ARABIA-MAP).
 constexpr int kKingsMapTypes = 16;
-constexpr int kMapTypes = kKingsMapTypes + 18;
+constexpr int kMapTypes = kKingsMapTypes + 18 + 24;
 std::string_view MapTypeName(int index);
 // Whether a lobby map, by its script's name, is the <map-type> of that index:
 // "Black Forest" is black-forest, "World Japan" real-world-nippon.

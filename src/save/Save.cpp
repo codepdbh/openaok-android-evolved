@@ -404,7 +404,8 @@ void GetChat(Reader& r, ECS::Chat::Log& log) {
 // executor's, and what they share.
 // The strategic numbers a save holds: those the game's scripts know.
 int StrategicNumbers() {
-    return Core::Edition::Conquerors() ? AI::Lang::kStrategicNumbers : AI::Lang::kKingsStrategicNumbers;
+    if (Core::Edition::StarWars()) return AI::Lang::kStrategicNumbers;
+    return Core::Edition::Conquerors() ? AI::Lang::kConquerorsStrategicNumbers : AI::Lang::kKingsStrategicNumbers;
 }
 
 void PutMind(Writer& w, const AI::Mind& m) {

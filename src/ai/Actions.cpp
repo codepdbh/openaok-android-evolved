@@ -215,7 +215,8 @@ void Run(Turn& turn, const Script::Act& act, bool& disable_self) {
 
     // --- The world, through the executor.
     case Action::Train: {
-        if (turn.registry == nullptr || turn.world == nullptr) break;
+        // A building trains nothing.
+        if (turn.registry == nullptr || turn.world == nullptr || ThingOf(a[0]).kind == Lang::ThingKind::Building) break;
         const int slot = Things::Slot(*turn.registry, *turn.world, turn.player, ThingOf(a[0]), Civ(turn));
         if (slot >= 0) Executor::Train(turn, slot);
         break;

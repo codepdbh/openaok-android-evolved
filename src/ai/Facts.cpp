@@ -536,6 +536,13 @@ bool Test(Turn& turn, const Script::Expr& e) {
     case Fact::HoldRelics:           return Relics::HoldsAll(turn);
     // King of the Hill's ruin, which no game here has.
     case Fact::HoldKohRuin:          return false;
+    // Room in Galactic Battlegrounds' Animal Nurseries. The engine keeps no
+    // animals in them: a finished one is room enough.
+    case Fact::NurseryHeadroom: {
+        static const int nursery = Lang::FindThing("BLDG-DROPANIM");
+        const int room = world != nullptr && nursery >= 0 && Count(turn, world->all[turn.player].buildings, nursery) > 0 ? 1 : 0;
+        return Compare(room, a[0], a[1]);
+    }
 
     // The Market: a lot of a commodity bought or sold at the price of the
     // moment, escrow aside.

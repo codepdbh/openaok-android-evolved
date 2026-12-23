@@ -6,6 +6,8 @@
 #include <string_view>
 #include <unordered_map>
 
+#include "core/Edition.h"
+
 namespace AI::Script {
 
 namespace {
@@ -162,11 +164,16 @@ struct Compiler {
                 const ThingKind kind = Things()[thing].kind;
                 const bool fits =
                     type == Param::Unit
-                        // The Conquerors' scripts count bombard towers as units.
-                        ? (kind == ThingKind::Unit || (kind == ThingKind::Building && !in_action) || kind == ThingKind::UniqueUnit ||
+                        // The Conquerors' scripts count bombard towers as units;
+                        // Galactic Battlegrounds' also train a building.
+                        ? (kind == ThingKind::Unit ||
+                           (kind == ThingKind::Building && (!in_action || Core::Edition::StarWars())) ||
+                           kind == ThingKind::UniqueUnit ||
                            kind == ThingKind::EliteUniqueUnit || kind == ThingKind::UniqueUnitLine)
                     : type == Param::Building
-                        ? kind == ThingKind::Building
+                        // And count units as buildings.
+                        ? kind == ThingKind::Building ||
+                              (Core::Edition::StarWars() && (kind == ThingKind::Unit || kind == ThingKind::UniqueUnitLine))
                         : (kind == ThingKind::Research || kind == ThingKind::Age ||
                            kind == ThingKind::UniqueUnitUpgrade || kind == ThingKind::UniqueResearch);
                 if (fits) {
@@ -304,7 +311,14 @@ struct Compiler {
         }
         const Token& head = toks[i++];
         Logic logic{};
-        if (FindLogic(head.text, logic)) {
+        bool is_logic = FindLogic(head.text, logic);
+        // Galactic Battlegrounds' (or-list n fact...): an or of n facts.
+        if (!is_logic && head.text == "or-list" && i < toks.size() && toks[i].kind == Tok::Symbol) {
+            ++i;
+            logic = Logic::Or;
+            is_logic = true;
+        }
+        if (is_logic) {
             const size_t at = out.size();
             out.push_back({});
             int operands = 0;
