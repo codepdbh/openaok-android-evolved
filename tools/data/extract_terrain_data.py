@@ -320,7 +320,8 @@ def read_constants():
     section = 'map'
     out = {'map': {}, 'terrain': {}, 'object': {}, 'unit': {}, 'building': {}}
     scripts = read_scripts(text)
-    const = re.compile(r'^\s*#const\s+(\w+)\s+(-?\d+)')
+    # Galactic Battlegrounds' names have hyphens: BLDG-GOVTCTR.
+    const = re.compile(r'^\s*#const\s+([\w-]+)\s+(-?\d+)')
     for line in text.split('\n'):
         for name, marker in SECTION_MARKERS:
             if marker in line:

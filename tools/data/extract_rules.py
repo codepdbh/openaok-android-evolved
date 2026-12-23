@@ -46,7 +46,7 @@ def paid(flag):
 def unit_rules(unit, strings):
     out = {
         'name': unit['name'],
-        'label': strings.get(str(unit['name_string']), ''),
+        'label': gamedata.unit_name(unit, strings),
         'type': unit['type'],
         'class': unit['class'],
         'hp': unit['hp'],

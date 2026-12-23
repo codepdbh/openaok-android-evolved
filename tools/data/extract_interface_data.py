@@ -203,7 +203,7 @@ def main():
             'hp_bar_height': unit.get('hp_bar_height', 0.0),
             'selection_effect': unit.get('selection_effect', 1),
             'obstruction': unit.get('obstruction', 0),
-            'name': strings.get(str(unit['name_string']), ''),
+            'name': gamedata.unit_name(unit, strings),
             'help': strings.get(str(unit['help_string'] - HELP_ID_OFFSET), ''),
         }
 

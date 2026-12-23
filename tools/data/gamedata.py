@@ -42,3 +42,19 @@ def load_annexes():
                 continue
             merged[key] = pieces
     return merged
+
+
+# Galactic Battlegrounds' workers name strings 5001-5011, one per job, which
+# Clone Campaigns gives to buildings of its own; the workers' names are the
+# same jobs' strings from 34464 on.
+CLONES_WORKER_NAMES = 34464
+CLONES_WORKER_STRINGS = range(5001, 5012)
+
+
+def unit_name(unit, strings):
+    """The interface's name for a dat unit: its name string's text."""
+    string = unit.get('name_string', -1)
+    if (CLONES and string in CLONES_WORKER_STRINGS and
+            unit.get('name', '').lstrip('D').startswith('UNIT-WORKER')):
+        string = CLONES_WORKER_NAMES + string - CLONES_WORKER_STRINGS.start
+    return strings.get(str(string), '')

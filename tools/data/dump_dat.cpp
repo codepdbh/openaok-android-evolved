@@ -967,14 +967,26 @@ int main(int argc, char** argv) {
 
     // Map objects (Gaia's units) and the art each stands as.
     bool first_art = true;
+    const bool star_wars = game == "swgb" || game == "clones";
     if (!dat.Civs.empty()) {
         const genie::Civ& gaia = dat.Civs[0];
         for (const genie::Unit& unit : gaia.Units) {
             if (unit.ID < 0) continue;
-            const int16_t graphic_id = unit.StandingGraphic.first;
+            int16_t graphic_id = unit.StandingGraphic.first;
             if (graphic_id < 0 ||
                 graphic_id >= static_cast<int16_t>(dat.Graphics.size())) {
                 continue;
+            }
+            // Galactic Battlegrounds' mines and trees stand as a graphic of
+            // no art of its own whose deltas are a shadow and then the object:
+            // the last delta with art is what the map shows.
+            if (star_wars && dat.Graphics[graphic_id].SLP < 0) {
+                for (const genie::GraphicDelta& delta : dat.Graphics[graphic_id].Deltas) {
+                    if (delta.GraphicID >= 0 && delta.GraphicID < static_cast<int16_t>(dat.Graphics.size()) &&
+                        dat.Graphics[delta.GraphicID].SLP >= 0) {
+                        graphic_id = delta.GraphicID;
+                    }
+                }
             }
             const genie::Graphic& graphic = dat.Graphics[graphic_id];
             if (graphic.SLP < 0) continue;
